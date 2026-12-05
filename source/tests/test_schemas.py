@@ -96,9 +96,88 @@ def test_unknown_provider_and_enum_values_are_rejected() -> None:
         make_bill(taxes=[tax("vat", "5")])
 
 
-def test_labels_reject_characters_outside_the_allowed_set() -> None:
+def _label_ok(label: str) -> bool:
+    """True when ``label`` is accepted on a charge, a tax and a meter register alike."""
+    try:
+        make_bill(
+            charges=[charge("energy", "5", label=label)],
+            taxes=[tax("gst", "5", label=label)],
+            registers=[reg(label=label)],
+        )
+    except ValidationError:
+        return False
+    return True
+
+
+@pytest.mark.parametrize(
+    "label",
+    [
+        "Sales Tax (GST)",
+        "Electricity Duty",
+        "A.B, C: D; E/F 5% G&H + 'I' -J",
+        "Duty #1",  # the ASCII "other punctuation" characters outside the old allowlist
+        "TV Fee*",
+        "Extra!",
+        'Quote "x"',
+        "Why?",
+        "a@b",
+        "back\\slash",
+        "under_score",
+        "Tax \u2013 A",  # en dash (Pd)
+        "[Tax] {A}",  # Ps and Pe
+        "\u201cTax\u201d",  # curly quotes (Pi and Pf)
+        "a" * 60,
+        "7",
+    ],
+)
+def test_labels_accept_letters_digits_and_any_punctuation(label: str) -> None:
+    assert _label_ok(label)
+
+
+@pytest.mark.parametrize(
+    "label",
+    [
+        "",
+        "a" * 61,
+        "Name: <script>",
+        "a<b",
+        "a>b",
+        "a\nb",
+        "a\rb",
+        "a\tb",
+        "a\x00b",
+        "a\x7fb",
+        "a\x1bb",
+        "a\u200bb",  # zero-width space (Cf)
+        "a\u00a0b",  # no-break space (Zs)
+        "a\u2028b",  # line separator (Zl)
+        "a=b",
+        "a$b",
+        "a|b",  # Sm
+        "a^b",  # Sk
+        "a\U0001f600",  # emoji (So)
+        "Caf\u00e9",  # non-ASCII letters stay out: labels are English (the prompt says so)
+        "\u0679\u06cc",
+    ],
+)
+def test_labels_reject_controls_symbols_blanks_and_overlong_text(label: str) -> None:
+    assert not _label_ok(label)
+
+
+def test_the_label_limit_applies_to_every_label_field() -> None:
+    long = "a" * 61
     with pytest.raises(ValidationError):
-        make_bill(charges=[charge("energy", "5", label="Name: <script>")])
+        make_bill(charges=[charge("energy", "5", label=long)])
+    with pytest.raises(ValidationError):
+        make_bill(taxes=[tax("gst", "5", label=long)])
+    with pytest.raises(ValidationError):
+        make_bill(registers=[reg(label=long)])
+    assert make_bill(registers=[reg(label=None)]).registers[0].label is None
+
+
+def test_month_labels_keep_their_own_stricter_pattern() -> None:
+    with pytest.raises(ValidationError):
+        make_bill(history=[hist("Duty #1")])
 
 
 def test_payment_is_set_exactly_when_cell_is_amount() -> None:

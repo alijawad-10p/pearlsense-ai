@@ -203,7 +203,7 @@ Changing anything in this section requires Ali's explicit approval.
 |---|---|---|---|---|
 | IESCO / LESCO new template (same design) | IESCO_0002/0003/0005, LESCO_0001/0002; train IESCO_0004, LESCO_0005/0006 | 12 rows in a two-column table, **current month not included**; labels like `Sep25`, `SEP25`, `Aug 25` | Per row (12) | "Total FPA" in the dues column; reference month and units **only in an Urdu note** (yellow box) |
 | LESCO old layout | LESCO_0008 | 12 rows `APR-25 … MAR-26`, current month not included | Per row (12) | `FPA FEB-26 @ 1.4235`; a Fuel Price Adjustment line, GST/ED on FPA lines, and Total FPA |
-| KE | KESC_0002/0003/0005/0006; train KESC_0004/0008 | 13-bar chart (12 previous + current); values printed vertically in the bars; month names only, with year in group headings | **Only 3 rows** ("Billing & Payment History", labels `MM/YY`) | `FCA :<Mon-YY>` line with units × rate = amount, pre-tax |
+| KE | KESC_0002/0003/0005/0006; train KESC_0004 (net metering, see H6) and KESC_0008 | 13-bar chart (12 previous + current); values printed vertically in the bars; month names only, with year in group headings | **Only 3 rows** ("Billing & Payment History", labels `MM/YY`) | `FCA :<Mon-YY>` line with units × rate = amount, pre-tax |
 
 Every bill therefore prints 13 consecutive months of units: 12 history months plus the current month.
 
@@ -224,12 +224,12 @@ The billing values below are non-identifying and are used for tests and checks. 
 | LESCO_0002 | test | Sep 2026; 417 units; payable 24,372; Total FPA 806 (Urdu note: 0 units, H1). Sep-25 bill −377, payment 30,000; Oct-25 829 units. Meter photo with overlay. |
 | LESCO_0008 | test | Old layout. Apr 2026; protected; 89 units; payable 1,910; FPA 136 × 1.4235 = 193.60, + GST on FPA 35 + ED on FPA 2.90 = Total FPA 231.50; arrears blank. Meter photo with overlay. |
 | IESCO_0004 | train | Low-resolution phone screenshot of the new template. Sep 2026; 158 units; payable 3,535. |
-| KESC_0004 | train | Apr 2026; protected slabs; 151 units; current bill 3,430.24; taxes 569.62 (guide §5.5/§6.2 anchor values; see O1). |
-| KESC_0008 | train | Net metering: Customer Type NM, import registers, Net Metering Benefit −114,640.13, amount due 0. |
+| KESC_0004 | train | **Net metering**, from the user's transcription of the masked KESC_0004 preview (user-provided evidence, H6): bill month Jun-26 (`2026-06`), Customer Type NM, Net Metering Benefit −114,640.13, current-month charges 45,570.25. The user states the transcription matches the first Gemini response. Earlier planning notes, not part of the transcription and therefore unconfirmed: import registers and amount due 0. Only these four values are recorded here; the rest of the transcription is not reproduced in this SPEC. |
+| KESC_0008 | train | **Description unreliable** (H6). The earlier net-metering description belongs to KESC_0004. The guide §5.5/§6.2 labels the values Apr 2026; protected slabs; 151 units; current bill 3,430.24; taxes 569.62 as KESC_0008 (O1), and §2.2's CSV example is also labelled KESC_0008. They are documented anchors only, not verified against the local KESC_0008 image: Ali verifies each field when drafting its ground truth. |
 | LESCO_0005 | train | Photo. Net metering: "NET METERING CONNECTION", tariff `A-1b(03)T`, several registers, `CR` amounts, negative history units. |
 | LESCO_0006 | train | Photo. Commercial tariff `A-2a(04)`; 65 units; large arrears; blank payment cells. |
 
-All 10 test bills appear to be standard (not net-metered) connections. Net metering appears only in training.
+All 10 test bills appear to be standard (not net-metered) connections. Net metering appears only in training (KESC_0004 and LESCO_0005; see H6).
 
 ### 4.3 Known bill-data issues
 
@@ -240,6 +240,7 @@ All 10 test bills appear to be standard (not net-metered) connections. Net meter
 | H3 | Old LESCO `RS TAX`, `PROG IT PAID FY`, `PROG GST PAID FY` lines (blank on LESCO_0008) | Retail sales tax → `gst`; year-to-date progressive lines excluded |
 | H4 | Payment cells can be a printed 0 or blank | Recorded separately (`payment_cell`); Q8 words them differently |
 | H5 | IESCO_0002 handwriting and the partly hidden Aug-25 history row | Handwriting ignored or masked per A7; the row is null if unreadable, and answers say so |
+| H6 | KE training bills KESC_0004 and KESC_0008 were described the wrong way round in §4.2 (planning-time notes, §3 item 10). Discovered 2026-12-05 by the user's local review: KESC_0004 is the net-metering bill (bill month Jun-26). The user supplied a transcription of the masked KESC_0004 preview (its heading said KESC_0008; the user clarified that its source was the masked KESC_0004 image) and states that it matches the first successful Gemini response. These are user-provided values; no AI agent inspected the image or independently verified them. | Filenames and bill IDs are unchanged and no image was renamed or modified. §4.2 is corrected only from documented anchors. Any other per-bill note in §4.2 is treated with the same caution until Ali verifies the bill |
 
 ---
 
@@ -406,7 +407,7 @@ TaxType    = Literal["gst","electricity_duty","income_tax","municipal_tax","othe
 Amount     = Annotated[Decimal, BeforeValidator(parse_amount)]    # str matching ^-?\d+(\.\d+)?$ only; floats/commas rejected
 IsoDate    = Annotated[date, BeforeValidator(parse_iso_date)]     # str YYYY-MM-DD only
 YearMonth  = constr(pattern=r"^\d{4}-(0[1-9]|1[0-2])$")
-Label      = constr(pattern=r"^[A-Za-z0-9 .,:;()/%&+'\-]{1,60}$")
+Label      = constr(pattern=r"^[A-Za-z0-9\p{P} +]{1,60}$")   # ASCII letters, digits, any Unicode punctuation, space, "+"; no controls, symbols or other blanks
 MonthLabel = constr(pattern=r"^[A-Za-z]{3}[ \-']?(\d{2}|\d{4})?$|^\d{2}/\d{2}$")
 Cell       = Literal["amount", "blank", "unreadable"]
 
@@ -512,10 +513,10 @@ No field can hold a name, address or identifier number.
 
 - Nested models are inlined (no `$defs` or `$ref`).
 - `X | None` → a type array `["<type>", "null"]`; **every key is required**, so the model always emits each key, with null when absent.
-- `Amount` → `string`, described as "digits as printed, optional leading minus, optional decimal point, no commas or currency".
+- `Amount` → `string` (no description; the extraction prompt states the digit-string format).
 - `IsoDate` → `string` with `format: date`.
 - `Literal` → `enum`.
-- `pattern` and length constraints are dropped and restated in field descriptions. Pydantic enforces them locally.
+- `pattern`, length constraints, array `maxItems` and all descriptions and titles are omitted (§9.10 fallback 1, after the provider rejected the verbose 11 KB schema as having too many states for serving). The extraction prompt describes the formats and Pydantic enforces every pattern and limit locally, so the compact schema constrains shape only.
 
 Google's structured-output documentation (checked 5 December 2026) lists these keywords:
 
@@ -886,7 +887,7 @@ Every output MUST round-trip: `json.loads(s, parse_float=Decimal, parse_int=Deci
 
 - `total_charges` = Electricity Charges.
 - Taxes: Electricity Duty → `electricity_duty`; Sales Tax → `gst`; MUCT (KMC) → `municipal_tax`. `total_taxes` = Taxes and Duties.
-- `current_bill` = Current Bill Amount (KESC_0004: 3,430.24, matching the guide).
+- `current_bill` = Current Bill Amount (the guide's KE example shows 3,430.24 and labels it KESC_0008; see §4.2 H6 and O1).
 - `arrears` = Previous Dues with sign.
 - `payable_within_due_date` = Amount Payable within Due Date; `payable_after_due_date` = the 10% LPS amount.
 - Net Metering Benefit and Outstanding Balance are outside the charges section. They stay in `printed_totals`.
@@ -1507,7 +1508,7 @@ demo/raw/
 
 ### 18.3 Ground truth
 
-- **Training:** `tests/ground_truth/train/<bill_id>.json` in the internal schema for all 5 training bills. Ali drafts the values by hand from the local images (§3 item 7); the agent supplies only the empty template and validation. **Ali verifies every field.** Unreadable values are `null`. The guide's KESC_0004 values are asserted as anchors.
+- **Training:** `tests/ground_truth/train/<bill_id>.json` in the internal schema for all 5 training bills. Ali drafts the values by hand from the local images (§3 item 7); the agent supplies only the empty template and validation. **Ali verifies every field.** Unreadable values are `null`. The guide's KE anchor values (labelled KESC_0008 in the guide; see §4.2, H6, O1) are asserted as anchors for KESC_0008 only after Ali has verified them against the local image. Net-metering expectations belong to KESC_0004.
 - **Test (decision 14):** created only after the extraction prompt is frozen and tagged `prompt-v1`; used once for the final report. Findings go to the README's known limitations, never back into prompts.
 - **Prompt freeze (decision 24):** extraction prompts (`extraction`, `schema_repair`) are frozen and tagged `prompt-v1` before any test-set evaluation or test-set batch run. After that, code defects may be fixed (each recorded in the commit message and the stage report), but no prompt is changed because of test-bill results. A defect found after the freeze that only a prompt change could fix is listed in the README's known limitations.
 - Ground-truth files contain billing values only.
@@ -1686,7 +1687,7 @@ Decisions of 2026-12-05 (Ali): the provisional defaults for A1, A2, A4, A6 and A
 
 | ID | Question |
 |---|---|
-| O1 | Guide §5.5/§6.2 label KESC_0008 but show KESC_0004 values; is the full reference JSON available? |
+| O1 | Guide §5.5/§6.2 label KESC_0008, and the earlier planning notes attributed those values to KESC_0004. The user's local review (2026-12-05, H6) found that KESC_0004 is the net-metering bill, which is consistent with the guide's label. Still open: is the full reference JSON available? |
 | O2 | How is Level 1 scored? **Closed on 2026-12-05 as a working assumption (UNCONFIRMED by the organizers):** each Level 1 field is scored on its own by exact match against the organizer's reference, as measured in §18.4 (Decimal value equality, exact dates and strings; charge and tax lines as a multiset of type and amount), with the approved A1 and A2 defaults. This is our planning assumption, not the organizers' rule, and no README or report may present it as one. No organizer question is pending for O2 and no gate waits on one. If a different rule is ever published, the isolated `# DECISION A1` and `# DECISION A2` functions change, not the architecture. |
 | O3 | How is Level 2 scored? |
 | O4 | What trajectory format is expected? |
@@ -1746,3 +1747,6 @@ Layout detection (also decided here): a non-KE bill is the IESCO/LESCO new templ
 | 2026-12-05 | Ali confirmed the Gemini free-tier data-use conditions (§3 item 8). Added `schemas.gemini_response_schema()`, `imaging.preprocess`, `cache.py` key helpers, `CACHE_DIR` and `gemini_client.py` (stage 1b preparation). No image sent; `eval/poc.md` records model discovery. Free-tier limits are not exposed by the API and are for Ali to record | Ali |
 | 2026-12-05 | Froze `extraction-v1` (§9.2, §9.5) with its changelog row, before any API request; `MODEL_NAME` set to the listed ID `gemini-3.8-flash` for the proof of concept (§9.9, still unproven) | Ali |
 | 2026-12-05 | `extraction-v1` Core Rule 5 aligned with decision A7 (§9.2 item 4): clearly readable bill-relevant handwritten numbers are kept; handwriting that obscures a printed value gives null with `handwriting_present`, a stamp that obscures one gives null with `stamp_overlaps_values`; identifying handwriting and non-bill annotations are ignored. Two earlier drafts are recorded in `prompts/CHANGELOG.md` as superseded and were never used for a request | Ali |
+| 2026-12-05 | §9.10 fallback 1 applied: `gemini_response_schema()` is now compact (about 5.4 KB: no descriptions, titles, patterns or array limits) after the first real request was rejected with HTTP 400 "too many states" (a first attempt had failed with a transient 503). Local models, the `extraction-v1` prompt and its hash are unchanged | Ali |
+| 2026-12-05 | §7.1 `Label` pattern widened to `^[A-Za-z0-9\p{P} +]{1,60}$` after the first real response failed strict validation on a tax label containing one ASCII punctuation character outside the old allowlist. Any Unicode punctuation is now accepted; control characters, symbols such as `<`, `>`, `=` and `$`, odd blanks, empty text, non-ASCII letters and labels over 60 characters are still rejected. The Gemini schema, the `extraction-v1` prompt and all other validators are unchanged | Ali |
+| 2026-12-05 | KE bill identity corrected as a user-reviewed finding (§4.1, §4.2, new H6, §11 current-bill note, §18.3, O1): KESC_0004 is the net-metering bill (user-provided transcription of the masked preview: bill month Jun-26, Customer Type NM, Net Metering Benefit −114,640.13, current-month charges 45,570.25, not verified by an AI agent); the earlier KESC_0004 (standard) and KESC_0008 (net-metering) descriptions were unreliable. KESC_0008's description is reduced to the guide's own anchors, marked unverified. Filenames and bill IDs are unchanged; the extraction prompt, schemas and registry are unchanged. No AI agent inspected the image | Ali |
