@@ -122,6 +122,12 @@ Raw logs and transcripts stay in `source/logs/` and are never committed. Only sa
 
 *To be completed.* Decisions are listed in SPEC §21.1. Approved defaults A1, A2, A4, A6 and A7 will be marked in code with `# DECISION <ID>` and listed here. A3 (model acceptance threshold) stays provisional until the training evaluation, and O2 (how Level 1 is scored) is treated as per-field exact match, a working assumption **unconfirmed by the organizers**. Implementation decisions I1 to I3 (subsidy sign, N3 and L1 check conventions) and their limitations are in SPEC §21.6.
 
+### Known limitations
+
+- **IESCO_0002: the August 2025 history row was not extracted.** On this bill the August 2025 row of the Bill History table is printed, but it is overprinted on the table's header line (a printing misalignment), and the model skipped it. Extraction returned 11 of the 12 history months instead of 12, so check C7 (the 12-month history window is complete) flags this bill.
+  - **Effect on Level 2 for this bill.** Q2 (highest month in the last 12) and Q5 (comparison with the same month last year) are affected, and so are the other history-based answers: they are computed from 11 months, not 12. Level 1 is otherwise unaffected.
+  - **Why it is not fixed.** The extraction prompt is frozen as `prompt-v1`, and the project does not change a prompt because of a test-bill result (SPEC §18.3). The CSV files are never edited by hand, so `output/level1.csv` and `output/level2.csv` keep the extracted result for this bill.
+
 ## Output verification
 
 *To be completed after the batch run.*
