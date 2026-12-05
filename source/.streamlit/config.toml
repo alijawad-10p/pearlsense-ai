@@ -1,0 +1,18 @@
+# PearlSense AI base theme (SPEC §15.2).
+# Only colours with evidence are set (see eval/ui/brand-reference.md and theme.COLOR_VALUES).
+# primaryColor is absent on purpose: the brand primary/accent is UNVERIFIED. Add it here when it
+# is resolved. The font is the system sans-serif stack; no web font is loaded.
+
+[theme]
+base = "light"
+font = "sans-serif"
+backgroundColor = "#eff3f8"
+secondaryBackgroundColor = "#ffffff"
+textColor = "#212529"
+
+[client]
+toolbarMode = "minimal"
+showSidebarNavigation = true
+
+[browser]
+gatherUsageStats = false

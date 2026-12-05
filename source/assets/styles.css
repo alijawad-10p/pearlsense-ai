@@ -1,0 +1,217 @@
+/* PearlSense AI: the only custom stylesheet (SPEC §15.2). Loaded by theme.inject().
+   Colours use var(--ps-*) only, with no fallback value: a token without a value stays unset
+   and is never replaced by a guessed colour (see eval/ui/brand-reference.md).
+   The :root block mirrors theme.css_variables() and tests/test_theme.py checks that it does. */
+
+/* ---- tokens ---- */
+:root {
+  --ps-white: #ffffff;
+  --ps-surface: #eff3f8;
+  --ps-surface-raised: #ffffff;
+  --ps-border: #dfe7ef;
+  --ps-text: #212529;
+  --ps-font-family: "Proxima Nova", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --ps-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --ps-size-12: 12px;
+  --ps-size-14: 14px;
+  --ps-size-16: 16px;
+  --ps-size-20: 20px;
+  --ps-size-24: 24px;
+  --ps-size-32: 32px;
+  --ps-leading-body: 1.5;
+  --ps-leading-heading: 1.25;
+  --ps-space-1: 4px;
+  --ps-space-2: 8px;
+  --ps-space-3: 12px;
+  --ps-space-4: 16px;
+  --ps-space-6: 24px;
+  --ps-space-8: 32px;
+  --ps-space-12: 48px;
+  --ps-space-16: 64px;
+  --ps-radius-control: 6px;
+  --ps-radius-card: 12px;
+  --ps-border-width: 1px;
+  --ps-shadow-1: 0 1px 2px rgb(0 0 0 / 6%);
+  --ps-shadow-2: 0 4px 16px rgb(0 0 0 / 8%);
+  --ps-content-max: 1200px;
+  --ps-transition: 150ms;
+}
+
+/* ---- base ---- */
+.ps-num, .ps-table td.ps-right, .ps-table th.ps-right, .ps-kpi-value, .ps-step-index {
+  font-variant-numeric: tabular-nums;
+}
+.ps-muted { color: var(--ps-text-muted); }
+
+/* ---- header ---- */
+.ps-header {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  gap: var(--ps-space-3); padding: var(--ps-space-3) 0 var(--ps-space-4);
+  border-bottom: var(--ps-border-width) solid var(--ps-border);
+  margin-bottom: var(--ps-space-6);
+}
+.ps-wordmark {
+  font-family: var(--ps-font-family); font-size: var(--ps-size-20); font-weight: 700;
+  line-height: var(--ps-leading-heading); color: var(--ps-navy); margin: 0;
+}
+.ps-chips { display: flex; flex-wrap: wrap; gap: var(--ps-space-2); }
+
+/* ---- type ---- */
+.ps-title {
+  font-size: var(--ps-size-32); line-height: var(--ps-leading-heading); font-weight: 700;
+  color: var(--ps-navy); margin: 0 0 var(--ps-space-2);
+}
+.ps-purpose {
+  font-size: var(--ps-size-16); line-height: var(--ps-leading-body);
+  color: var(--ps-text-muted); margin: 0 0 var(--ps-space-6);
+}
+.ps-section { margin: var(--ps-space-8) 0 var(--ps-space-4); }
+.ps-section-title {
+  font-size: var(--ps-size-20); line-height: var(--ps-leading-heading); font-weight: 600;
+  color: var(--ps-navy); margin: 0;
+}
+.ps-section-sub {
+  font-size: var(--ps-size-14); color: var(--ps-text-muted); margin: var(--ps-space-1) 0 0;
+}
+
+/* ---- cards ---- */
+.ps-card {
+  background: var(--ps-surface-raised); color: var(--ps-text);
+  border: var(--ps-border-width) solid var(--ps-border);
+  border-radius: var(--ps-radius-card); box-shadow: var(--ps-shadow-1);
+  padding: var(--ps-space-6); margin-bottom: var(--ps-space-4);
+}
+.ps-card-title {
+  font-size: var(--ps-size-16); font-weight: 600; color: var(--ps-navy);
+  margin: 0 0 var(--ps-space-2);
+}
+.ps-card-body { font-size: var(--ps-size-14); line-height: var(--ps-leading-body); margin: 0; }
+.ps-kpi-row {
+  display: grid; gap: var(--ps-space-4); margin-bottom: var(--ps-space-4);
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+.ps-kpi { margin-bottom: 0; }
+.ps-kpi-primary { border-color: var(--ps-accent); box-shadow: var(--ps-shadow-2); }
+.ps-kpi-label { font-size: var(--ps-size-14); color: var(--ps-text-muted); margin: 0; }
+.ps-kpi-value {
+  font-size: var(--ps-size-24); line-height: var(--ps-leading-heading); font-weight: 700;
+  color: var(--ps-navy); margin: var(--ps-space-1) 0;
+}
+.ps-kpi-hint { font-size: var(--ps-size-12); color: var(--ps-text-subtle); margin: 0; }
+
+/* ---- badges and banners (colour is always paired with an icon and a text label) ---- */
+.ps-badge {
+  display: inline-flex; align-items: center; gap: var(--ps-space-1);
+  font-size: var(--ps-size-12); font-weight: 600; line-height: var(--ps-leading-heading);
+  padding: var(--ps-space-1) var(--ps-space-2); border-radius: var(--ps-radius-control);
+  border: var(--ps-border-width) solid var(--ps-border); background: var(--ps-surface-raised);
+  color: var(--ps-text-muted); white-space: nowrap;
+}
+.ps-badge-success { background: var(--ps-success-bg); color: var(--ps-success); }
+.ps-badge-warning { background: var(--ps-warning-bg); color: var(--ps-warning); }
+.ps-badge-danger { background: var(--ps-danger-bg); color: var(--ps-danger); }
+.ps-badge-info { background: var(--ps-info-bg); color: var(--ps-info); }
+.ps-banner {
+  display: flex; gap: var(--ps-space-3); align-items: flex-start;
+  padding: var(--ps-space-4); margin-bottom: var(--ps-space-4);
+  border: var(--ps-border-width) solid var(--ps-border);
+  border-radius: var(--ps-radius-control);
+}
+.ps-banner-icon { font-weight: 700; flex: none; }
+.ps-banner-title { font-size: var(--ps-size-14); font-weight: 600; margin: 0; }
+.ps-banner-body { font-size: var(--ps-size-14); margin: var(--ps-space-1) 0 0; }
+.ps-banner-success { background: var(--ps-success-bg); color: var(--ps-success); }
+.ps-banner-warning { background: var(--ps-warning-bg); color: var(--ps-warning); }
+.ps-banner-error { background: var(--ps-danger-bg); color: var(--ps-danger); }
+.ps-banner-info { background: var(--ps-info-bg); color: var(--ps-info); }
+
+/* ---- stepper ---- */
+.ps-stepper {
+  display: flex; flex-wrap: wrap; gap: var(--ps-space-2); list-style: none;
+  padding: 0; margin: 0 0 var(--ps-space-4);
+}
+.ps-step {
+  display: inline-flex; align-items: center; gap: var(--ps-space-2);
+  font-size: var(--ps-size-14); color: var(--ps-text-muted);
+  padding: var(--ps-space-2) var(--ps-space-3); border-radius: var(--ps-radius-control);
+  border: var(--ps-border-width) solid var(--ps-border); background: var(--ps-surface-raised);
+}
+.ps-step-active { border-color: var(--ps-accent); color: var(--ps-navy); font-weight: 600; }
+.ps-step-done { color: var(--ps-success); }
+.ps-step-failed { color: var(--ps-danger); }
+.ps-step-state { font-size: var(--ps-size-12); }
+
+/* ---- empty and error states ---- */
+.ps-empty { text-align: center; padding: var(--ps-space-12) var(--ps-space-6); }
+.ps-empty-title { font-size: var(--ps-size-20); font-weight: 600; color: var(--ps-navy); margin: 0; }
+.ps-empty-body { color: var(--ps-text-muted); margin: var(--ps-space-2) 0 0; }
+.ps-empty-action { font-weight: 600; margin: var(--ps-space-4) 0 0; color: var(--ps-navy); }
+.ps-details { margin-top: var(--ps-space-3); font-size: var(--ps-size-12); }
+.ps-details summary { cursor: pointer; font-weight: 600; }
+
+/* ---- tables ---- */
+.ps-table-wrap {
+  overflow-x: auto; border: var(--ps-border-width) solid var(--ps-border);
+  border-radius: var(--ps-radius-card); background: var(--ps-surface-raised);
+  margin-bottom: var(--ps-space-4);
+}
+.ps-table { width: 100%; border-collapse: collapse; font-size: var(--ps-size-14); }
+.ps-table caption {
+  text-align: left; padding: var(--ps-space-3) var(--ps-space-4);
+  font-weight: 600; color: var(--ps-navy);
+}
+.ps-table th, .ps-table td {
+  padding: var(--ps-space-2) var(--ps-space-4); text-align: left;
+  border-top: var(--ps-border-width) solid var(--ps-border); color: var(--ps-text);
+}
+.ps-table th { color: var(--ps-text-muted); font-size: var(--ps-size-12); font-weight: 600; }
+.ps-table .ps-right { text-align: right; }
+.ps-table tr.ps-emphasis td { font-weight: 700; }
+
+/* ---- answer card ---- */
+.ps-answer-q { font-size: var(--ps-size-14); color: var(--ps-text-muted); margin: 0 0 var(--ps-space-2); }
+.ps-answer-a {
+  font-size: var(--ps-size-16); line-height: var(--ps-leading-body); margin: 0; white-space: pre-wrap;
+}
+.ps-answer-meta { display: flex; flex-wrap: wrap; gap: var(--ps-space-2); margin-top: var(--ps-space-3); }
+.ps-alt {
+  border-top: var(--ps-border-width) solid var(--ps-border);
+  margin-top: var(--ps-space-3); padding-top: var(--ps-space-3);
+}
+
+/* ---- privacy notice ---- */
+.ps-privacy { font-size: var(--ps-size-12); line-height: var(--ps-leading-body); color: var(--ps-text-muted); }
+.ps-privacy-title { font-weight: 600; color: var(--ps-navy); margin: 0 0 var(--ps-space-1); }
+.ps-privacy p { margin: 0 0 var(--ps-space-2); }
+
+/* ---- focus, motion, responsive ---- */
+.ps-card a:focus-visible, .ps-card summary:focus-visible, .ps-privacy summary:focus-visible,
+.ps-details summary:focus-visible, .ps-table-wrap:focus-visible {
+  /* currentColor keeps the ring visible while --ps-focus is UNVERIFIED (unset); once it has a
+     value the ring takes it. A bare var() here would be invalid and would remove the ring. */
+  outline: 2px solid var(--ps-focus, currentColor); outline-offset: 2px;
+}
+.ps-card, .ps-badge, .ps-step {
+  transition: border-color var(--ps-transition) ease, box-shadow var(--ps-transition) ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ps-card, .ps-badge, .ps-step { transition: none; }
+}
+@media (max-width: 1024px) { .ps-kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) {
+  .ps-kpi-row { grid-template-columns: minmax(0, 1fr); }
+  .ps-title { font-size: var(--ps-size-24); }
+  .ps-card { padding: var(--ps-space-4); }
+}
+
+/* ---- Streamlit internals (data-testid only; these can change between Streamlit versions,
+        which is pinned at 1.68.0). Keep every override in this block. ---- */
+[data-testid="stAppDeployButton"], [data-testid="stMainMenu"], [data-testid="stToolbarActions"],
+[data-testid="stStatusWidget"] { display: none; }
+[data-testid="stHeader"] { background: transparent; }
+[data-testid="stApp"] { background: var(--ps-surface); font-family: var(--ps-font-family); }
+[data-testid="stMainBlockContainer"] { max-width: var(--ps-content-max); }
+[data-testid="stSidebar"] {
+  background: var(--ps-surface-raised);
+  border-right: var(--ps-border-width) solid var(--ps-border);
+}
