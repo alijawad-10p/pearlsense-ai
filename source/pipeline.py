@@ -4,22 +4,27 @@
 ``RedactedImage`` can reach the extractor), extracts and strictly validates, applies the provider
 rule, normalizes, runs the arithmetic checks and projects Level 1 from the validated bill.
 ``process_folder`` runs it for each bill in turn and turns per-bill failures into failed results,
-so no bill stops the others. Nothing here logs; the interaction log holds the only records.
+so no bill stops the others. The interaction log holds the only model records; an unexpected
+per-bill exception also leaves a stack trace (never its message) in the local error log.
 """
 
 from __future__ import annotations
 
 import time
+import traceback
 import uuid
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Literal
 
 import imaging
 import redaction
+from answers import answer_all, unreadable_answers
 from checks import CheckResult, expected_provider, run_checks
 from config import (
+    ERROR_LOG_PATH,
     ExtractionError,
     ImageError,
     ModelError,
@@ -56,6 +61,7 @@ class BillResult:
     normalized: NormalizedBill | None = field(default=None, repr=False)
     checks: list[CheckResult] = field(default_factory=list, repr=False)
     redaction: RedactionSummary | None = None
+    answers: dict[str, str] = field(default_factory=dict, repr=False)
     bill_request_id: str = ""
     cache_hit: bool = False
     repaired: bool = False
@@ -67,7 +73,7 @@ def failed_result(bill_id: str, error: str, bill_request_id: str = "") -> BillRe
     """Result for a bill that could not be read: 18 null Level 1 keys, provider from the name."""
     return BillResult(
         bill_id, "failed", failed_bill(expected_provider(bill_id)),
-        bill_request_id=bill_request_id, error=error,
+        answers=unreadable_answers(), bill_request_id=bill_request_id, error=error,
     )  # fmt: skip
 
 
@@ -79,7 +85,11 @@ def _apply_provider_rule(
         return first, "not_cross_checked", False
     if first.bill.provider == expected:
         return first, "matched", False
-    second = reextract()
+    try:
+        second = reextract()
+    except (ModelError, ExtractionError):
+        # The first extraction is valid: keep it, flagged, instead of failing the bill (§13.2).
+        return first, "provider_mismatch", True
     status: ProviderStatus = "matched" if second.bill.provider == expected else "provider_mismatch"
     return second, status, True
 
@@ -116,6 +126,7 @@ def process_bill(
     normalized = normalize(bill)
     checks = run_checks(bill, normalized)
     mismatch = provider_status == "provider_mismatch"
+    retry_failed = mismatch and reextracted and used is first
     return BillResult(
         bill_id=bill_id,
         status="provider_mismatch" if mismatch else "ok",
@@ -125,10 +136,14 @@ def process_bill(
         normalized=normalized,
         checks=checks,
         redaction=summary,
+        answers=answer_all(bill, normalized),
         bill_request_id=request_id,
         cache_hit=used.cache_hit,
         repaired=used.repaired,
         reextracted=reextracted,
+        error="the provider re-extraction failed, so the first extraction was kept"
+        if retry_failed
+        else "",
     )
 
 
@@ -144,6 +159,23 @@ def _find_images(folder: Path, bill_ids: Sequence[str] | None) -> list[tuple[str
     return [(b, images[b]) for b in wanted]
 
 
+def record_error(path: Path, run_id: str, bill_id: str, exc: BaseException) -> None:
+    """Append a stack trace to the local error log. The exception message is withheld because it
+    could quote bill content; the frames and the exception type are kept. Never raises.
+    """
+    frames = "".join(traceback.format_tb(exc.__traceback__))
+    entry = (
+        f"{datetime.now(UTC).isoformat(timespec='seconds')} run {run_id} bill {bill_id}\n"
+        f"{frames}{type(exc).__name__}: <message withheld>\n\n"
+    )
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("a", encoding="utf-8") as handle:
+            handle.write(entry)
+    except OSError:
+        pass
+
+
 def process_folder(
     folder: Path,
     *,
@@ -153,6 +185,7 @@ def process_folder(
     run_id: str | None = None,
     use_cache: bool = True,
     pace_seconds: float = 0.0,
+    error_log: Path = ERROR_LOG_PATH,
     progress: Callable[[int, int, BillResult], None] | None = None,
     sleep: Callable[[float], None] = time.sleep,
 ) -> list[BillResult]:
@@ -160,7 +193,9 @@ def process_folder(
 
     A missing folder or image raises ``TemplateError`` before any work. A per-bill
     ``ImageError``, ``RedactionError``, ``ModelError`` or ``ExtractionError`` becomes a failed
-    result with an explanatory message and the run continues. Anything else propagates.
+    result with an explanatory message and the run continues. Any other exception is recorded
+    (stack trace, no message) in ``error_log`` and also becomes a failed result; only
+    ``KeyboardInterrupt`` and the like propagate.
     """
     targets = _find_images(folder, bill_ids)
     run = run_id or str(uuid.uuid4())
@@ -174,6 +209,11 @@ def process_folder(
             )
         except (ImageError, RedactionError, ModelError, ExtractionError) as exc:
             result = failed_result(bill_id, str(exc))
+        except Exception as exc:  # a bug in one bill must not abort the batch (§13.4)
+            record_error(error_log, run, bill_id, exc)
+            result = failed_result(
+                bill_id, f"unexpected {type(exc).__name__}; the stack trace is in the local log"
+            )
         results.append(result)
         if progress is not None:
             progress(number, len(targets), result)

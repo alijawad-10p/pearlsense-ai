@@ -145,3 +145,14 @@ def test_results_hold_no_extracted_text_in_their_repr(tmp_path: Path) -> None:
     )
     (result,) = process_folder(folder, extractor=ex, config=config)
     assert isinstance(result, BillResult) and "SECRET-T" not in repr(result)
+
+
+def test_results_carry_the_twelve_deterministic_answers(tmp_path: Path) -> None:
+    folder, config = bills_folder(tmp_path, ("IESCO_0001",), ("IESCO_0002",))
+    ex, _ = make_extractor(tmp_path, ScriptedModels(reply(IESCO)))
+    ok, failed = process_folder(folder, extractor=ex, config=config)
+    assert list(ok.answers) == [f"Q{n}" for n in range(1, 13)]
+    assert all(text.strip() for text in ok.answers.values())
+    assert set(failed.answers.values()) == {
+        "The bill couldn't be read reliably, so this question can't be answered."
+    }

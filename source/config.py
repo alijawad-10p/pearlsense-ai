@@ -19,6 +19,7 @@ REPO_ROOT = SOURCE_DIR.parent
 ENV_FILE = SOURCE_DIR / ".env"
 LOG_DIR = SOURCE_DIR / "logs"
 LLM_LOG_PATH = LOG_DIR / "llm_calls.jsonl"
+ERROR_LOG_PATH = LOG_DIR / "errors.log"  # local stack traces (SPEC §13.4), git-ignored
 TRAJECTORY_DIR = SOURCE_DIR / "trajectory"
 TEMPLATES_DIR = SOURCE_DIR / "data" / "templates"
 REDACTION_CONFIG_PATH = SOURCE_DIR / "data" / "redaction.json"

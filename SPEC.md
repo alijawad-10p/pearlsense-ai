@@ -974,7 +974,7 @@ The question text MUST match the template exactly, including the straight apostr
 **Q4. If I don't pay on time, what late payment surcharges will be added?**
 
 - **Answer:** each tier's date window, surcharge and payable amount. Give the percent only where printed (KE 5% / 10%).
-- **Missing data:** an illegible date → "the date isn't legible on the bill" (H2). If the payable is ≤ 0 or no tiers are printed, say no surcharge is shown.
+- **Missing data:** an illegible date → "the date isn't legible on the bill" (H2). No surcharge is claimed unless the printed values support it: either no tiers are printed, or no surcharge is positive and every tier has a printed payable ≤ 0. A printed positive surcharge is always listed, and a null payable never hides it or turns the answer into "no surcharge".
 
 **Q5. Am I consuming more units than in the same month last year?**
 
@@ -1000,7 +1000,7 @@ The question text MUST match the template exactly, including the straight apostr
   3. `payment_cell = amount` and payment ≥ bill − 1 → paid.
   4. `payment_cell = amount` and 0 < payment < bill − 1 → partial payment.
   5. `payment_cell = blank` → not shown; `unreadable` → unknown. Neither counts as unpaid.
-- **Wording:** a printed zero and a blank cell are worded differently, e.g. "the bill shows a payment of PKR 0 for March 2026" vs "no payment amount is printed for May 2026".
+- **Wording:** a printed zero and a blank cell are worded differently, e.g. "the bill shows a payment of PKR 0 for March 2026" vs "no payment amount is printed for May 2026". A month with no usable history row at all is worded "there is no usable history row for …", never as a blank payment cell.
 - **Verdict:** "yes" if every month is paid or nothing due; "no" if any month has no payment recorded or a partial payment; otherwise "can't confirm", naming the not-shown or unknown months.
 - **Coverage:** DISCO bills use the 12 W12 rows. KE prints only 3 payment rows; say so and judge those.
 - **Always add:** the bill doesn't show whether a later payment covered an earlier bill, and past due dates aren't printed, so nothing is said about paying on time.
@@ -1060,7 +1060,7 @@ The question text MUST match the template exactly, including the straight apostr
 
 1. Extracted provider matches the expected one → proceed.
 2. Mismatch → one fresh extraction, bypassing the cache, with the same prompt and no hint (logged as `provider_reextraction`).
-3. Still mismatched → status `provider_mismatch`. Level 1 `provider` = the expected value (the organizer's file label). Other fields are kept but flagged. The bill is listed in the run report and console, and the batch exits with code 2. The UI shows a warning. The mismatch is never exported silently.
+3. Still mismatched → status `provider_mismatch`. If the re-extraction itself fails (`ModelError` or `ExtractionError`), the valid first extraction is kept and flagged `provider_mismatch` the same way; the bill does not fail. Level 1 `provider` = the expected value (the organizer's file label). Other fields are kept but flagged. The bill is listed in the run report and console, and the batch exits with code 2. The UI shows a warning. The mismatch is never exported silently.
 4. No expected provider (an upload with another name) → the extracted value, shown as "detected from the bill, not cross-checked".
 
 ### 13.3 Arithmetic checks (`checks.py`)
@@ -1108,8 +1108,8 @@ A pass doesn't prove extraction is correct, and a flag can be the bill's own inc
 | `TemplateError` | Missing template, unknown `question_id`, missing image, missing bills folder | Stop | Which file or ID, and the README step |
 
 - A failed bill still gets rows, so no cell is empty. Level 1 gets all 18 keys with `null`, `[]` for lists, and `provider` from the `bill_id` prefix. Each Level 2 answer states the bill couldn't be read.
-- **Exit codes:** 0 = every bill succeeded with no review items; 1 = any bill failed or verification failed; 2 = completed with review items (e.g. `provider_mismatch`).
-- Stack traces go to the local log, not the screen.
+- **Exit codes:** 0 = every bill succeeded with no review items; 1 = any bill failed, verification failed, a template bill has no result, no bills were processed, or the run could not start or finish its output; 2 = completed with review items (e.g. `provider_mismatch`).
+- Stack traces go to the local log (`source/logs/errors.log`: frames and exception type, the message withheld), not the screen. An unexpected exception in one bill fails only that bill with a controlled failed result; the batch continues. Output and report I/O errors end the run with exit code 1, not a traceback.
 
 ---
 
@@ -1117,13 +1117,13 @@ A pass doesn't prove extraction is correct, and a flag can be the bill's own inc
 
 ```bash
 cd source
-python run_batch.py --bills data/challenge/test/bills --templates data/templates --out ../output [--no-cache] [--stage NN]
+python run_batch.py --bills data/challenge/test/bills --templates data/templates --out ../output [--no-cache] [--stage NN] [--pace SECONDS]
 ```
 
-1. Create a `run_id`. Read both templates with `csv.DictReader`, keeping header and row order.
+1. Create a `run_id`. Retire any earlier `level1.csv` and `level2.csv` in the output folder as `*.stale` (never deleted), so a failed run leaves no pair that looks current. Read both templates with `csv.DictReader`, keeping header and row order. The expected bills are those named by both templates, which must name the same bills, and the templates must have exactly 10 Level 1 and 120 Level 2 rows, whatever they contain; otherwise stop with exit 1 before any request.
 2. Resolve `<bill_id>.png|.jpg|.jpeg` in the bills folder. A missing folder or image → `TemplateError`.
 3. Run `process_bill` sequentially, paced to the rate limit, with progress shown on the console or through a UI callback.
-4. Write `level1.csv`: `bill_id` plus `dumps_json(project(...))`, via `csv.writer` (default quoting doubles inner quotes), UTF-8, `newline=""`.
+4. Publish atomically: write both files to temporary paths in the output folder, verify them (step 6), and only then rename both into place. On a verification failure, an I/O error or an interruption, neither file is published and the temporaries are removed. Other files in the folder are never touched. Level 1 file: `bill_id` plus `dumps_json(project(...))`, via `csv.writer` (default quoting doubles inner quotes), UTF-8, `newline=""`.
 5. Write `level2.csv`: for every template row, the answer for (`bill_id`, `question_id`), with `question` copied unchanged. An unknown `question_id` → `TemplateError`.
 6. **Verify** by re-reading both files:
    - 10 and 120 rows;
@@ -1753,3 +1753,5 @@ Layout detection (also decided here): a non-KE bill is the IESCO/LESCO new templ
 | 2026-12-05 | Production pipeline added (§5.1, §9.4 to §9.7, §13.1, §13.2): `extractor.py` (cache with re-validation on read, bounded transient retries, one schema repair), `pipeline.py` (`process_bill`, `process_folder`, provider rule with one cache-bypassing re-extraction) and the first real `schema_repair-v1` prompt (recorded in `prompts/CHANGELOG.md`). `extraction-v1` and the compact provider schema are unchanged. Built and tested with mocked provider responses only. |
 | 2026-12-05 | §9.6 transient retries now honour the provider's requested delay (`Retry-After` header, then `RetryInfo.retryDelay`), with the 2 s and 4 s exponential backoff as the fallback. Attempts stay bounded at 3 per request. The provider's delay is honoured as given, with no cap of our own. |
 | 2026-12-05 | §9.6 final retry behaviour: provider delays are honoured without a cap of our own (3 attempts, 2 s and 4 s fallback when no usable delay), and an explicit daily-quota 429 (structured `QuotaFailure` details naming a per-day quota) raises `ModelError` at once instead of sleeping. Tested with synthetic errors only. |
+| 2026-12-05 | Batch runner and CSV export implemented (§12, §14): `calculations.py` and `answers.py` (deterministic Q1 to Q12 from the validated bill, no model call), `exporter.py` (template reading, `level1.csv` and `level2.csv` writing in template order, re-read verification that reports problems without quoting values), `run_batch.py` (exit codes 0, 1 and 2, local run report with statuses, check IDs, versions and hashes only, optional `--pace` seconds between bills) and `BillResult.answers` (the unreadable answer for failed bills, §13.4). Tested with synthetic bills and mocked responses only; the batch has not been run on real bills. |
+| 2026-12-05 | Stage 08 audit fixes (§12 Q4 and Q8, §13.2, §13.4, §14): Q4 never hides a printed surcharge behind a null payable; atomic CSV publication with earlier pairs retired as `*.stale`; unexpected per-bill exceptions logged and contained; a failed provider re-extraction keeps the first extraction as `provider_mismatch`; expected bills from both templates, and a missing result or empty run exits 1; 10 and 120 rows enforced independently of the templates; verification reports unknown question IDs; Q8 wording for a missing history row | Ali |
