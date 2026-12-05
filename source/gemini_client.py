@@ -32,6 +32,8 @@ from interaction_log import InteractionLog, InteractionRecord, Kind, Outcome, sc
 from redaction import RedactedImage, require_redacted
 
 REQUEST_TIMEOUT_MS = 120_000
+#: Free-form answers are plain text, not JSON (SPEC §9.3); temperature stays 0.
+FREEFORM_GENERATION: dict[str, Any] = {"temperature": 0, "response_mime_type": "text/plain"}
 _BLOCK_FINISH = {"SAFETY", "PROHIBITED_CONTENT", "BLOCKLIST", "SPII", "IMAGE_SAFETY", "RECITATION"}
 _HEADER = re.compile(
     r"\A---\nname: (?P<name>\w+)\nversion: (?P<version>[\w.-]+)\nstage: (?P<stage>\w+)\n---\n"
@@ -382,6 +384,55 @@ class GeminiClient:
             exc.record_id = record.record_id
             raise
 
+    def generate_text(
+        self,
+        prompt: Prompt,
+        content: str,
+        *,
+        bill_id: str = "",
+        bill_request_id: str | None = None,
+        run_id: str = "",
+        parent_record_id: str | None = None,
+        attempt: int = 1,
+    ) -> GenerationResult:
+        """One text-only attempt for a free-form answer (SPEC §9.3): no image, no cache.
+
+        The request is the prompt text followed by ``content`` (built from validated objects by
+        the caller). The record has ``kind="freeform"`` and empty image fields; the plain-text
+        answer is in ``GenerationResult.text``. Raises ``ModelError`` (or a subclass) on failure.
+        """
+        rendered = f"{prompt.text}\n\n{content}"
+        commit, dirty = _git_state()
+        record = InteractionRecord(
+            kind="freeform",
+            bill_request_id=bill_request_id or str(uuid.uuid4()),
+            bill_id=bill_id,
+            run_id=run_id,
+            parent_record_id=parent_record_id,
+            attempt=attempt,
+            stage=self._stage,
+            model_requested=self._settings.model_name,
+            sdk_version=genai.__version__,
+            prompt_name=prompt.name,
+            prompt_version=prompt.version,
+            prompt_sha256=prompt.sha256,
+            rendered_prompt=rendered,
+            generation_settings=dict(FREEFORM_GENERATION),
+            cache="miss",
+            git_commit=commit,
+            git_dirty=dirty,
+        )
+        config = types.GenerateContentConfig(
+            temperature=FREEFORM_GENERATION["temperature"],
+            response_mime_type=FREEFORM_GENERATION["response_mime_type"],
+        )
+        try:
+            with self._log.attempt(record):
+                return self._call(record, [rendered], config, "")
+        except ModelError as exc:
+            exc.record_id = record.record_id
+            raise
+
     def _send(
         self,
         record: InteractionRecord,
@@ -396,9 +447,19 @@ class GeminiClient:
             response_json_schema=schema,
         )
         part = types.Part.from_bytes(data=prepared.png, mime_type=imaging.MIME_TYPE)
+        return self._call(record, [part, prompt.text], config, key)
+
+    def _call(
+        self,
+        record: InteractionRecord,
+        contents: list[Any],
+        config: types.GenerateContentConfig,
+        key: str,
+    ) -> GenerationResult:
+        """Send one request, fill the record from the response and return the text."""
         try:
             response = self._sdk.models.generate_content(
-                model=self._settings.model_name, contents=[part, prompt.text], config=config
+                model=self._settings.model_name, contents=contents, config=config
             )
         except Exception as exc:
             error, record.outcome, record.http_status = self._classify(exc)

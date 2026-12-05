@@ -5,6 +5,8 @@ from __future__ import annotations
 
 import ast
 import json
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -184,3 +186,36 @@ def test_the_committed_ground_truth_gives_sixty_complete_answers(tmp_path: Path)
     assert all(sum(1 for r in rows if r[0] == b) == 12 for b in TRAIN_BILL_IDS)
     assert all(r[3].strip() for r in rows)
     assert training_answers.read_file(out) == rows
+
+
+# ------------------------------------------------------------------ import separation
+
+_FORBIDDEN_MODULES = (
+    "google", "google.genai", "gemini_client", "extractor", "cache", "pipeline", "imaging",
+    "redaction", "interaction_log", "evaluate",
+)  # fmt: skip
+
+
+def test_the_generator_loads_no_extraction_client_cache_or_sdk_at_import_or_run(
+    tmp_path: Path,
+) -> None:
+    """In a fresh interpreter: import, build and write the 60 answers, then inspect sys.modules.
+
+    The direct-import test above cannot see a module pulled in by a dependency; this one does.
+    """
+    source = Path(training_answers.__file__).resolve().parent
+    script = (
+        "import sys\n"
+        f"sys.path.insert(0, {str(source)!r})\n"
+        "import answers, training_answers\n"
+        f"early = [m for m in {_FORBIDDEN_MODULES!r} if m in sys.modules]\n"
+        f"code = training_answers.main(['--out', {str(tmp_path / 'fresh.csv')!r}])\n"
+        f"late = [m for m in {_FORBIDDEN_MODULES!r} if m in sys.modules]\n"
+        "print('RESULT', code, early, late)\n"
+    )
+    done = subprocess.run(
+        [sys.executable, "-I", "-c", script], capture_output=True, text=True, check=False
+    )
+    assert done.returncode == 0, done.stderr[-500:]
+    assert "RESULT 0 [] []" in done.stdout, done.stdout[-500:]
+    assert (tmp_path / "fresh.csv").exists()

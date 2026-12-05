@@ -8,14 +8,24 @@ it always comes from the template CSV.
 
 from __future__ import annotations
 
+import json
+import time
 from collections.abc import Callable, Iterable, Sequence
+from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
 from itertools import pairwise
+from pathlib import Path
+from typing import TYPE_CHECKING, Any
 
 import calculations as calc
+from checks import CheckResult
+from config import SOURCE_DIR, ModelError, PearlSenseError
 from normalize import add_months
 from schemas import ExtractedBill, LateTier, NormalizedBill
+
+if TYPE_CHECKING:  # types only: the deterministic answers never load the client or the SDK
+    from gemini_client import GeminiClient, Prompt
 
 QUESTION_IDS: tuple[str, ...] = tuple(f"Q{n}" for n in range(1, 13))
 UNREADABLE = "The bill couldn't be read reliably, so this question can't be answered."
@@ -689,3 +699,182 @@ def answer_all(bill: ExtractedBill, norm: NormalizedBill) -> dict[str, str]:
 def unreadable_answers() -> dict[str, str]:
     """The answer set for a bill that could not be read (§13.4)."""
     return dict.fromkeys(QUESTION_IDS, UNREADABLE)
+
+
+# ------------------------------------------------------------------ free-form answer (SPEC §9.3)
+
+#: Implementation decision: the SPEC states no maximum question length.
+MAX_QUESTION_CHARS = 500
+FACT_THRESHOLDS: tuple[int, ...] = (100, 200, 300)
+FREEFORM_PROMPT_PATH = SOURCE_DIR / "prompts" / "freeform.md"
+
+
+class FreeformError(PearlSenseError):
+    """A free-form question that cannot be sent: empty, too long or an unwritten prompt."""
+
+
+@dataclass(frozen=True)
+class FreeformAnswer:
+    """A model-written answer with the prompt that produced it. Never written to a CSV."""
+
+    text: str
+    prompt_version: str
+    prompt_sha256: str
+    record_id: str
+
+
+def _plain(value: Decimal | None) -> str | None:
+    return None if value is None else format(value, "f")
+
+
+def build_facts(bill: ExtractedBill, norm: NormalizedBill) -> dict[str, Any]:
+    """The facts table for the free-form prompt (SPEC §9.3), calculated by code, no model.
+
+    Amounts are plain digit strings (JSON null when the bill does not give the figure):
+    - ``tax_share_of_current_bill_percent``: all tax lines summed over the current bill, rounded
+      to 0.1; null without tax lines or unless the current bill is greater than 0.
+    - ``charges_by_type``: charge line amounts summed per type.
+    - ``payable``: payable by the due date, after it, and the late tiers as printed.
+    - ``w12_units``: minimum, maximum (with their months) and average of the usable units of the
+      12 months before the bill month (the Q2 and Q6 window); the average is rounded to 0.1.
+    - ``w12_months_above``: for each of 100, 200 and 300, the W12 months whose units are
+      strictly greater than the threshold. Implementation decision: SPEC §9.3 lists "months
+      above 100/200/300 units" without a window, so the preceding W12 window is used.
+    """
+    current = bill.current_bill
+    share = (
+        calc.percent_of(sum((t.amount for t in bill.taxes), Decimal(0)), current)
+        if bill.taxes and current is not None
+        else None
+    )
+    by_type: dict[str, Decimal] = {}
+    for charge in bill.charges:
+        by_type[charge.type] = by_type.get(charge.type, Decimal(0)) + charge.amount
+    pairs = calc.window_units(norm)
+    usable = [(k, v) for k, v in pairs if v is not None]
+    top = calc.highest(pairs)
+    low = min((v for _, v in usable), default=None)
+    average = calc.mean(v for _, v in usable)
+    return {
+        "tax_share_of_current_bill_percent": (
+            None if share is None else _plain(calc.round_to(share, 1))
+        ),
+        "charges_by_type": {k: _plain(v) for k, v in by_type.items()},
+        "payable": {
+            "within_due_date": _plain(bill.payable_within_due_date),
+            "after_due_date": _plain(bill.payable_after_due_date),
+            "late_tiers": [
+                {
+                    "window": t.window,
+                    "date_from": t.date_from.isoformat() if t.date_from else None,
+                    "date_to": t.date_to.isoformat() if t.date_to else None,
+                    "surcharge": _plain(t.surcharge),
+                    "percent": _plain(t.percent),
+                    "payable": _plain(t.payable),
+                }
+                for t in bill.late_tiers
+            ],
+        },
+        "w12_units": {
+            "months_with_units": len(usable),
+            "minimum": _plain(low),
+            "minimum_months": [k for k, v in usable if v == low] if low is not None else [],
+            "maximum": _plain(top[0]) if top else None,
+            "maximum_months": top[1] if top else [],
+            "average": None if average is None else _plain(calc.round_to(average, 1)),
+        },
+        "w12_months_above": {
+            str(limit): [k for k, v in usable if v > limit] for limit in FACT_THRESHOLDS
+        },
+    }
+
+
+def _check_flags(checks: Sequence[CheckResult], norm: NormalizedBill) -> dict[str, Any]:
+    flagged = [{"id": c.id, "detail": c.detail} for c in checks if c.status == "flag"]
+    return {
+        "flagged_checks": flagged,
+        "checks_passed": sum(c.status == "pass" for c in checks),
+        "checks_not_applicable": sum(c.status == "n/a" for c in checks),
+        "normalization_flags": list(norm.flags),
+    }
+
+
+def render_freeform_context(
+    question: str,
+    bill: ExtractedBill,
+    norm: NormalizedBill,
+    answers: dict[str, str],
+    checks: Sequence[CheckResult],
+) -> str:
+    """The sections that follow the prompt: only validated objects and code-built answers.
+
+    Raises ``FreeformError`` for an empty or over-long question. Pure; sends nothing.
+    """
+    text = question.strip()
+    if not text:
+        raise FreeformError("the question is empty")
+    if len(text) > MAX_QUESTION_CHARS:
+        raise FreeformError(f"the question is longer than {MAX_QUESTION_CHARS} characters")
+    standard = {qid: answers[qid] for qid in QUESTION_IDS if qid in answers}
+    return "\n\n".join(
+        [
+            f"QUESTION\n{text}",
+            f"BILL (JSON)\n{bill.model_dump_json()}",
+            f"STANDARD ANSWERS (Q1 to Q12)\n{json.dumps(standard, ensure_ascii=False)}",
+            f"CHECK FLAGS (JSON)\n{json.dumps(_check_flags(checks, norm))}",
+            f"FACTS (JSON)\n{json.dumps(build_facts(bill, norm))}",
+        ]
+    )
+
+
+def load_freeform_prompt(path: Path = FREEFORM_PROMPT_PATH) -> Prompt:
+    """The written free-form prompt; the version-0 placeholder is refused."""
+    from extractor import _require_written  # imported when used: see the module-level note
+    from gemini_client import load_prompt
+
+    return _require_written(load_prompt(path), path)
+
+
+def answer_freeform(
+    question: str,
+    bill: ExtractedBill,
+    norm: NormalizedBill,
+    answers: dict[str, str],
+    checks: Sequence[CheckResult],
+    client: GeminiClient,
+    *,
+    prompt: Prompt | None = None,
+    bill_request_id: str | None = None,
+    run_id: str = "",
+    sleep: Callable[[float], None] = time.sleep,
+) -> FreeformAnswer:
+    """One model call for a typed question (SPEC §9.3); separate from the Q1 to Q12 answers.
+
+    The model sees only the question, the validated bill JSON, the 12 answers, the check flags
+    and the facts table, never an image or raw model text. Transient errors are retried within
+    the §9.6 bound (1 + len(BACKOFF_SECONDS) attempts); the answer is not cached. Raises
+    ``FreeformError`` before any request for a bad question, and ``ModelError`` on failure.
+    """
+    from extractor import BACKOFF_SECONDS  # imported when used: the client and SDK load here
+    from gemini_client import TransientModelError
+
+    content = render_freeform_context(question, bill, norm, answers, checks)
+    written = prompt if prompt is not None else load_freeform_prompt()
+    parent: str | None = None
+    for attempt in range(1, len(BACKOFF_SECONDS) + 2):
+        try:
+            result = client.generate_text(
+                written, content, bill_request_id=bill_request_id, run_id=run_id,
+                parent_record_id=parent, attempt=attempt,
+            )  # fmt: skip
+        except TransientModelError as exc:
+            if attempt > len(BACKOFF_SECONDS):
+                raise ModelError(f"{exc} (gave up after {attempt} attempts)") from None
+            parent = exc.record_id or parent
+            sleep(exc.retry_after if exc.retry_after is not None else BACKOFF_SECONDS[attempt - 1])
+            continue
+        text = result.text.strip()
+        if not text:
+            raise ModelError("the model returned no answer")
+        return FreeformAnswer(text, written.version, written.sha256, result.record_id)
+    raise AssertionError("unreachable")  # pragma: no cover

@@ -21,7 +21,7 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from decimal import Decimal
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from pydantic import ValidationError
 
@@ -29,8 +29,10 @@ from answers import QUESTION_IDS, UNREADABLE
 from checks import expected_provider
 from config import TemplateError
 from level1 import dumps_json, failed_bill
-from pipeline import BillResult
 from schemas import Level1Bill
+
+if TYPE_CHECKING:  # a type only: reading the templates must not load the pipeline or the SDK
+    from pipeline import BillResult
 
 LEVEL1_HEADER = ["bill_id", "json"]
 LEVEL2_HEADER = ["bill_id", "question_id", "question", "answer"]
