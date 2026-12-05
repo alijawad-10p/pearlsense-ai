@@ -312,10 +312,13 @@ def q7(bill: ExtractedBill, norm: NormalizedBill) -> str:
             "no comparison can be made",
         )
     s_avg, w_avg = s_total / s_n, w_total / w_n
+    usable_summer = [k for k in summer if calc.units_in(norm, k) is not None]
+    usable_winter = [k for k in winter if calc.units_in(norm, k) is not None]
     text = (
-        f"Summer (June to August) months used: {months_text(summer)}; total {units(s_total)}, "
-        f"average {computed_units(s_avg)}. Winter (December to February) months used: "
-        f"{months_text(winter)}; total {units(w_total)}, average {computed_units(w_avg)}."
+        f"Summer (June to August) months used: {months_text(usable_summer)}; total "
+        f"{units(s_total)}, average {computed_units(s_avg)}. Winter (December to February) "
+        f"months used: {months_text(usable_winter)}; total {units(w_total)}, "
+        f"average {computed_units(w_avg)}."
     )
     absent = [k for k in summer + winter if calc.units_in(norm, k) is None]
     if absent:

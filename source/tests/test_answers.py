@@ -273,6 +273,16 @@ def test_q7_partial_season_compares_averages_only() -> None:
     assert "No usable value is shown for June 2026" in text and "only the monthly averages" in text
 
 
+def test_q7_months_used_lists_only_months_in_the_total_and_average() -> None:
+    units: list[str | None] = [str(i + 1) for i in range(12)]
+    units[9] = None  # June 2026: one summer month without a usable value
+    text = ask("Q7", history=rows(units))
+    summer = text.split("Winter")[0]
+    assert "months used: July 2026 and August 2026; total 23 units, average 11.5 units" in summer
+    assert "June 2026" not in summer
+    assert "No usable value is shown for June 2026" in text
+
+
 def test_q7_a_missing_season_is_unavailable() -> None:
     units: list[str | None] = [str(i + 1) for i in range(12)]
     units[5:8] = [None, None, None]  # three summer months of the window (Jun, Jul, Aug 2026)
