@@ -1,1 +1,254 @@
-{}
+{
+  "IESCO_0002": {
+    "original_sha256": "70deb30ff6ce46fcc576ab9b948e02d143b92611e4bf1b0274a77e54bec47e8e",
+    "width": 910,
+    "height": 1339,
+    "reviewed": true,
+    "reviewed_by": "Ali",
+    "reviewed_on": "2026-12-05",
+    "reviewed_regions_sha256": "5bb2e9f3ca834dc0507f5677244268b36cb8b026799ee08b3b1d256dfb82bd3d",
+    "regions": [],
+    "exceptions": []
+  },
+  "IESCO_0003": {
+    "original_sha256": "174563b8f69be26b28c6cc7d48c0b352eb905cb1492a50c6897c44c7044f47b3",
+    "width": 1653,
+    "height": 2339,
+    "reviewed": true,
+    "reviewed_by": "Ali",
+    "reviewed_on": "2026-12-05",
+    "reviewed_regions_sha256": "5bb2e9f3ca834dc0507f5677244268b36cb8b026799ee08b3b1d256dfb82bd3d",
+    "regions": [],
+    "exceptions": []
+  },
+  "IESCO_0004": {
+    "original_sha256": "f7016efd3c721bad212ccb0ffb6fa31f6b6f91b402a1d0f28f634a54db3ce6e7",
+    "width": 698,
+    "height": 985,
+    "reviewed": true,
+    "reviewed_by": "Ali",
+    "reviewed_on": "2026-12-05",
+    "reviewed_regions_sha256": "5bb2e9f3ca834dc0507f5677244268b36cb8b026799ee08b3b1d256dfb82bd3d",
+    "regions": [],
+    "exceptions": []
+  },
+  "IESCO_0005": {
+    "original_sha256": "273c58dfcb60bcc2472fe777e1c03636fe2e714ef9167ac6fc908ac5c77a83f9",
+    "width": 1700,
+    "height": 2200,
+    "reviewed": true,
+    "reviewed_by": "Ali",
+    "reviewed_on": "2026-12-05",
+    "reviewed_regions_sha256": "5bb2e9f3ca834dc0507f5677244268b36cb8b026799ee08b3b1d256dfb82bd3d",
+    "regions": [],
+    "exceptions": []
+  },
+  "KESC_0002": {
+    "original_sha256": "3aceca080f0d40810dfe1c5889ff43acb32f0f201ea4b4d347337102d76b50c3",
+    "width": 1653,
+    "height": 2339,
+    "reviewed": true,
+    "reviewed_by": "Ali",
+    "reviewed_on": "2026-12-05",
+    "reviewed_regions_sha256": "a31d67e9064574f2272ac8c30f32140a5df73e4a626afb024fda12b115de80cf",
+    "regions": [
+      {
+        "box": [
+          237,
+          1966,
+          264,
+          2006
+        ],
+        "reason": "person_name"
+      },
+      {
+        "box": [
+          833,
+          2085,
+          1019,
+          2143
+        ],
+        "reason": "person_name"
+      }
+    ],
+    "exceptions": []
+  },
+  "KESC_0003": {
+    "original_sha256": "cd32e3a22eba27d7248c17fc2f780eef235bbf4efd1db14cf116f73434af5fc3",
+    "width": 1653,
+    "height": 2339,
+    "reviewed": true,
+    "reviewed_by": "Ali",
+    "reviewed_on": "2026-12-05",
+    "reviewed_regions_sha256": "a31d67e9064574f2272ac8c30f32140a5df73e4a626afb024fda12b115de80cf",
+    "regions": [
+      {
+        "box": [
+          237,
+          1966,
+          264,
+          2006
+        ],
+        "reason": "person_name"
+      },
+      {
+        "box": [
+          833,
+          2085,
+          1019,
+          2143
+        ],
+        "reason": "person_name"
+      }
+    ],
+    "exceptions": []
+  },
+  "KESC_0004": {
+    "original_sha256": "8bf6f0663f6ed93bf20aa0794f902a90908001e3bf127bdeed6e67c70a3f876b",
+    "width": 1653,
+    "height": 2339,
+    "reviewed": true,
+    "reviewed_by": "Ali",
+    "reviewed_on": "2026-12-05",
+    "reviewed_regions_sha256": "809cd6682ac68ec24e9aea78d6e6603351d45d4766cebd62bb146d31053bbed8",
+    "regions": [
+      {
+        "box": [
+          237,
+          1968,
+          265,
+          2006
+        ],
+        "reason": "person_name"
+      }
+    ],
+    "exceptions": []
+  },
+  "KESC_0005": {
+    "original_sha256": "3b27c04eb6167977efcfbb74dc4968d6c2f211605938cba80b6b2e550e596381",
+    "width": 1653,
+    "height": 2339,
+    "reviewed": true,
+    "reviewed_by": "Ali",
+    "reviewed_on": "2026-12-05",
+    "reviewed_regions_sha256": "68da2dfd279cd8f9f6a450a2a24450e6482bbf0a8a433e0197fc71b7d26c4ed8",
+    "regions": [
+      {
+        "box": [
+          237,
+          1969,
+          264,
+          2009
+        ],
+        "reason": "person_name"
+      }
+    ],
+    "exceptions": []
+  },
+  "KESC_0006": {
+    "original_sha256": "4e6ee9d890d6bae19441d4dcdae4f9a7af8eef6ac92eb7e5fd9cd8f6e524cc54",
+    "width": 1653,
+    "height": 2339,
+    "reviewed": true,
+    "reviewed_by": "Ali",
+    "reviewed_on": "2026-12-05",
+    "reviewed_regions_sha256": "a31d67e9064574f2272ac8c30f32140a5df73e4a626afb024fda12b115de80cf",
+    "regions": [
+      {
+        "box": [
+          237,
+          1966,
+          264,
+          2006
+        ],
+        "reason": "person_name"
+      },
+      {
+        "box": [
+          833,
+          2085,
+          1019,
+          2143
+        ],
+        "reason": "person_name"
+      }
+    ],
+    "exceptions": []
+  },
+  "KESC_0008": {
+    "original_sha256": "3d3298750ae52d7e2f7a34bf8bb2dc89b96f10f5d98d3412ac0949340b010c06",
+    "width": 1653,
+    "height": 2339,
+    "reviewed": true,
+    "reviewed_by": "Ali",
+    "reviewed_on": "2026-12-05",
+    "reviewed_regions_sha256": "4479ce8bf4a431413e5fbb0787a5c5e4e3b0b2bd37f86528303fa9f26094e60c",
+    "regions": [
+      {
+        "box": [
+          833,
+          2080,
+          1019,
+          2143
+        ],
+        "reason": "person_name"
+      }
+    ],
+    "exceptions": []
+  },
+  "LESCO_0001": {
+    "original_sha256": "cd19739ff32d426cc10ce8967a3e7b893b99d8552fa1eb45b5c18b3d05adfa63",
+    "width": 1654,
+    "height": 2339,
+    "reviewed": true,
+    "reviewed_by": "Ali",
+    "reviewed_on": "2026-12-05",
+    "reviewed_regions_sha256": "5bb2e9f3ca834dc0507f5677244268b36cb8b026799ee08b3b1d256dfb82bd3d",
+    "regions": [],
+    "exceptions": []
+  },
+  "LESCO_0002": {
+    "original_sha256": "a14199f644402ad3877d0d4ea27becdeeb4efd1912932ea9df4ef3a99ed12f42",
+    "width": 2382,
+    "height": 3368,
+    "reviewed": true,
+    "reviewed_by": "Ali",
+    "reviewed_on": "2026-12-05",
+    "reviewed_regions_sha256": "5bb2e9f3ca834dc0507f5677244268b36cb8b026799ee08b3b1d256dfb82bd3d",
+    "regions": [],
+    "exceptions": []
+  },
+  "LESCO_0005": {
+    "original_sha256": "6925b02ca97f046d2fc0280c4e76aad80fb2c6345e3a1a0ea1f13bdf84e53764",
+    "width": 1080,
+    "height": 1198,
+    "reviewed": true,
+    "reviewed_by": "Ali",
+    "reviewed_on": "2026-12-05",
+    "reviewed_regions_sha256": "5bb2e9f3ca834dc0507f5677244268b36cb8b026799ee08b3b1d256dfb82bd3d",
+    "regions": [],
+    "exceptions": []
+  },
+  "LESCO_0006": {
+    "original_sha256": "abb5c638b99b1382101adaa54573de161fd835b337157d6ee386c9de27b4b501",
+    "width": 720,
+    "height": 790,
+    "reviewed": true,
+    "reviewed_by": "Ali",
+    "reviewed_on": "2026-12-05",
+    "reviewed_regions_sha256": "5bb2e9f3ca834dc0507f5677244268b36cb8b026799ee08b3b1d256dfb82bd3d",
+    "regions": [],
+    "exceptions": []
+  },
+  "LESCO_0008": {
+    "original_sha256": "c8ae25c26d41c57378a50d2956e8ce0c3e82538ad29fe8d0d5554279a36a6d12",
+    "width": 1653,
+    "height": 2337,
+    "reviewed": true,
+    "reviewed_by": "Ali",
+    "reviewed_on": "2026-12-05",
+    "reviewed_regions_sha256": "5bb2e9f3ca834dc0507f5677244268b36cb8b026799ee08b3b1d256dfb82bd3d",
+    "regions": [],
+    "exceptions": []
+  }
+}
