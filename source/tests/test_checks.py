@@ -216,6 +216,7 @@ KESC_0002: dict[str, Any] = {
     "current_bill": "7620.53",
     "arrears": "0",
     "payable_within_due_date": "7621",
+    "payable_after_due_date": "7938.96",
     "late_tiers": [tier("between", percent="5", surcharge="317.96", payable="7938.96")],
     "totals": {"opening_balance": "100", "payments_adjustment": "-100", "previous_dues": "0"},
 }
@@ -365,3 +366,22 @@ def test_i1_n1_ignores_the_sign_of_the_printed_subsidy() -> None:
         assert (
             status(make_bill(totals=totals | {"net_electricity_charges": "1300"}), "N1") == "pass"
         )
+
+
+def test_c1_is_not_applicable_without_an_amount_due_or_an_after_due_amount() -> None:
+    tiers = [tier("after", surcharge="124", payable="1800")]
+    base: dict[str, Any] = {"late_tiers": tiers, "payable_after_due_date": "1800"}
+    assert status(make_bill("IESCO", **base, payable_within_due_date="1000"), "C1") == "flag"
+    for within in ("0", "-5", None):  # nothing payable by the due date
+        assert status(make_bill("IESCO", **base, payable_within_due_date=within), "C1") == "n/a"
+    no_after: dict[str, Any] = {"late_tiers": tiers, "payable_within_due_date": "1676"}
+    assert status(make_bill("IESCO", **no_after), "C1") == "n/a"  # no after-due amount printed
+
+
+def test_c4_is_not_applicable_when_the_lines_or_the_total_are_missing() -> None:
+    assert status(make_bill("IESCO", total_charges="100"), "C4") == "n/a"
+    assert status(make_bill("IESCO", charges=[charge("energy", "100")]), "C4") == "n/a"
+    ok = make_bill("IESCO", charges=[charge("energy", "100")], total_charges="100")
+    assert status(ok, "C4") == "pass"
+    off = make_bill("IESCO", charges=[charge("energy", "100")], total_charges="150")
+    assert status(off, "C4") == "flag"

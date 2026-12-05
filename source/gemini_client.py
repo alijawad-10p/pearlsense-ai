@@ -222,6 +222,34 @@ def quota_diagnostics(exc: BaseException) -> dict[str, Any]:
     return details
 
 
+_NETWORK_NAMES = (
+    "Timeout",
+    "ConnectError",
+    "ConnectionError",
+    "NetworkError",
+    "ReadError",
+    "RemoteProtocolError",
+    "ProtocolError",
+)
+
+
+def _typed(error: ModelError, kind: str, note: str = "") -> Any:
+    """``error`` with its kind (and a caveat) set; returns it so it can be raised inline."""
+    error.kind = kind
+    error.note = note
+    return error
+
+
+def _is_key_problem(exc: BaseException, detail: str) -> bool:
+    """True when the provider says the API key is missing, wrong or not enabled."""
+    text = f"{detail} {getattr(exc, 'status', '')}".lower()
+    return "api key" in text or "api_key_invalid" in text or "permission_denied" in text
+
+
+def _is_network_error(exc: BaseException, name: str) -> bool:
+    return isinstance(exc, OSError | TimeoutError) or any(part in name for part in _NETWORK_NAMES)
+
+
 def build_sdk_client(api_key: str, timeout_ms: int = REQUEST_TIMEOUT_MS) -> genai.Client:
     """The real SDK client. SDK-level retries are off (attempts=1) so every attempt is logged."""
     options = types.HttpOptions(
@@ -289,16 +317,35 @@ class GeminiClient:
         return scrub_text(text, self._secrets)
 
     def _classify(self, exc: BaseException) -> tuple[ModelError, Outcome, int | None]:
-        """Map an SDK or transport error to (typed error, outcome, http status)."""
+        """Map an SDK or transport error to (typed error, outcome, http status).
+
+        The typed error carries ``kind`` (``daily_quota``, ``rate_limit``, ``auth``, ``network``,
+        ``server`` or ``other``) so the page never has to read the message to tell them apart.
+        """
         status = getattr(exc, "code", None)
         status = status if isinstance(status, int) else None
         detail = self._clean(str(getattr(exc, "message", None) or type(exc).__name__))[:300]
         name = type(exc).__name__
         if is_daily_quota_exhausted(exc):
-            return ModelError(f"{name}: daily quota exhausted"), "model_error", status
-        if isinstance(exc, genai_errors.ServerError) or status == 429 or "Timeout" in name:
+            error = ModelError(f"{name}: daily quota exhausted")
+            return _typed(error, "daily_quota"), "model_error", status
+        if status == 429:
             error = TransientModelError(f"{name}: {detail}", status, retry_delay(exc))
-            return error, "transient_error", status
+            known = bool(quota_diagnostics(exc).get("violations"))
+            note = (
+                ""
+                if known
+                else "Could not tell a daily limit from a per-minute one; treated as per-minute."
+            )
+            return _typed(error, "rate_limit", note), "transient_error", status
+        if status in (401, 403) or _is_key_problem(exc, detail):
+            return _typed(ModelError(f"{name}: {detail}"), "auth"), "model_error", status
+        if isinstance(exc, genai_errors.ServerError) or (status is not None and status >= 500):
+            error = TransientModelError(f"{name}: {detail}", status, retry_delay(exc))
+            return _typed(error, "server"), "transient_error", status
+        if _is_network_error(exc, name):
+            error = TransientModelError(f"{name}: {detail}", status, retry_delay(exc))
+            return _typed(error, "network"), "transient_error", status
         return ModelError(f"{name}: {detail}"), "model_error", status
 
     def _key(
@@ -493,13 +540,13 @@ class GeminiClient:
             record.outcome = "blocked"
             record.error_class = "SafetyBlock"
             record.error_message = f"response blocked ({record.finish_reason or 'prompt feedback'})"
-            raise ModelError(record.error_message)
+            raise _typed(ModelError(record.error_message), "empty")
         text = response.text
         if not text:
             record.outcome = "model_error"
             record.error_class = "EmptyResponse"
             record.error_message = "the model returned no text"
-            raise ModelError(record.error_message)
+            raise _typed(ModelError(record.error_message), "empty")
         record.raw_response_text = text
         return GenerationResult(
             record.record_id, text, record.finish_reason, record.model_version_reported,

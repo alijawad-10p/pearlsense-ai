@@ -173,7 +173,10 @@ class Extractor:
                 )  # fmt: skip
             except TransientModelError as exc:
                 if attempt > len(BACKOFF_SECONDS):
-                    raise ModelError(f"{exc} (gave up after {attempt} attempts)") from None
+                    final = ModelError(f"{exc} (gave up after {attempt} attempts)")
+                    final.kind, final.note = exc.kind, exc.note
+                    final.retry_after, final.record_id = exc.retry_after, exc.record_id
+                    raise final from None
                 parent = exc.record_id or parent
                 delay = (
                     exc.retry_after if exc.retry_after is not None else BACKOFF_SECONDS[attempt - 1]

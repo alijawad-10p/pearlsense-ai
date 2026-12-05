@@ -18,13 +18,13 @@ from config import (
     load_settings,
 )
 
-GOOD = {"MODEL_NAME": "some-model", "GEMINI_API_KEY": "real-looking-key"}
+GOOD = {"MODEL_NAME": config.DEFAULT_MODEL, "GEMINI_API_KEY": "real-looking-key"}
 
 
 def test_valid_settings_use_defaults() -> None:
     s = load_settings(GOOD)
     assert s.model_provider == "google"
-    assert s.model_name == "some-model"
+    assert s.model_name == "gemini-3.5-flash-lite"
     assert s.max_image_side == config.DEFAULT_MAX_IMAGE_SIDE
     assert s.stage == ""
 
@@ -33,27 +33,45 @@ def test_api_key_is_not_in_repr() -> None:
     assert "real-looking-key" not in repr(load_settings(GOOD))
 
 
-@pytest.mark.parametrize("missing", ["MODEL_NAME", "GEMINI_API_KEY"])
-def test_missing_required_names_the_variable(missing: str) -> None:
-    env = {k: v for k, v in GOOD.items() if k != missing}
+def test_a_missing_key_names_the_variable() -> None:
     with pytest.raises(ConfigError) as info:
-        load_settings(env)
-    assert info.value.variable == missing
-    assert missing in str(info.value)
+        load_settings({"MODEL_NAME": config.DEFAULT_MODEL})
+    assert info.value.variable == "GEMINI_API_KEY" and "GEMINI_API_KEY" in str(info.value)
 
 
-def test_placeholder_values_from_env_example_are_rejected() -> None:
-    with pytest.raises(ConfigError, match="MODEL_NAME"):
-        load_settings(
-            {"MODEL_NAME": "<Gemini model ID pinned after evaluation>", **{"GEMINI_API_KEY": "k"}}
-        )
+def test_a_missing_or_placeholder_model_means_the_default() -> None:
+    assert load_settings({"GEMINI_API_KEY": "k"}).model_name == "gemini-3.5-flash-lite"
+    placeholder = {"MODEL_NAME": "<pick one>", "GEMINI_API_KEY": "k"}
+    assert load_settings(placeholder).model_name == config.DEFAULT_MODEL
     with pytest.raises(ConfigError, match="GEMINI_API_KEY"):
-        load_settings({"MODEL_NAME": "m", "GEMINI_API_KEY": "your-api-key-here"})
+        load_settings({"MODEL_NAME": config.DEFAULT_MODEL, "GEMINI_API_KEY": "your-api-key-here"})
 
 
-def test_model_not_required_when_no_model_call() -> None:
-    s = load_settings({}, require_model=False)
-    assert s.model_name == ""
+@pytest.mark.parametrize("name", config.ALLOWED_MODELS)
+def test_every_allowed_model_is_accepted(name: str) -> None:
+    assert load_settings({"MODEL_NAME": name, "GEMINI_API_KEY": "k"}).model_name == name
+
+
+@pytest.mark.parametrize("name", ["gemini-9-flash", "gpt-4o", "gemini-3.5-flash-lite "[:-1] + "x"])
+def test_any_other_model_fails_with_a_clear_message(name: str) -> None:
+    for require in (True, False):  # the app starts with require_model=False and must refuse too
+        with pytest.raises(ConfigError) as info:
+            load_settings({"MODEL_NAME": name, "GEMINI_API_KEY": "k"}, require_model=require)
+        message = str(info.value)
+        assert info.value.variable == "MODEL_NAME" and name in message
+        assert "gemini-3.5-flash" in message and "not an allowed model" in message
+    assert config.ALLOWED_MODELS == (
+        "gemini-3.5-flash-lite",
+        "gemini-3.5-flash",
+        "gemini-3.1-flash",
+        "gemini-3.1-flash-lite",
+    )
+
+
+def test_the_eval_baseline_is_pinned_to_the_default_model() -> None:
+    import evaluate
+
+    assert evaluate.PINNED_MODEL == config.DEFAULT_MODEL
 
 
 @pytest.mark.parametrize("value", ["abc", "100", "99999", "12.5"])
@@ -108,12 +126,13 @@ def clean_environ(monkeypatch: pytest.MonkeyPatch) -> pytest.MonkeyPatch:
 def test_env_none_reads_the_dotenv_file(clean_environ: pytest.MonkeyPatch, tmp_path: Path) -> None:
     env_file = tmp_path / ".env"
     env_file.write_text(
-        "MODEL_NAME=file-model\nGEMINI_API_KEY=file-key\nMAX_IMAGE_SIDE=2000\n", encoding="utf-8"
+        "MODEL_NAME=gemini-3.1-flash\nGEMINI_API_KEY=file-key\nMAX_IMAGE_SIDE=2000\n",
+        encoding="utf-8",
     )
     clean_environ.setattr(config, "ENV_FILE", env_file)
     settings = load_settings()
     assert (settings.model_name, settings.gemini_api_key, settings.max_image_side) == (
-        "file-model",
+        "gemini-3.1-flash",
         "file-key",
         2000,
     )
@@ -123,10 +142,10 @@ def test_real_environment_wins_over_the_dotenv_file(
     clean_environ: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     env_file = tmp_path / ".env"
-    env_file.write_text("MODEL_NAME=file-model\nGEMINI_API_KEY=file-key\n", encoding="utf-8")
+    env_file.write_text("MODEL_NAME=gemini-3.1-flash\nGEMINI_API_KEY=file-key\n", encoding="utf-8")
     clean_environ.setattr(config, "ENV_FILE", env_file)
-    clean_environ.setenv("MODEL_NAME", "env-model")
-    assert load_settings().model_name == "env-model"
+    clean_environ.setenv("MODEL_NAME", "gemini-3.1-flash-lite")
+    assert load_settings().model_name == "gemini-3.1-flash-lite"
 
 
 def test_env_none_without_a_dotenv_file_names_the_missing_variable(
@@ -135,13 +154,13 @@ def test_env_none_without_a_dotenv_file_names_the_missing_variable(
     clean_environ.setattr(config, "ENV_FILE", tmp_path / "missing.env")
     with pytest.raises(ConfigError) as info:
         load_settings()
-    assert info.value.variable == "MODEL_NAME"
-    assert load_settings(require_model=False).model_name == ""
+    assert info.value.variable == "GEMINI_API_KEY"
+    assert load_settings(require_model=False).model_name == config.DEFAULT_MODEL
 
 
 def test_env_example_copied_unchanged_is_rejected(
     clean_environ: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     clean_environ.setattr(config, "ENV_FILE", config.SOURCE_DIR / ".env.example")
-    with pytest.raises(ConfigError, match="MODEL_NAME"):
+    with pytest.raises(ConfigError, match="GEMINI_API_KEY"):  # the model line means the default
         load_settings()

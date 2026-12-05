@@ -211,7 +211,10 @@ def test_q3_without_a_fuel_amount_or_reference_month() -> None:
 # ------------------------------------------------------------------ Q4
 
 
-def test_q4_lists_tiers_with_printed_percentages() -> None:
+DUE = {"due_date": "2026-10-05", "payable_within_due_date": "1000"}
+
+
+def test_q4_leads_with_the_amount_due_by_the_due_date_then_lists_later_tiers() -> None:
     tiers = [
         tier("until", date_to="2026-10-05", payable="1000"),
         tier(
@@ -219,18 +222,50 @@ def test_q4_lists_tiers_with_printed_percentages() -> None:
         ),
         tier("after", date_from="2026-10-21", surcharge="100", percent="10", payable="1100"),
     ]
-    text = ask("Q4", late_tiers=tiers)
-    assert "up to 5 October 2026, payable PKR 1,000" in text
-    assert "from 6 October 2026 to 20 October 2026, surcharge PKR 50, payable PKR 1,050" in text
-    assert "after 21 October 2026, surcharge PKR 100 (10%), payable PKR 1,100" in text
+    text = ask("Q4", late_tiers=tiers, **DUE)
+    assert text.startswith("By 5 October 2026: pay PKR 1,000, no surcharge.")
+    assert "from 6 October 2026 to 20 October 2026: pay PKR 1,050 (surcharge PKR 50)" in text
+    assert "after 21 October 2026: pay PKR 1,100 (surcharge PKR 100)" in text
+    assert "up to" not in text and "payable PKR" not in text
 
 
-def test_q4_illegible_date_and_no_surcharge() -> None:
+def test_q4_surcharge_is_the_payable_minus_the_amount_due_and_a_mismatch_is_noted() -> None:
+    tiers = [tier("after", date_from="2026-10-21", surcharge="70", payable="1100")]
+    text = ask("Q4", late_tiers=tiers, **DUE)
+    assert "pay PKR 1,100 (surcharge PKR 100)" in text  # 1,100 - 1,000, not the printed 70
+    assert "printed surcharge is PKR 70" in text and "printed figure differs" in text
+    same = ask(
+        "Q4",
+        late_tiers=[tier("after", date_from="2026-10-21", surcharge="100", payable="1100")],
+        **DUE,
+    )
+    assert "differs" not in same
+
+
+def test_q4_drops_tiers_on_or_before_the_due_date_and_tiers_with_conflicting_dates() -> None:
+    tiers = [
+        tier(
+            "between", date_from="2026-10-01", date_to="2026-10-05", surcharge="9", payable="1009"
+        ),
+        tier(
+            "between", date_from="2026-10-20", date_to="2026-10-10", surcharge="8", payable="1008"
+        ),
+        tier("after", date_from="2026-10-21", surcharge="100", payable="1100"),
+    ]
+    text = ask("Q4", late_tiers=tiers, **DUE)
+    assert "1,009" not in text and "1,008" not in text and "PKR 1,100" in text
+
+
+def test_q4_with_no_later_tier_is_only_the_first_line() -> None:
+    text = ask("Q4", late_tiers=[tier("until", date_to="2026-10-05", payable="1000")], **DUE)
+    assert text == "By 5 October 2026: pay PKR 1,000, no surcharge."
+
+
+def test_q4_without_the_due_date_or_the_amount_lists_the_tiers_as_printed() -> None:
     text = ask("Q4", late_tiers=[tier("between", surcharge="50", payable="1050")])
-    assert "the date isn't legible on the bill, surcharge PKR 50" in text
+    assert "doesn't show both the due date" in text
+    assert "the date isn't legible on the bill, surcharge PKR 50, payable PKR 1,050" in text
     assert ask("Q4") == "The bill shows no late payment surcharge."
-    zero = ask("Q4", late_tiers=[tier("after", surcharge="0", payable="0")])
-    assert "not above 0" in zero
 
 
 # ------------------------------------------------------------------ Q5
@@ -509,22 +544,6 @@ def test_q4_never_hides_a_printed_surcharge_behind_a_null_payable() -> None:
     assert "after 21 October 2026, surcharge PKR 100" in text
 
 
-def test_q4_positive_surcharge_with_a_zero_payable_is_still_listed() -> None:
-    text = ask("Q4", late_tiers=[tier("after", surcharge="100", payable="0")])
-    assert "surcharge PKR 100, payable PKR 0" in text and "no late payment surcharge" not in text
-
-
-def test_q4_claims_no_surcharge_only_when_every_printed_value_supports_it() -> None:
-    both_zero = ask("Q4", late_tiers=[tier("after", surcharge="0", payable="0")])
-    assert both_zero.startswith("The bill shows no late payment surcharge")
-    unknown_payable = ask("Q4", late_tiers=[tier("until", surcharge="0")])
-    assert (
-        "no late payment surcharge" not in unknown_payable and "surcharge PKR 0" in unknown_payable
-    )
-    mixed = ask("Q4", late_tiers=[tier("until", payable="0"), tier("after", surcharge="0")])
-    assert "no late payment surcharge" not in mixed
-
-
 def test_q8_a_missing_history_row_does_not_claim_the_bill_prints_no_payment() -> None:
     pay = {i: ("amount", str((i + 1) * 100)) for i in range(12)}
     history = rows(pay=pay)
@@ -562,3 +581,80 @@ def test_the_negative_qualification_is_absent_without_negative_units_and_not_nm_
         assert _NEGATIVE not in ask(qid, history=rows(), units_consumed="20", current_bill="2000")
     text = ask("Q6", history=rows(_negative_rows()), units_consumed="20")
     assert _NEGATIVE in text and "net-metering" not in text
+
+
+# ------------------------------------------------------------------ stage 10e: wording
+
+
+def test_q3_repeats_nothing_and_leaves_out_zero_lines() -> None:
+    bill = disco(
+        charges=[
+            {"type": "fpa", "label": "FCA", "amount": "370.76", "units": None, "rate": None},
+            {"type": "fpa", "label": "FCA", "amount": "370.76", "units": None, "rate": None},
+            {"type": "fpa", "label": "Old FPA", "amount": "0", "units": None, "rate": None},
+        ],
+        taxes=[tax("gst", "0", "GST on FPA")],
+        totals={"total_fpa": "0"},
+    )
+    text = answer("Q3", bill, normalize(bill))
+    assert text.count("FCA: PKR 370.76") == 1
+    assert "Old FPA" not in text and "Total FPA" not in text and "GST on FPA" not in text
+
+
+def test_q3_with_only_zero_amounts_says_there_is_nothing_to_state() -> None:
+    bill = disco(
+        charges=[{"type": "fpa", "label": "FCA", "amount": "0", "units": None, "rate": None}]
+    )
+    assert "above 0" in answer("Q3", bill, normalize(bill))
+
+
+@pytest.mark.parametrize("printed", ["0", None])
+def test_q3_skips_the_reference_units_sentence_when_they_are_zero_or_missing(
+    printed: str | None,
+) -> None:
+    bill = disco(
+        totals={"total_fpa": "377.76"},
+        fuel_adjustment=fuel(reference_month="2026-07", reference_units=printed, source="both"),
+    )
+    text = answer("Q3", bill, normalize(bill))
+    assert "reference month" in text and "reference units" not in text
+
+
+def test_q12_leaves_out_the_components_sentence_when_the_difference_is_zero() -> None:
+    text = ask("Q12", history=rows(), current_bill="2000", payable_within_due_date="2000")
+    assert "difference from the current bill" not in text and "printed component" not in text
+    assert "roughly PKR 2,000" in text
+    other = ask("Q12", history=rows(), current_bill="2000", payable_within_due_date="2500")
+    assert "difference from the current bill is PKR 500" in other
+
+
+def test_one_excluded_month_reads_it_is_and_several_read_they_are() -> None:
+    one: list[str | None] = [None, *["10"] * 11]
+    assert "so it is excluded" in ask("Q2", history=rows(one))
+    two: list[str | None] = [None, None, *["10"] * 10]
+    assert "so they are excluded" in ask("Q2", history=rows(two))
+
+
+def test_pkr_shows_two_places_units_and_percentages_one_and_printed_digits_are_kept() -> None:
+    assert answers.pkr(Decimal("10.5")) == "PKR 10.50"
+    assert answers.pkr(Decimal("7.00")) == "PKR 7.00" and answers.pkr(Decimal(7)) == "PKR 7"
+    assert answers.number(Decimal("3.7076")) == "3.7076"
+    assert answers.computed_units(Decimal("6.5")) == "6.5 units"
+    assert answers.percent(Decimal("10")) == "10.0%"
+
+
+def test_q4_tier_without_a_printed_surcharge_has_no_differs_note() -> None:
+    from datetime import date
+
+    from schemas import LateTier
+
+    tier = LateTier(
+        window="after",
+        date_from=date(2026, 9, 26),
+        date_to=None,
+        percent=None,
+        payable=Decimal("8257"),
+        surcharge=None,
+    )
+    line = answers._later_line(tier, Decimal("7621"))
+    assert line is not None and "surcharge PKR 636" in line and "differs" not in line

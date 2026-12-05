@@ -135,7 +135,7 @@ def test_the_schema_the_prompt_pairs_with_is_the_generated_one() -> None:
 
 def test_the_free_form_prompt_is_the_written_v1() -> None:
     body = PROMPT_PATH.with_name("freeform.md").read_text(encoding="utf-8")
-    assert "version: freeform-v1" in body and "NOT YET WRITTEN" not in body
+    assert "version: freeform-v2" in body and "NOT YET WRITTEN" not in body
 
 
 def test_core_rule_5_follows_decision_a7(text: str) -> None:

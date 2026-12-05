@@ -205,7 +205,7 @@ def test_a_normal_answer_is_text_only_and_logged_as_freeform(tmp_path: Path) -> 
     prompt = load_freeform_prompt()
     result = answer_freeform("What is my bill?", bill, norm, standard, checks, gemini)
     assert result == FreeformAnswer(
-        "Your bill is PKR 2,000.", "freeform-v1", prompt.sha256, result.record_id
+        "Your bill is PKR 2,000.", "freeform-v2", prompt.sha256, result.record_id
     )
     (call,) = models.calls
     sent = call["contents"]
@@ -217,7 +217,7 @@ def test_a_normal_answer_is_text_only_and_logged_as_freeform(tmp_path: Path) -> 
     assert call["config"].response_json_schema is None
     (record,) = records(path)
     assert record["kind"] == "freeform" and record["outcome"] == "ok"
-    assert record["record_id"] == result.record_id and record["prompt_version"] == "freeform-v1"
+    assert record["record_id"] == result.record_id and record["prompt_version"] == "freeform-v2"
     assert record["masked_sha256"] == "" and record["original_sha256"] == ""
     assert record["cache"] == "miss" and record["cache_key"] == ""
     assert "What is my bill?" in record["rendered_prompt"]  # local log only
@@ -301,7 +301,7 @@ def test_an_unwritten_prompt_is_refused(tmp_path: Path) -> None:
 
 def test_the_written_prompt_names_the_sections_the_context_provides() -> None:
     prompt = load_freeform_prompt()
-    assert prompt.version == "freeform-v1" and prompt.name == "freeform"
+    assert prompt.version == "freeform-v2" and prompt.name == "freeform"
     for heading in ("QUESTION", "BILL (JSON)", "STANDARD ANSWERS", "CHECK FLAGS", "FACTS"):
         assert heading in prompt.text
     for rule in ("computed by the model", "Estimate:", "doesn't show", "identifier", "English"):
@@ -323,3 +323,36 @@ def test_the_question_cap_and_w12_window_are_documented_implementation_decisions
     assert "Implementation decision" in (answers.build_facts.__doc__ or "")
     source = Path(answers.__file__).read_text(encoding="utf-8")
     assert "Implementation decision: the SPEC states no maximum question length" in source
+
+
+def test_plain_text_strips_list_markers_and_emphasis() -> None:
+    from answers import plain_text
+
+    raw = "- First point\n* **Second** point\n1. Third\n• Fourth"
+    assert plain_text(raw) == "First point Second point Third Fourth"
+
+
+def test_prompt_v2_is_plain_and_flag_aware() -> None:
+    text = load_freeform_prompt().text
+    assert "no bold or other markdown" in text and "CR after an amount means a credit" in text
+    assert "CHECK FLAGS lists a flagged check" in text
+
+
+def test_context_facts_amounts_are_preformatted() -> None:
+    import json as _json
+
+    from answers import _pretty_facts
+
+    facts = {
+        "payable": {
+            "within_due_date": "1234.5",
+            "after_due_date": None,
+            "late_tiers": [{"window": "w", "surcharge": "10", "payable": "1244.5"}],
+        },
+        "charges_by_type": {"energy": "1000"},
+    }
+    out = _pretty_facts(facts)
+    assert out["payable"]["within_due_date"] == "PKR 1,234.50"
+    assert out["payable"]["late_tiers"][0]["surcharge"] == "PKR 10"
+    assert out["charges_by_type"] == {"energy": "PKR 1,000"}
+    _json.dumps(out)

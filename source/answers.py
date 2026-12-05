@@ -9,6 +9,7 @@ it always comes from the template CSV.
 from __future__ import annotations
 
 import json
+import re
 import time
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
@@ -34,13 +35,20 @@ UNREADABLE = "The bill couldn't be read reliably, so this question can't be answ
 # ------------------------------------------------------------------ formatting
 
 
-def number(value: Decimal) -> str:
-    """Exact digits with thousands separators; decimals only as printed or computed."""
-    return format(value, ",f")
+def number(value: Decimal, *, money: bool = False) -> str:
+    """Thousands separators; printed digits are kept.
+
+    For PKR amounts (``money=True``) one decimal place becomes two: 10.5 reads 10.50. Units and
+    percentages keep their own digits (one decimal when computed).
+    """
+    text = format(value, ",f")
+    if money and "." in text and len(text.rsplit(".", 1)[1]) == 1:
+        return format(value.quantize(Decimal("0.01")), ",f")
+    return text
 
 
 def pkr(value: Decimal) -> str:
-    return f"PKR {number(value)}"
+    return f"PKR {number(value, money=True)}"
 
 
 def computed_pkr(value: Decimal) -> str:
@@ -57,6 +65,11 @@ def computed_units(value: Decimal) -> str:
 
 def percent(value: Decimal) -> str:
     return f"{number(calc.round_to(value, 1))}%"
+
+
+def it_is(keys: Sequence[object]) -> str:
+    """``it is`` for one month, ``they are`` for several."""
+    return "it is" if len(keys) == 1 else "they are"
 
 
 def day(value: date) -> str:
@@ -185,7 +198,9 @@ def q2(bill: ExtractedBill, norm: NormalizedBill) -> str:
     text = lead + (" (a tie)." if len(keys) > 1 else ".")
     unusable = [k for k, v in pairs if v is None]
     if unusable:
-        text += f" No usable value is shown for {months_text(unusable)}, so they are excluded."
+        text += (
+            f" No usable value is shown for {months_text(unusable)}, so {it_is(unusable)} excluded."
+        )
     current = calc.current_units(bill, norm)
     month = calc.month_text(norm.current_month)
     if current is None:
@@ -208,18 +223,25 @@ def q2(bill: ExtractedBill, norm: NormalizedBill) -> str:
 
 
 def _fuel_lines(bill: ExtractedBill) -> list[str]:
+    """The fuel-adjustment figures: no repeated line, and no line for a zero amount."""
     lines: list[str] = []
+
+    def add(line: str, amount: Decimal) -> None:
+        if amount != 0 and line not in lines:
+            lines.append(line)
+
     for charge in bill.charges:
         if charge.type != "fpa":
             continue
         detail = ""
         if charge.units is not None and charge.rate is not None:
             detail = f" ({number(charge.units)} units at {number(charge.rate)})"
-        lines.append(f"{charge.label}: {pkr(charge.amount)}{detail}")
+        add(f"{charge.label}: {pkr(charge.amount)}{detail}", charge.amount)
     if bill.printed_totals.total_fpa is not None:
-        lines.append(f"Total FPA: {pkr(bill.printed_totals.total_fpa)}")
+        add(f"Total FPA: {pkr(bill.printed_totals.total_fpa)}", bill.printed_totals.total_fpa)
     tax_lines = [t for t in bill.taxes if any(tag in t.label.upper() for tag in ("FPA", "FCA"))]
-    lines += [f"{t.label} (itemised tax): {pkr(t.amount)}" for t in tax_lines]
+    for t in tax_lines:
+        add(f"{t.label} (itemised tax): {pkr(t.amount)}", t.amount)
     return lines
 
 
@@ -227,9 +249,7 @@ def q3(bill: ExtractedBill, norm: NormalizedBill) -> str:
     lines = _fuel_lines(bill)
     fuel = bill.fuel_adjustment
     if not lines:
-        return _missing(
-            "a fuel adjustment (FPA or FCA) amount", "the amount charged can't be stated"
-        )
+        return _missing("a fuel adjustment (FPA or FCA) amount above 0", "no amount can be stated")
     text = "The bill shows these fuel adjustment figures: " + "; ".join(lines) + "."
     bill_month = calc.month_text(bill.bill_month)
     ref = fuel.reference_month if fuel else None
@@ -246,7 +266,7 @@ def q3(bill: ExtractedBill, norm: NormalizedBill) -> str:
         text += " The reference month comes from the Urdu note on the bill."
     printed = fuel.reference_units if fuel else None
     history = calc.units_in(norm, ref)
-    if printed is not None and history is not None and printed != history:
+    if printed is not None and printed != 0 and history is not None and printed != history:
         text += (
             f" The printed reference units ({number(printed)}) differ from the units in "
             f"{calc.month_text(ref)} in the history ({number(history)})."
@@ -257,48 +277,70 @@ def q3(bill: ExtractedBill, norm: NormalizedBill) -> str:
 # ------------------------------------------------------------------ Q4
 
 
-def _tier_text(tier: LateTier) -> str:
-    when = {"until": "up to", "between": "from", "after": "after"}[tier.window]
-    if tier.window == "until":
-        span = (
-            f"{when} {day(tier.date_to)}" if tier.date_to else "the date isn't legible on the bill"
-        )
-    elif tier.window == "between":
-        if tier.date_from and tier.date_to:
-            span = f"from {day(tier.date_from)} to {day(tier.date_to)}"
-        else:
-            span = "the date isn't legible on the bill"
-    else:
-        span = (
-            f"after {day(tier.date_from)}"
-            if tier.date_from
-            else "the date isn't legible on the bill"
-        )
-    parts = [span]
-    if tier.surcharge is not None:
-        pct = f" ({number(tier.percent)}%)" if tier.percent is not None else ""
-        parts.append(f"surcharge {pkr(tier.surcharge)}{pct}")
-    if tier.payable is not None:
-        parts.append(f"payable {pkr(tier.payable)}")
-    return ", ".join(parts)
+def _tier_span(tier: LateTier) -> str:
+    if tier.window == "between" and tier.date_from and tier.date_to:
+        return f"from {day(tier.date_from)} to {day(tier.date_to)}"
+    if tier.window == "after" and tier.date_from:
+        return f"after {day(tier.date_from)}"
+    return "the date isn't legible on the bill"
+
+
+def _later_tiers(norm: NormalizedBill, due: date) -> list[LateTier]:
+    """The tiers that start after the due date, without a tier whose own dates contradict."""
+    kept: list[LateTier] = []
+    for t in norm.late_tiers:
+        if t.window == "until":
+            continue
+        if t.date_from is not None and t.date_to is not None and t.date_from > t.date_to:
+            continue  # conflicting dates
+        if t.date_from is not None and t.date_from < due:
+            continue
+        if t.date_to is not None and t.date_to <= due:
+            continue
+        kept.append(t)
+    return kept
+
+
+def _later_line(tier: LateTier, within: Decimal) -> str | None:
+    if tier.payable is None:
+        if tier.surcharge is None:
+            return None
+        return f"{_tier_span(tier)}: surcharge {pkr(tier.surcharge)}"
+    surcharge = tier.payable - within
+    printed = tier.surcharge
+    if printed is not None and abs(printed - surcharge) < 1:
+        surcharge = printed  # within a rupee: the printed figure, and no "differs" note
+    text = f"{_tier_span(tier)}: pay {pkr(tier.payable)} (surcharge {pkr(surcharge)})"
+    if printed is not None and abs(printed - surcharge) >= 1:
+        text += f"; the printed surcharge is {pkr(printed)}, so the printed figure differs"
+    return text
 
 
 def q4(bill: ExtractedBill, norm: NormalizedBill) -> str:
+    due, within = bill.due_date, bill.payable_within_due_date
     tiers = [t for t in norm.late_tiers if t.surcharge is not None or t.payable is not None]
     if not tiers:
         return "The bill shows no late payment surcharge."
-    # "No surcharge" is claimed only when the printed values support it: no surcharge above 0 and
-    # every tier's payable printed and not above 0. A null payable never hides a printed surcharge.
-    positive = any(t.surcharge is not None and t.surcharge > 0 for t in tiers)
-    if not positive and all(t.payable is not None and t.payable <= 0 for t in tiers):
+    if due is None or within is None:
+        # Without the due date and the amount due by it, the tiers can only be listed as printed.
+        shown = [
+            f"{_tier_span(t)}"
+            + (f", surcharge {pkr(t.surcharge)}" if t.surcharge is not None else "")
+            + (f", payable {pkr(t.payable)}" if t.payable is not None else "")
+            for t in tiers
+            if t.window != "until"
+        ]
+        if not shown:
+            return "The bill shows no late payment surcharge."
         return (
-            "The bill shows no late payment surcharge, because the payable amounts are not above 0."
+            "The bill doesn't show both the due date and the amount payable by it, so the "
+            "late payment amounts are listed as printed: " + "; ".join(shown) + "."
         )
-    return (
-        "If the bill isn't paid on time, it shows these late payment amounts: "
-        + "; ".join(_tier_text(t) for t in tiers)
-        + "."
-    )
+    lead = f"By {day(due)}: pay {pkr(within)}, no surcharge."
+    lines = [x for t in _later_tiers(norm, due) if (x := _later_line(t, within)) is not None]
+    if not lines:
+        return lead
+    return lead + " If it isn't paid by then: " + "; ".join(lines) + "."
 
 
 # ------------------------------------------------------------------ Q5
@@ -612,7 +654,8 @@ def q12(bill: ExtractedBill, norm: NormalizedBill) -> str:
             f"Estimate: if 'last month' means this bill's month ({month}), the bill would be "
             f"roughly {pkr(current)}, the current bill amount."
         )
-        parts.append(_gap_text_q12(bill))
+        if gap := _gap_text_q12(bill):
+            parts.append(gap)
     else:
         parts.append(
             "Estimate: "
@@ -659,6 +702,8 @@ def _gap_text_q12(bill: ExtractedBill) -> str:
         ]  # fmt: skip
     present = [(n, v) for n, v in named if v is not None and v != 0]
     gap = payable - current
+    if gap == 0:
+        return ""  # nothing to explain
     explained = sum((v for _, v in present), Decimal(0))
     lead = (
         f"The amount payable by the due date is {pkr(payable)}; the difference from the current "
@@ -799,6 +844,35 @@ def _check_flags(checks: Sequence[CheckResult], norm: NormalizedBill) -> dict[st
     }
 
 
+def _pretty_facts(facts: dict[str, Any]) -> dict[str, Any]:
+    """The facts table with every PKR amount formatted as the answers print it."""
+
+    def money(value: str | None) -> str | None:
+        return None if value is None else pkr(Decimal(value))
+
+    payable = facts["payable"]
+    out = dict(facts)
+    out["charges_by_type"] = {k: money(v) for k, v in facts["charges_by_type"].items()}
+    out["payable"] = {
+        "within_due_date": money(payable["within_due_date"]),
+        "after_due_date": money(payable["after_due_date"]),
+        "late_tiers": [
+            {**t, "surcharge": money(t["surcharge"]), "payable": money(t["payable"])}
+            for t in payable["late_tiers"]
+        ],
+    }
+    return out
+
+
+_LIST_MARKER = re.compile(r"^\s*(?:[-*\u2022]|\d+[.)])\s+", re.MULTILINE)
+
+
+def plain_text(text: str) -> str:
+    """A model answer as plain sentences: list markers and emphasis marks removed."""
+    stripped = _LIST_MARKER.sub("", text).replace("**", "").replace("__", "")
+    return " ".join(stripped.split())
+
+
 def render_freeform_context(
     question: str,
     bill: ExtractedBill,
@@ -816,13 +890,14 @@ def render_freeform_context(
     if len(text) > MAX_QUESTION_CHARS:
         raise FreeformError(f"the question is longer than {MAX_QUESTION_CHARS} characters")
     standard = {qid: answers[qid] for qid in QUESTION_IDS if qid in answers}
+    facts = _pretty_facts(build_facts(bill, norm))
     return "\n\n".join(
         [
             f"QUESTION\n{text}",
             f"BILL (JSON)\n{bill.model_dump_json()}",
             f"STANDARD ANSWERS (Q1 to Q12)\n{json.dumps(standard, ensure_ascii=False)}",
             f"CHECK FLAGS (JSON)\n{json.dumps(_check_flags(checks, norm))}",
-            f"FACTS (JSON)\n{json.dumps(build_facts(bill, norm))}",
+            f"FACTS (JSON)\n{json.dumps(facts, ensure_ascii=False)}",
         ]
     )
 
@@ -869,12 +944,17 @@ def answer_freeform(
             )  # fmt: skip
         except TransientModelError as exc:
             if attempt > len(BACKOFF_SECONDS):
-                raise ModelError(f"{exc} (gave up after {attempt} attempts)") from None
+                final = ModelError(f"{exc} (gave up after {attempt} attempts)")
+                final.kind, final.note = exc.kind, exc.note
+                final.retry_after, final.record_id = exc.retry_after, exc.record_id
+                raise final from None
             parent = exc.record_id or parent
             sleep(exc.retry_after if exc.retry_after is not None else BACKOFF_SECONDS[attempt - 1])
             continue
         text = result.text.strip()
         if not text:
-            raise ModelError("the model returned no answer")
+            empty = ModelError("the model returned no answer")
+            empty.kind = "empty"
+            raise empty
         return FreeformAnswer(text, written.version, written.sha256, result.record_id)
     raise AssertionError("unreachable")  # pragma: no cover

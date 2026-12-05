@@ -60,6 +60,8 @@ def _sum(values: Sequence[Decimal]) -> Decimal:
 def c1_late_tier_surcharges(bill: ExtractedBill) -> CheckResult:
     """C1: each tier's payable minus payable-within equals that tier's surcharge."""
     base = bill.payable_within_due_date
+    if base is None or base <= 0 or bill.payable_after_due_date is None:
+        return _na("C1", "nothing is payable by the due date, or no after-due amount is printed")
     parts = [
         _compare(
             "C1", t.payable - base, t.surcharge, AMOUNT_TOL, f"tier {t.window} payable - within"

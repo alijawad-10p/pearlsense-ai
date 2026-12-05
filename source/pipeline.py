@@ -19,6 +19,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Literal
 
+import errors
 import imaging
 import redaction
 from answers import answer_all, unreadable_answers
@@ -67,13 +68,20 @@ class BillResult:
     repaired: bool = False
     reextracted: bool = False
     error: str = ""
+    error_kind: str = ""  # the errors.py kind of a failed model call, "" otherwise
 
 
-def failed_result(bill_id: str, error: str, bill_request_id: str = "") -> BillResult:
+STOP_KINDS = ("daily_quota", "auth")  # failures no later bill can get past
+
+
+def failed_result(
+    bill_id: str, error: str, bill_request_id: str = "", error_kind: str = ""
+) -> BillResult:
     """Result for a bill that could not be read: 18 null Level 1 keys, provider from the name."""
     return BillResult(
         bill_id, "failed", failed_bill(expected_provider(bill_id)),
         answers=unreadable_answers(), bill_request_id=bill_request_id, error=error,
+        error_kind=error_kind,
     )  # fmt: skip
 
 
@@ -208,7 +216,8 @@ def process_folder(
                 path, bill_id, extractor=extractor, config=config, run_id=run, use_cache=use_cache
             )
         except (ImageError, RedactionError, ModelError, ExtractionError) as exc:
-            result = failed_result(bill_id, str(exc))
+            kind = errors.classify(exc) if isinstance(exc, ModelError | ExtractionError) else ""
+            result = failed_result(bill_id, str(exc), error_kind=kind)
         except Exception as exc:  # a bug in one bill must not abort the batch (§13.4)
             record_error(error_log, run, bill_id, exc)
             result = failed_result(
@@ -217,4 +226,15 @@ def process_folder(
         results.append(result)
         if progress is not None:
             progress(number, len(targets), result)
+        if result.error_kind in STOP_KINDS:
+            # Today's limit (or the key) is gone: the other bills would fail the same way.
+            for later, (later_id, _path) in enumerate(targets[number:], start=number + 1):
+                skipped = failed_result(
+                    later_id, "not attempted: an earlier bill stopped the run",
+                    error_kind=result.error_kind,
+                )  # fmt: skip
+                results.append(skipped)
+                if progress is not None:
+                    progress(later, len(targets), skipped)
+            break
     return results

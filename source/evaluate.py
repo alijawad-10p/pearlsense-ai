@@ -47,6 +47,7 @@ from cache import canonical_json, sha256_hex
 from checks import expected_provider
 from config import (
     CACHE_DIR,
+    DEFAULT_MODEL,
     REDACTION_CONFIG_PATH,
     REPO_ROOT,
     SOURCE_DIR,
@@ -67,7 +68,7 @@ from level1 import project
 from normalize import _history_keys, parse_month_label
 from schemas import ExtractedBill, gemini_response_schema
 
-PINNED_MODEL = "gemini-3.8-flash"
+PINNED_MODEL = DEFAULT_MODEL
 DEFAULT_GT = SOURCE_DIR / "tests" / "ground_truth" / "train"
 DEFAULT_BILLS = SOURCE_DIR / "data" / "challenge" / "train" / "bills"
 DEFAULT_OUT = SOURCE_DIR / "eval" / "reports"
@@ -754,6 +755,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             f"missed, {t['wrong']} wrong, {t['invented']} invented of {t['slots']}; accuracy "
             f"{_pct(t['accuracy'])}, value recall {_pct(t['value_recall'])}"
         )
+    print(f"model {report['model']}")
     print(f"run {report['run_id']}: report {json_path.relative_to(REPO_ROOT)}")
     print(f"markdown {md_path.relative_to(REPO_ROOT)}")
     return 0

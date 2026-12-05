@@ -37,6 +37,14 @@ ENV_VARS: tuple[str, ...] = (
 )
 
 SUPPORTED_PROVIDER = "google"
+#: The only models the app, the batch run, the Q&A and the evaluation scripts accept.
+DEFAULT_MODEL = "gemini-3.5-flash-lite"
+ALLOWED_MODELS: tuple[str, ...] = (
+    DEFAULT_MODEL,
+    "gemini-3.5-flash",
+    "gemini-3.1-flash",
+    "gemini-3.1-flash-lite",
+)
 DEFAULT_MAX_IMAGE_SIDE = 3072
 MIN_IMAGE_SIDE = 256
 MAX_IMAGE_SIDE_LIMIT = 8192
@@ -70,6 +78,10 @@ class ModelError(PearlSenseError):
     """
 
     record_id: str = ""
+    # What kind of failure this was, for the plain-language message (see errors.py).
+    kind: str = "other"
+    retry_after: float | None = None  # seconds the provider asked us to wait, when it said
+    note: str = ""  # a caveat for the technical details, for example "kind guessed"
 
 
 class ExtractionError(PearlSenseError):
@@ -122,12 +134,18 @@ def load_settings(env: Mapping[str, str] | None = None, *, require_model: bool =
         raise ConfigError("MODEL_PROVIDER", f"only {SUPPORTED_PROVIDER!r} is supported")
 
     model_name = (env.get("MODEL_NAME") or "").strip()
+    if model_name.startswith("<"):  # the placeholder from .env.example means "not set"
+        model_name = ""
+    model_name = model_name or DEFAULT_MODEL
+    if model_name not in ALLOWED_MODELS:
+        raise ConfigError(
+            "MODEL_NAME",
+            f"{model_name!r} is not an allowed model; use one of: {', '.join(ALLOWED_MODELS)}",
+        )
     api_key = (env.get("GEMINI_API_KEY") or "").strip()
-    if require_model:
-        if model_name == "" or model_name.startswith("<"):
-            raise ConfigError("MODEL_NAME", "set a Gemini model ID in source/.env")
-        if api_key == "" or api_key == _API_KEY_PLACEHOLDER or api_key.startswith("<"):
-            raise ConfigError("GEMINI_API_KEY", "set your Gemini API key in source/.env")
+    key_missing = api_key in ("", _API_KEY_PLACEHOLDER) or api_key.startswith("<")
+    if require_model and key_missing:
+        raise ConfigError("GEMINI_API_KEY", "set your Gemini API key in source/.env")
 
     return Settings(
         model_provider=provider,
