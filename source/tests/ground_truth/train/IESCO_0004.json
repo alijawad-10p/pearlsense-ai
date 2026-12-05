@@ -1,0 +1,178 @@
+{
+  "provider": "IESCO",
+  "tariff": "A-1A(01)",
+  "customer_type": null,
+  "sanctioned_load_kw": "3",
+  "bill_month": "2026-09",
+  "reading_date": "2026-09-25",
+  "issue_date": "2026-09-26",
+  "due_date": "2026-10-08",
+  "registers": [
+    {
+      "label": null,
+      "previous": "9301",
+      "current": "9459",
+      "units": "158",
+      "multiplier": "1"
+    }
+  ],
+  "units_consumed": "158",
+  "charges": [],
+  "total_charges": null,
+  "taxes": [],
+  "total_taxes": "498",
+  "current_bill": "3267",
+  "arrears": "0",
+  "payable_within_due_date": "3535",
+  "payable_after_due_date": "3812",
+  "printed_totals": {
+    "total_electricity_charges": "6102",
+    "subsidies": "3332",
+    "net_electricity_charges": "2770",
+    "taxes_combined": "498",
+    "net_pct": null,
+    "taxes_pct": null,
+    "installment": "0",
+    "adjustments": "0",
+    "we_credit": "0",
+    "lock_open_credit": "0",
+    "total_fpa": "267",
+    "grand_total": "3535",
+    "opening_balance": null,
+    "payments_adjustment": null,
+    "previous_dues": null,
+    "net_metering_benefit": null,
+    "outstanding_balance": null,
+    "lesco_charges_total": null,
+    "govt_charges_total": null
+  },
+  "late_tiers": [
+    {
+      "window": "until",
+      "date_from": null,
+      "date_to": "2026-10-12",
+      "surcharge": "139",
+      "percent": null,
+      "payable": "3674"
+    },
+    {
+      "window": "after",
+      "date_from": "2026-10-12",
+      "date_to": null,
+      "surcharge": "277",
+      "percent": null,
+      "payable": "3812"
+    }
+  ],
+  "fuel_adjustment": {
+    "reference_month": "2026-07",
+    "reference_units": "110",
+    "rate": null,
+    "source": "urdu_note"
+  },
+  "history": [
+    {
+      "label": "Sep 2025",
+      "units": "20",
+      "bill": "215",
+      "payment_cell": "amount",
+      "payment": "215",
+      "status": null
+    },
+    {
+      "label": "Oct 2025",
+      "units": "163",
+      "bill": "1930",
+      "payment_cell": "amount",
+      "payment": "1930",
+      "status": null
+    },
+    {
+      "label": "Nov 2025",
+      "units": "148",
+      "bill": "1971",
+      "payment_cell": "amount",
+      "payment": "1971",
+      "status": null
+    },
+    {
+      "label": "Dec 2025",
+      "units": "102",
+      "bill": "1357",
+      "payment_cell": "amount",
+      "payment": "1357",
+      "status": null
+    },
+    {
+      "label": "Jan 2026",
+      "units": "105",
+      "bill": "1415",
+      "payment_cell": "amount",
+      "payment": "1415",
+      "status": "EX"
+    },
+    {
+      "label": "Feb 2026",
+      "units": "116",
+      "bill": "2016",
+      "payment_cell": "amount",
+      "payment": "2016",
+      "status": null
+    },
+    {
+      "label": "Mar 2026",
+      "units": "104",
+      "bill": "2665",
+      "payment_cell": "amount",
+      "payment": "2665",
+      "status": "EX"
+    },
+    {
+      "label": "Apr 2026",
+      "units": "133",
+      "bill": "3130",
+      "payment_cell": "amount",
+      "payment": "3130",
+      "status": "EX"
+    },
+    {
+      "label": "May 2026",
+      "units": "176",
+      "bill": "3634",
+      "payment_cell": "amount",
+      "payment": "3634",
+      "status": "EX"
+    },
+    {
+      "label": "Jun 2026",
+      "units": "197",
+      "bill": null,
+      "payment_cell": "amount",
+      "payment": "3600",
+      "status": null
+    },
+    {
+      "label": "Jul 2026",
+      "units": "110",
+      "bill": "566",
+      "payment_cell": "amount",
+      "payment": "0",
+      "status": null
+    },
+    {
+      "label": "Aug 2026",
+      "units": "47",
+      "bill": "3198",
+      "payment_cell": "amount",
+      "payment": "3198",
+      "status": null
+    }
+  ],
+  "payment_history": [],
+  "net_metering_evidence": [],
+  "notes": [
+    "low_resolution",
+    "area_redacted",
+    "urdu_fpa_note_present"
+  ]
+}

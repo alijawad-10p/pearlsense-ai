@@ -23,6 +23,7 @@ ERROR_LOG_PATH = LOG_DIR / "errors.log"  # local stack traces (SPEC §13.4), git
 TRAJECTORY_DIR = SOURCE_DIR / "trajectory"
 TEMPLATES_DIR = SOURCE_DIR / "data" / "templates"
 REDACTION_CONFIG_PATH = SOURCE_DIR / "data" / "redaction.json"
+GROUND_TRUTH_TRAIN_DIR = SOURCE_DIR / "tests" / "ground_truth" / "train"
 MASKED_DIR = SOURCE_DIR / ".masked"
 CACHE_DIR = SOURCE_DIR / ".cache"  # git-ignored (SPEC §9.7)
 

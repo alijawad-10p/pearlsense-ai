@@ -1,0 +1,197 @@
+{
+  "provider": "LESCO",
+  "tariff": "A-1b(03)T",
+  "customer_type": null,
+  "sanctioned_load_kw": "10",
+  "bill_month": "2026-07",
+  "reading_date": "2026-07-17",
+  "issue_date": "2026-07-20",
+  "due_date": "2026-07-30",
+  "registers": [
+    {
+      "label": null,
+      "previous": "11561",
+      "current": "12578",
+      "units": "1017",
+      "multiplier": "1"
+    },
+    {
+      "label": null,
+      "previous": "3260",
+      "current": "3562",
+      "units": "302",
+      "multiplier": "1"
+    },
+    {
+      "label": null,
+      "previous": "21822",
+      "current": "22859",
+      "units": "1037",
+      "multiplier": "1"
+    },
+    {
+      "label": null,
+      "previous": "5",
+      "current": "5",
+      "units": null,
+      "multiplier": "1"
+    }
+  ],
+  "units_consumed": null,
+  "charges": [],
+  "total_charges": null,
+  "taxes": [],
+  "total_taxes": "3358.23",
+  "current_bill": "20726",
+  "arrears": "-75496",
+  "payable_within_due_date": "-54770",
+  "payable_after_due_date": null,
+  "printed_totals": {
+    "total_electricity_charges": "17367.77",
+    "subsidies": null,
+    "net_electricity_charges": "17367.77",
+    "taxes_combined": "3358.23",
+    "net_pct": null,
+    "taxes_pct": null,
+    "installment": null,
+    "adjustments": null,
+    "we_credit": null,
+    "lock_open_credit": null,
+    "total_fpa": null,
+    "grand_total": "-54770",
+    "opening_balance": null,
+    "payments_adjustment": null,
+    "previous_dues": null,
+    "net_metering_benefit": null,
+    "outstanding_balance": null,
+    "lesco_charges_total": null,
+    "govt_charges_total": null
+  },
+  "late_tiers": [
+    {
+      "window": "until",
+      "date_from": null,
+      "date_to": "2026-08-03",
+      "surcharge": "0",
+      "percent": null,
+      "payable": null
+    },
+    {
+      "window": "after",
+      "date_from": "2026-08-03",
+      "date_to": null,
+      "surcharge": "0",
+      "percent": null,
+      "payable": null
+    }
+  ],
+  "fuel_adjustment": null,
+  "history": [
+    {
+      "label": "JUL 25",
+      "units": "781",
+      "bill": null,
+      "payment_cell": "blank",
+      "payment": null,
+      "status": null
+    },
+    {
+      "label": "AUG 25",
+      "units": "225",
+      "bill": "-21364",
+      "payment_cell": "blank",
+      "payment": null,
+      "status": null
+    },
+    {
+      "label": "SEP 25",
+      "units": "-142",
+      "bill": "-22475",
+      "payment_cell": "blank",
+      "payment": null,
+      "status": null
+    },
+    {
+      "label": "OCT 25",
+      "units": "-176",
+      "bill": "-21274",
+      "payment_cell": "blank",
+      "payment": null,
+      "status": null
+    },
+    {
+      "label": "NOV 25",
+      "units": "-440",
+      "bill": "-20094",
+      "payment_cell": "blank",
+      "payment": null,
+      "status": null
+    },
+    {
+      "label": "DEC 25",
+      "units": "-162",
+      "bill": "-29501",
+      "payment_cell": "blank",
+      "payment": null,
+      "status": null
+    },
+    {
+      "label": "JAN 26",
+      "units": "359",
+      "bill": "-8052",
+      "payment_cell": "blank",
+      "payment": null,
+      "status": null
+    },
+    {
+      "label": "FEB 26",
+      "units": "-809",
+      "bill": "-6686",
+      "payment_cell": "blank",
+      "payment": null,
+      "status": null
+    },
+    {
+      "label": "MAR 26",
+      "units": "-818",
+      "bill": "-38209",
+      "payment_cell": "blank",
+      "payment": null,
+      "status": null
+    },
+    {
+      "label": "APR 26",
+      "units": "-402",
+      "bill": "-34226",
+      "payment_cell": "blank",
+      "payment": null,
+      "status": null
+    },
+    {
+      "label": "MAY 26",
+      "units": "-1955",
+      "bill": "-30243",
+      "payment_cell": "blank",
+      "payment": null,
+      "status": null
+    },
+    {
+      "label": "JUN 26",
+      "units": "-152",
+      "bill": "-75496",
+      "payment_cell": "blank",
+      "payment": null,
+      "status": null
+    }
+  ],
+  "payment_history": [],
+  "net_metering_evidence": [
+    "net_metering_label",
+    "credit_cr_amount",
+    "negative_history_units"
+  ],
+  "notes": [
+    "history_row_obscured",
+    "area_redacted"
+  ]
+}

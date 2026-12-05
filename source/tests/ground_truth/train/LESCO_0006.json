@@ -1,0 +1,171 @@
+{
+  "provider": "LESCO",
+  "tariff": "A-2a(04)",
+  "customer_type": null,
+  "sanctioned_load_kw": "1",
+  "bill_month": "2026-08",
+  "reading_date": "2026-08-26",
+  "issue_date": "2026-08-29",
+  "due_date": "2026-09-09",
+  "registers": [
+    {
+      "label": null,
+      "previous": "22238",
+      "current": "22303",
+      "units": "65",
+      "multiplier": "1"
+    }
+  ],
+  "units_consumed": "65",
+  "charges": [],
+  "total_charges": null,
+  "taxes": [],
+  "total_taxes": "1723.51",
+  "current_bill": "5501",
+  "arrears": null,
+  "payable_within_due_date": "44912",
+  "payable_after_due_date": "45263",
+  "printed_totals": {
+    "total_electricity_charges": "3777.49",
+    "subsidies": null,
+    "net_electricity_charges": "3777.49",
+    "taxes_combined": "1723.51",
+    "net_pct": null,
+    "taxes_pct": null,
+    "installment": null,
+    "adjustments": null,
+    "we_credit": null,
+    "lock_open_credit": null,
+    "total_fpa": null,
+    "grand_total": "44912",
+    "opening_balance": null,
+    "payments_adjustment": null,
+    "previous_dues": null,
+    "net_metering_benefit": null,
+    "outstanding_balance": null,
+    "lesco_charges_total": null,
+    "govt_charges_total": null
+  },
+  "late_tiers": [
+    {
+      "window": "until",
+      "date_from": null,
+      "date_to": "2026-09-14",
+      "surcharge": "176",
+      "percent": null,
+      "payable": "45088"
+    },
+    {
+      "window": "after",
+      "date_from": "2026-09-14",
+      "date_to": null,
+      "surcharge": "351",
+      "percent": null,
+      "payable": "45263"
+    }
+  ],
+  "fuel_adjustment": null,
+  "history": [
+    {
+      "label": "AUG 25",
+      "units": "440",
+      "bill": "52906",
+      "payment_cell": "amount",
+      "payment": "52906",
+      "status": null
+    },
+    {
+      "label": "SEP 25",
+      "units": "407",
+      "bill": "23954",
+      "payment_cell": "amount",
+      "payment": "25632",
+      "status": null
+    },
+    {
+      "label": "OCT 25",
+      "units": "243",
+      "bill": "15558",
+      "payment_cell": "blank",
+      "payment": null,
+      "status": null
+    },
+    {
+      "label": "NOV 25",
+      "units": "166",
+      "bill": "27502",
+      "payment_cell": "amount",
+      "payment": "27502",
+      "status": null
+    },
+    {
+      "label": "DEC 25",
+      "units": "206",
+      "bill": "13486",
+      "payment_cell": "blank",
+      "payment": null,
+      "status": null
+    },
+    {
+      "label": "JAN 26",
+      "units": "124",
+      "bill": "23089",
+      "payment_cell": "amount",
+      "payment": "23089",
+      "status": null
+    },
+    {
+      "label": "FEB 26",
+      "units": "187",
+      "bill": "12775",
+      "payment_cell": "blank",
+      "payment": null,
+      "status": null
+    },
+    {
+      "label": "MAR 26",
+      "units": "257",
+      "bill": "31115",
+      "payment_cell": "amount",
+      "payment": "31692",
+      "status": null
+    },
+    {
+      "label": "APR 26",
+      "units": "264",
+      "bill": "17999",
+      "payment_cell": "blank",
+      "payment": null,
+      "status": null
+    },
+    {
+      "label": "MAY 26",
+      "units": "434",
+      "bill": "47317",
+      "payment_cell": "amount",
+      "payment": "48257",
+      "status": null
+    },
+    {
+      "label": "JUN 26",
+      "units": "350",
+      "bill": "22523",
+      "payment_cell": "blank",
+      "payment": null,
+      "status": null
+    },
+    {
+      "label": "JUL 26",
+      "units": "225",
+      "bill": "38441",
+      "payment_cell": "blank",
+      "payment": null,
+      "status": null
+    }
+  ],
+  "payment_history": [],
+  "net_metering_evidence": [],
+  "notes": [
+    "area_redacted"
+  ]
+}

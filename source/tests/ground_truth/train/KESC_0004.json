@@ -1,0 +1,288 @@
+{
+  "provider": "KE",
+  "tariff": "A1-R",
+  "customer_type": "NM",
+  "sanctioned_load_kw": "10",
+  "bill_month": "2026-06",
+  "reading_date": "2026-06-25",
+  "issue_date": "2026-06-29",
+  "due_date": "2026-07-13",
+  "registers": [
+    {
+      "label": "Energy - Off Peak",
+      "previous": "1163.29",
+      "current": "1923.73",
+      "units": "760.44",
+      "multiplier": null
+    },
+    {
+      "label": "Energy - Peak",
+      "previous": "402.35",
+      "current": "542.85",
+      "units": "140.5",
+      "multiplier": null
+    },
+    {
+      "label": "Import Energy Off Peak",
+      "previous": "10865.55",
+      "current": "12238.4",
+      "units": "1372.85",
+      "multiplier": null
+    },
+    {
+      "label": "Import Energy Peak",
+      "previous": "4.97",
+      "current": "6.53",
+      "units": "1.56",
+      "multiplier": null
+    }
+  ],
+  "units_consumed": "901",
+  "charges": [
+    {
+      "type": "fixed",
+      "label": "Fixed Charges",
+      "amount": "3375.00",
+      "units": "5",
+      "rate": "675.0000"
+    },
+    {
+      "type": "energy",
+      "label": "Variable Off Peak",
+      "amount": "26257.99",
+      "units": "760.44",
+      "rate": "34.5300"
+    },
+    {
+      "type": "energy",
+      "label": "Variable Peak",
+      "amount": "6582.43",
+      "units": "140.50",
+      "rate": "46.8500"
+    },
+    {
+      "type": "quarterly_adjustment",
+      "label": "Uniform Quarterly Adjustment",
+      "amount": "-1442.74",
+      "units": "726.57",
+      "rate": "-1.9857"
+    },
+    {
+      "type": "quarterly_adjustment",
+      "label": "Uniform Quarterly Adjustment",
+      "amount": "61.10",
+      "units": "174.37",
+      "rate": "0.3504"
+    },
+    {
+      "type": "fpa",
+      "label": "FCA :Apr-26",
+      "amount": "354.19",
+      "units": "297.46",
+      "rate": "1.1907"
+    },
+    {
+      "type": "surcharge",
+      "label": "Additional Surcharge (PHL)",
+      "amount": "2910.04",
+      "units": "900.94",
+      "rate": "3.2300"
+    }
+  ],
+  "total_charges": "38098.01",
+  "taxes": [
+    {
+      "type": "electricity_duty",
+      "label": "Electricity Duty",
+      "amount": "520.85"
+    },
+    {
+      "type": "gst",
+      "label": "Sales Tax u/s 3(1)*",
+      "amount": "6951.39"
+    }
+  ],
+  "total_taxes": "7472.24",
+  "current_bill": "45570.25",
+  "arrears": "-91877.02",
+  "payable_within_due_date": "0",
+  "payable_after_due_date": "0",
+  "printed_totals": {
+    "total_electricity_charges": null,
+    "subsidies": null,
+    "net_electricity_charges": null,
+    "taxes_combined": null,
+    "net_pct": "83.60",
+    "taxes_pct": "16.40",
+    "installment": null,
+    "adjustments": null,
+    "we_credit": null,
+    "lock_open_credit": null,
+    "total_fpa": null,
+    "grand_total": null,
+    "opening_balance": "-91877.02",
+    "payments_adjustment": null,
+    "previous_dues": "-91877.02",
+    "net_metering_benefit": "-114640.13",
+    "outstanding_balance": "-160946.90",
+    "lesco_charges_total": null,
+    "govt_charges_total": null
+  },
+  "late_tiers": [
+    {
+      "window": "between",
+      "date_from": "2026-07-14",
+      "date_to": "2026-07-16",
+      "surcharge": null,
+      "percent": null,
+      "payable": "0"
+    },
+    {
+      "window": "after",
+      "date_from": "2026-07-16",
+      "date_to": null,
+      "surcharge": null,
+      "percent": null,
+      "payable": "0"
+    }
+  ],
+  "fuel_adjustment": {
+    "reference_month": "2026-04",
+    "reference_units": "297.46",
+    "rate": "1.1907",
+    "source": "english_line"
+  },
+  "history": [
+    {
+      "label": "Jun",
+      "units": "943",
+      "bill": null,
+      "payment_cell": "blank",
+      "payment": null,
+      "status": null
+    },
+    {
+      "label": "Jul",
+      "units": "637",
+      "bill": null,
+      "payment_cell": "blank",
+      "payment": null,
+      "status": null
+    },
+    {
+      "label": "Aug",
+      "units": "665",
+      "bill": null,
+      "payment_cell": "blank",
+      "payment": null,
+      "status": null
+    },
+    {
+      "label": "Sep",
+      "units": "555",
+      "bill": null,
+      "payment_cell": "blank",
+      "payment": null,
+      "status": null
+    },
+    {
+      "label": "Oct",
+      "units": "522",
+      "bill": null,
+      "payment_cell": "blank",
+      "payment": null,
+      "status": null
+    },
+    {
+      "label": "Nov",
+      "units": "143",
+      "bill": null,
+      "payment_cell": "blank",
+      "payment": null,
+      "status": null
+    },
+    {
+      "label": "Dec",
+      "units": "121",
+      "bill": null,
+      "payment_cell": "blank",
+      "payment": null,
+      "status": null
+    },
+    {
+      "label": "Jan",
+      "units": "114",
+      "bill": null,
+      "payment_cell": "blank",
+      "payment": null,
+      "status": null
+    },
+    {
+      "label": "Feb",
+      "units": "131",
+      "bill": null,
+      "payment_cell": "blank",
+      "payment": null,
+      "status": null
+    },
+    {
+      "label": "Mar",
+      "units": "187",
+      "bill": null,
+      "payment_cell": "blank",
+      "payment": null,
+      "status": null
+    },
+    {
+      "label": "Apr",
+      "units": "298",
+      "bill": null,
+      "payment_cell": "blank",
+      "payment": null,
+      "status": null
+    },
+    {
+      "label": "May",
+      "units": "599",
+      "bill": null,
+      "payment_cell": "blank",
+      "payment": null,
+      "status": null
+    },
+    {
+      "label": "Jun",
+      "units": "901",
+      "bill": null,
+      "payment_cell": "blank",
+      "payment": null,
+      "status": null
+    }
+  ],
+  "payment_history": [
+    {
+      "label": "05/26",
+      "billed": "32842.35",
+      "paid_on": "2025-12-06",
+      "payment": "3531.00"
+    },
+    {
+      "label": "04/26",
+      "billed": "18957.94",
+      "paid_on": "2025-11-06",
+      "payment": "27914.00"
+    },
+    {
+      "label": "03/26",
+      "billed": "13564.05",
+      "paid_on": "2025-10-07",
+      "payment": "29351.00"
+    }
+  ],
+  "net_metering_evidence": [
+    "customer_type_nm",
+    "net_metering_benefit_line"
+  ],
+  "notes": [
+    "area_redacted"
+  ]
+}

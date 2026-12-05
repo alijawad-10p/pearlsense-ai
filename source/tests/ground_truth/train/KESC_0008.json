@@ -1,0 +1,262 @@
+{
+  "provider": "KE",
+  "tariff": "A1-R",
+  "customer_type": "STAR",
+  "sanctioned_load_kw": "3",
+  "bill_month": "2026-04",
+  "reading_date": "2026-04-03",
+  "issue_date": "2026-04-07",
+  "due_date": "2026-04-21",
+  "registers": [
+    {
+      "label": "Energy",
+      "previous": "8819",
+      "current": "8970",
+      "units": "151",
+      "multiplier": null
+    }
+  ],
+  "units_consumed": "151",
+  "charges": [
+    {
+      "type": "fixed",
+      "label": "Fixed Charges",
+      "amount": "900.00",
+      "units": "3.00",
+      "rate": "300.0000"
+    },
+    {
+      "type": "energy",
+      "label": "Variable Upto 100 Units (Protected)",
+      "amount": "1054.00",
+      "units": "100.00",
+      "rate": "10.5400"
+    },
+    {
+      "type": "energy",
+      "label": "Variable Upto 200 Units (Protected)",
+      "amount": "663.51",
+      "units": "51.00",
+      "rate": "13.0100"
+    },
+    {
+      "type": "quarterly_adjustment",
+      "label": "Uniform Quarterly Adjustment",
+      "amount": "52.91",
+      "units": "151.00",
+      "rate": "0.3504"
+    },
+    {
+      "type": "fpa",
+      "label": "FCA :Feb-26",
+      "amount": "125.27",
+      "units": "88",
+      "rate": "1.4235"
+    },
+    {
+      "type": "surcharge",
+      "label": "Additional Surcharge (PHL)",
+      "amount": "64.93",
+      "units": "151.00",
+      "rate": "0.4300"
+    }
+  ],
+  "total_charges": "2860.62",
+  "taxes": [
+    {
+      "type": "electricity_duty",
+      "label": "Electricity Duty",
+      "amount": "29.41"
+    },
+    {
+      "type": "gst",
+      "label": "Sales Tax u/s 3(1)*",
+      "amount": "520.21"
+    },
+    {
+      "type": "municipal_tax",
+      "label": "MUCT (KMC)",
+      "amount": "20.00"
+    }
+  ],
+  "total_taxes": "569.62",
+  "current_bill": "3430.24",
+  "arrears": "-0.53",
+  "payable_within_due_date": "3430",
+  "payable_after_due_date": "3716",
+  "printed_totals": {
+    "total_electricity_charges": null,
+    "subsidies": null,
+    "net_electricity_charges": null,
+    "taxes_combined": null,
+    "net_pct": "83.39",
+    "taxes_pct": "16.61",
+    "installment": null,
+    "adjustments": null,
+    "we_credit": null,
+    "lock_open_credit": null,
+    "total_fpa": null,
+    "grand_total": null,
+    "opening_balance": "2576.47",
+    "payments_adjustment": "-2577.00",
+    "previous_dues": "-0.53",
+    "net_metering_benefit": null,
+    "outstanding_balance": null,
+    "lesco_charges_total": null,
+    "govt_charges_total": null
+  },
+  "late_tiers": [
+    {
+      "window": "between",
+      "date_from": "2026-04-22",
+      "date_to": "2026-04-24",
+      "surcharge": "143.03",
+      "percent": "5",
+      "payable": "3574"
+    },
+    {
+      "window": "after",
+      "date_from": "2026-04-24",
+      "date_to": null,
+      "surcharge": "286.06",
+      "percent": "10",
+      "payable": "3716"
+    }
+  ],
+  "fuel_adjustment": {
+    "reference_month": "2026-02",
+    "reference_units": "88",
+    "rate": "1.4235",
+    "source": "english_line"
+  },
+  "history": [
+    {
+      "label": "Apr",
+      "units": "141",
+      "bill": null,
+      "payment_cell": "blank",
+      "payment": null,
+      "status": null
+    },
+    {
+      "label": "May",
+      "units": "138",
+      "bill": null,
+      "payment_cell": "blank",
+      "payment": null,
+      "status": null
+    },
+    {
+      "label": "Jun",
+      "units": "197",
+      "bill": null,
+      "payment_cell": "blank",
+      "payment": null,
+      "status": null
+    },
+    {
+      "label": "Jul",
+      "units": "239",
+      "bill": null,
+      "payment_cell": "blank",
+      "payment": null,
+      "status": null
+    },
+    {
+      "label": "Aug",
+      "units": "203",
+      "bill": null,
+      "payment_cell": "blank",
+      "payment": null,
+      "status": null
+    },
+    {
+      "label": "Sep",
+      "units": "176",
+      "bill": null,
+      "payment_cell": "blank",
+      "payment": null,
+      "status": null
+    },
+    {
+      "label": "Oct",
+      "units": "173",
+      "bill": null,
+      "payment_cell": "blank",
+      "payment": null,
+      "status": null
+    },
+    {
+      "label": "Nov",
+      "units": "187",
+      "bill": null,
+      "payment_cell": "blank",
+      "payment": null,
+      "status": null
+    },
+    {
+      "label": "Dec",
+      "units": "124",
+      "bill": null,
+      "payment_cell": "blank",
+      "payment": null,
+      "status": null
+    },
+    {
+      "label": "Jan",
+      "units": "96",
+      "bill": null,
+      "payment_cell": "blank",
+      "payment": null,
+      "status": null
+    },
+    {
+      "label": "Feb",
+      "units": "88",
+      "bill": null,
+      "payment_cell": "blank",
+      "payment": null,
+      "status": null
+    },
+    {
+      "label": "Mar",
+      "units": "115",
+      "bill": null,
+      "payment_cell": "blank",
+      "payment": null,
+      "status": null
+    },
+    {
+      "label": "Apr",
+      "units": "151",
+      "bill": null,
+      "payment_cell": "blank",
+      "payment": null,
+      "status": null
+    }
+  ],
+  "payment_history": [
+    {
+      "label": "03/26",
+      "billed": "2577.31",
+      "paid_on": "2026-03-16",
+      "payment": "2577.00"
+    },
+    {
+      "label": "02/26",
+      "billed": "2782.51",
+      "paid_on": "2026-02-19",
+      "payment": "2783.00"
+    },
+    {
+      "label": "01/26",
+      "billed": "2780.55",
+      "paid_on": "2026-01-15",
+      "payment": "2780.00"
+    }
+  ],
+  "net_metering_evidence": [],
+  "notes": [
+    "area_redacted"
+  ]
+}
