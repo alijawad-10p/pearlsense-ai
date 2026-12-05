@@ -2,7 +2,7 @@
 
 PearlSense AI is an entry for the 10Pearls App Challenge 001 (Utility Bill Decoder). It will read Pakistani electricity bills (K-Electric, LESCO, IESCO) from images, extract non-identifying billing details, and answer questions about each bill.
 
-> **Status: stage 0 (foundation).** Only configuration, tooling and the record structure exist so far. Extraction, redaction, answers and the UI are not built yet. Sections marked *to be completed* are filled in as stages land. The authoritative design is [SPEC.md](../SPEC.md).
+> **Status: foundation, extraction contract and redaction gate built.** Configuration, tooling, the record structure, the strict data models, normalization, Level 1 projection, arithmetic checks and the redaction gate exist. The extractor, evaluation, answers, batch run and UI are not built yet. Sections marked *to be completed* are filled in as stages land. The authoritative design is [SPEC.md](../SPEC.md).
 
 ## Overview
 
@@ -53,7 +53,7 @@ Both folders are ignored by Git. The organizer templates are already committed i
 
 ## Redaction workflow
 
-*To be completed in stage 1a.* No image may be sent to any model API unless it has a reviewed redaction entry in `source/data/redaction.json`. The project owner draws the mask boxes and sets `"reviewed": true` by hand after viewing the masked preview locally. No automated tool sets it.
+The gate is implemented in `redaction.py`; the registry is `data/redaction.json` (coordinates and hashes only, currently empty, so every image is blocked). No image may be sent to any model API unless it has a registry entry with `"reviewed": true`, `"reviewed_by": "Ali"` and a `reviewed_on` date, a matching original SHA-256 and matching dimensions. Any missing, pending or invalid entry fails closed. Boxes are half-open pixel boxes `[x0, y0, x1, y1)` on the EXIF-oriented original. The project owner draws the boxes and sets `"reviewed": true` by hand after viewing the masked preview locally. No automated tool sets it, and there is no bypass. *Still to be completed: the `--init`, `--preview` and `--grid` command line and the per-image review checklist.*
 
 ## Commands
 
@@ -95,7 +95,7 @@ Raw logs and transcripts stay in `source/logs/` and are never committed. Only sa
 
 ## Key design decisions and known limitations
 
-*To be completed.* Decisions are listed in SPEC §21.1. Approved defaults A1, A2, A4, A6 and A7 will be marked in code with `# DECISION <ID>` and listed here. A3 (model acceptance threshold) stays provisional until the training evaluation, and O2 (how Level 1 is scored) is an open organizer question.
+*To be completed.* Decisions are listed in SPEC §21.1. Approved defaults A1, A2, A4, A6 and A7 will be marked in code with `# DECISION <ID>` and listed here. A3 (model acceptance threshold) stays provisional until the training evaluation, and O2 (how Level 1 is scored) is treated as per-field exact match, a working assumption **unconfirmed by the organizers**. Implementation decisions I1 to I3 (subsidy sign, N3 and L1 check conventions) and their limitations are in SPEC §21.6.
 
 ## Output verification
 

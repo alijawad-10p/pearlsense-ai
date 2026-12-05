@@ -21,6 +21,8 @@ LOG_DIR = SOURCE_DIR / "logs"
 LLM_LOG_PATH = LOG_DIR / "llm_calls.jsonl"
 TRAJECTORY_DIR = SOURCE_DIR / "trajectory"
 TEMPLATES_DIR = SOURCE_DIR / "data" / "templates"
+REDACTION_CONFIG_PATH = SOURCE_DIR / "data" / "redaction.json"
+MASKED_DIR = SOURCE_DIR / ".masked"
 
 #: Every environment variable the code reads. ``.env.example`` must list exactly these.
 ENV_VARS: tuple[str, ...] = (
