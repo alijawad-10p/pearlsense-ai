@@ -1,0 +1,33 @@
+# Challenge materials and private data
+/Challenge - 001/
+/source/data/challenge/
+/source/.masked/
+/demo/raw/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+**/.streamlit/secrets.toml
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local logs and caches
+/source/logs/
+/source/.cache/
+*.log
+
+# Local files
+.DS_Store
+.vscode/
+.idea/

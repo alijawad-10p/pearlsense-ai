@@ -1,0 +1,32 @@
+# Tool configuration only (SPEC §6). Dependencies live in requirements*.txt.
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = [".venv", ".cache", ".masked", "logs", "data/challenge"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "C4", "PT", "RUF"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+exclude = ['^\.venv/', '^\.cache/', '^\.masked/', '^logs/', '^data/challenge/']
+
+# SPEC §18.1: mypy is strict for every module except app.py (the Streamlit UI).
+[[tool.mypy.overrides]]
+module = "app"
+disallow_untyped_defs = false
+disallow_untyped_calls = false
+disallow_incomplete_defs = false
+disallow_any_generics = false
+disallow_untyped_decorators = false
+warn_return_any = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
