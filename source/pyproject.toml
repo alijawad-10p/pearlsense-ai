@@ -30,9 +30,9 @@ disallow_any_generics = false
 disallow_untyped_decorators = false
 warn_return_any = false
 
-# pytesseract ships no type information.
+# pytesseract and jsonschema (used only by a test) ship no type information.
 [[tool.mypy.overrides]]
-module = "pytesseract"
+module = ["pytesseract", "jsonschema"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

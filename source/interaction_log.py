@@ -99,6 +99,11 @@ def _scrub(value: Any, secrets: Sequence[str]) -> Any:
     return value
 
 
+def scrub_text(text: str, secrets: Sequence[str] = ()) -> str:
+    """``text`` with the exact secret values and any API-key-shaped strings replaced."""
+    return str(_scrub(text, secrets))
+
+
 class InteractionLog:
     """Append-only JSON-lines writer. ``secrets`` are exact values to keep out of records."""
 

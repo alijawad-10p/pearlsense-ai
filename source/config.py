@@ -23,6 +23,7 @@ TRAJECTORY_DIR = SOURCE_DIR / "trajectory"
 TEMPLATES_DIR = SOURCE_DIR / "data" / "templates"
 REDACTION_CONFIG_PATH = SOURCE_DIR / "data" / "redaction.json"
 MASKED_DIR = SOURCE_DIR / ".masked"
+CACHE_DIR = SOURCE_DIR / ".cache"  # git-ignored (SPEC §9.7)
 
 #: Every environment variable the code reads. ``.env.example`` must list exactly these.
 ENV_VARS: tuple[str, ...] = (

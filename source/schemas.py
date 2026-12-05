@@ -315,3 +315,97 @@ class NormalizedBill(Strict):
     history_layout: Literal["disco_12", "ke_13"]
     late_tiers: list[LateTier]
     flags: list[str]
+
+
+# --------------------------------------------------------------------------- Gemini schema
+
+#: The only JSON Schema keywords the generated Gemini schema may use (SPEC §7.2).
+GEMINI_SCHEMA_KEYWORDS: frozenset[str] = frozenset(
+    {
+        "type",
+        "title",
+        "description",
+        "properties",
+        "required",
+        "additionalProperties",
+        "enum",
+        "format",
+        "minimum",
+        "maximum",
+        "items",
+        "prefixItems",
+        "minItems",
+        "maxItems",
+    }
+)
+
+_AMOUNT_HINT = (
+    "Digits exactly as printed: optional leading minus, optional decimal point, "
+    "no commas, spaces or currency."
+)
+_PATTERN_HINTS = {
+    r"^\d{4}-(0[1-9]|1[0-2])$": "Format YYYY-MM.",
+    r"^[A-Za-z]{3}[ \-']?(\d{2}|\d{4})?$|^\d{2}/\d{2}$": "Month label exactly as printed.",
+}
+
+
+def _is_amount(options: list[dict[str, Any]]) -> bool:
+    types = [o.get("type") for o in options if o.get("type") != "null"]
+    return sorted(t for t in types if isinstance(t, str)) == ["number", "string"]
+
+
+def _describe(node: dict[str, Any], extra: str) -> None:
+    node["description"] = f"{node['description']} {extra}" if "description" in node else extra
+
+
+def _convert(node: dict[str, Any], defs: dict[str, Any]) -> dict[str, Any]:
+    """Convert one Pydantic JSON-schema node to the Gemini subset (no refs, no pattern)."""
+    if "$ref" in node:
+        return _convert(defs[node["$ref"].rsplit("/", 1)[-1]], defs)
+    options = node.get("anyOf")
+    if options is not None:
+        nullable = any(o.get("type") == "null" for o in options)
+        if _is_amount(options):
+            out: dict[str, Any] = {"type": ["string", "null"] if nullable else "string"}
+            _describe(out, _AMOUNT_HINT)
+            return out
+        inner = [_convert(o, defs) for o in options if o.get("type") != "null"]
+        if len(inner) != 1:
+            raise ValueError("unsupported union in the extraction model")
+        out = dict(inner[0])
+        if nullable:
+            kind = out["type"]
+            out["type"] = [kind, "null"] if isinstance(kind, str) else [*kind, "null"]
+            if "enum" in out:
+                out["enum"] = [*out["enum"], None]
+        return out
+
+    out = {}
+    if "type" in node:
+        out["type"] = node["type"]
+    for key in ("enum", "format", "minimum", "maximum", "minItems", "maxItems"):
+        if key in node:
+            out[key] = node[key]
+    if node.get("type") == "object":
+        props = node["properties"]
+        out["properties"] = {name: _convert(sub, defs) for name, sub in props.items()}
+        out["required"] = list(props)  # every key is required: absent values are null (§7.2)
+        out["additionalProperties"] = False
+    elif node.get("type") == "array":
+        out["items"] = _convert(node["items"], defs)
+    elif "description" in node:
+        out["description"] = node["description"]
+    if "pattern" in node:
+        _describe(out, _PATTERN_HINTS.get(node["pattern"], f"Must match {node['pattern']}"))
+    return out
+
+
+def gemini_response_schema() -> dict[str, Any]:
+    """The response schema derived from ``ExtractedBill`` (SPEC §7.2), a fresh dict each call.
+
+    Nested models are inlined, nullable values become type arrays, every key is required,
+    amounts are strings, and ``pattern``/length constraints are dropped (restated in
+    descriptions; Pydantic enforces them locally). Only ``GEMINI_SCHEMA_KEYWORDS`` appear.
+    """
+    raw = ExtractedBill.model_json_schema()
+    return _convert(raw, raw.get("$defs", {}))

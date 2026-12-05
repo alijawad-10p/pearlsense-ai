@@ -3,13 +3,14 @@
 from __future__ import annotations
 
 import hashlib
+import io
 from pathlib import Path
 
 import pytest
 from PIL import Image
 
 from config import ImageError
-from imaging import list_images, load_image
+from imaging import PREPROCESS_VERSION, list_images, load_image, preprocess
 
 
 def write(path: Path, size: tuple[int, int] = (20, 10), fmt: str = "PNG") -> Path:
@@ -71,3 +72,39 @@ def test_unsupported_formats_raise(tmp_path: Path) -> None:
 def test_a_missing_file_raises(tmp_path: Path) -> None:
     with pytest.raises(ImageError, match="not readable"):
         load_image(tmp_path / "nope.png")
+
+
+# ------------------------------------------------------------------ preprocessing
+
+
+def test_preprocess_leaves_a_small_image_unscaled_and_hashes_the_bytes() -> None:
+    image = Image.new("RGB", (30, 20), (9, 9, 9))
+    result = preprocess(image, 100)
+    assert (result.width, result.height, result.scaled) == (30, 20, False)
+    assert result.png.startswith(b"\x89PNG")
+    assert result.sha256 == hashlib.sha256(result.png).hexdigest()
+    assert PREPROCESS_VERSION
+
+
+def test_preprocess_downscales_only_the_long_side_and_keeps_the_ratio() -> None:
+    result = preprocess(Image.new("RGB", (400, 200), (1, 2, 3)), 100)
+    assert (result.width, result.height, result.scaled) == (100, 50, True)
+    tall = preprocess(Image.new("RGB", (100, 500), (1, 2, 3)), 250)
+    assert (tall.width, tall.height) == (50, 250)
+
+
+def test_preprocess_is_deterministic_and_does_not_touch_the_input() -> None:
+    image = Image.new("RGB", (64, 48), (200, 100, 50))
+    before = image.tobytes()
+    first, second = preprocess(image, 32), preprocess(image, 32)
+    assert first.png == second.png and first.sha256 == second.sha256
+    assert image.tobytes() == before and image.size == (64, 48)
+    assert preprocess(image, 32).sha256 != preprocess(image, 48).sha256
+
+
+def test_preprocess_encodes_no_metadata_and_rejects_a_bad_limit() -> None:
+    result = preprocess(Image.new("RGBA", (10, 10), (1, 2, 3, 4)), 100)
+    decoded = Image.open(io.BytesIO(result.png))
+    assert decoded.mode == "RGB" and not decoded.info.get("exif")
+    with pytest.raises(ImageError):
+        preprocess(Image.new("RGB", (4, 4)), 0)

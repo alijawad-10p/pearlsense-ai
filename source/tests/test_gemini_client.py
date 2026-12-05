@@ -1,0 +1,334 @@
+"""Gemini client wrapper tests (SPEC §9.1, §16.3, §18.2). A fake SDK; no network, no real image."""
+
+from __future__ import annotations
+
+import io
+import json
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Any
+
+import pytest
+from google.genai import errors as genai_errors
+from PIL import Image
+
+import gemini_client
+import imaging
+import redaction
+from cache import sha256_hex
+from config import ModelError, Settings
+from gemini_client import GeminiClient, Prompt, TransientModelError, load_prompt
+from interaction_log import InteractionLog
+from redaction import RedactionConfig
+from schemas import gemini_response_schema
+
+KEY = "AIza" + "x" * 35  # a fake key shaped like a real one
+SHA = "f" * 64
+
+
+def settings(max_side: int = 3072) -> Settings:
+    return Settings("google", "model-x", KEY, max_side, "")
+
+
+def redacted(size: tuple[int, int] = (60, 40)) -> redaction.RedactedImage:
+    img = Image.new("RGB", size, (190, 150, 90))
+    entry = redaction.Entry(
+        original_sha256=SHA, width=size[0], height=size[1], reviewed=False,
+        regions=[redaction.Region(box=(2, 2, 20, 12), reason="person_name")],
+    )  # fmt: skip
+    shown = redaction.preview(img, SHA, "bill1", entry)
+    done = redaction.approve(entry, shown)
+    return redaction.redact(img, SHA, "bill1", RedactionConfig.model_validate({"bill1": done}))
+
+
+PROMPT = Prompt("poc", "poc-v0", "1" * 64, "Read this bill.")
+
+
+def response(
+    text: str | None = '{"ok":true}', finish: str = "STOP", block: str | None = None
+) -> SimpleNamespace:
+    return SimpleNamespace(
+        text=text,
+        model_version="model-x-001",
+        candidates=[SimpleNamespace(finish_reason=SimpleNamespace(name=finish))],
+        prompt_feedback=SimpleNamespace(block_reason=block) if block else None,
+        usage_metadata=SimpleNamespace(
+            prompt_token_count=11, candidates_token_count=5, total_token_count=16
+        ),
+    )
+
+
+class FakeModels:
+    def __init__(self, result: Any = None, error: BaseException | None = None) -> None:
+        self.result, self.error = result, error
+        self.calls: list[dict[str, Any]] = []
+
+    def generate_content(self, **kwargs: Any) -> Any:
+        self.calls.append(kwargs)
+        if self.error is not None:
+            raise self.error
+        return self.result
+
+    def list(self) -> list[Any]:
+        if self.error is not None:
+            raise self.error
+        return [
+            SimpleNamespace(
+                name="models/b-flash", display_name="B", input_token_limit=10,
+                output_token_limit=5, supported_actions=["generateContent"],
+            ),
+            SimpleNamespace(
+                name="models/a-embed", display_name="A", input_token_limit=1,
+                output_token_limit=1, supported_actions=["embedContent"],
+            ),
+            SimpleNamespace(
+                name="models/a-pro", display_name="P", input_token_limit=20,
+                output_token_limit=9, supported_actions=["generateContent"],
+            ),
+        ]  # fmt: skip
+
+
+class FakeSdk:
+    def __init__(self, models: FakeModels) -> None:
+        self.models = models
+
+
+def make(tmp_path: Path, models: FakeModels, max_side: int = 3072) -> tuple[GeminiClient, Path]:
+    path = tmp_path / "llm.jsonl"
+    client = GeminiClient(settings(max_side), InteractionLog(path, secrets=[KEY]), FakeSdk(models))
+    return client, path
+
+
+def records(path: Path) -> list[dict[str, Any]]:
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+
+
+# ------------------------------------------------------------------------ the guard
+
+
+@pytest.mark.parametrize(
+    "bad", [Image.new("RGB", (4, 4)), b"\x89PNG", "bill.png", None, Path("a.png")]
+)
+def test_only_a_redacted_image_is_accepted(tmp_path: Path, bad: Any) -> None:
+    models = FakeModels(response())
+    client, path = make(tmp_path, models)
+    with pytest.raises(TypeError):
+        client.generate(bad, PROMPT, {}, kind="poc")
+    assert models.calls == [] and not path.exists()
+
+
+def test_a_preview_cannot_be_sent(tmp_path: Path) -> None:
+    img = Image.new("RGB", (40, 30), (1, 2, 3))
+    entry = redaction.Entry(original_sha256=SHA, width=40, height=30, reviewed=False, regions=[])
+    shown = redaction.preview(img, SHA, "bill1", entry)
+    models = FakeModels(response())
+    client, path = make(tmp_path, models)
+    with pytest.raises(TypeError):
+        client.generate(shown, PROMPT, {}, kind="poc")  # type: ignore[arg-type]
+    assert models.calls == [] and not path.exists()
+
+
+# ------------------------------------------------------------------- the request
+
+
+def test_the_request_uses_the_validated_sdk_parameters(tmp_path: Path) -> None:
+    models = FakeModels(response())
+    client, _ = make(tmp_path, models)
+    schema = gemini_response_schema()
+    client.generate(redacted(), PROMPT, schema, kind="poc")
+    (call,) = models.calls
+    assert set(call) == {"model", "contents", "config"}
+    assert call["model"] == "model-x"
+    part, text = call["contents"]
+    assert part.inline_data.mime_type == "image/png"
+    assert part.inline_data.data.startswith(b"\x89PNG") and text == "Read this bill."
+    config = call["config"]
+    assert config.temperature == 0 and config.response_mime_type == "application/json"
+    assert config.response_json_schema == schema
+
+
+def test_the_sent_image_is_the_masked_preprocessed_png(tmp_path: Path) -> None:
+    models = FakeModels(response())
+    client, path = make(tmp_path, models)
+    item = redacted()
+    client.generate(item, PROMPT, {}, kind="poc")
+    sent = Image.open(io.BytesIO(models.calls[0]["contents"][0].inline_data.data))
+    assert sent.crop((2, 2, 20, 12)).getextrema() == ((0, 0), (0, 0), (0, 0))
+    expected = imaging.preprocess(item.image, 3072)
+    assert records(path)[0]["masked_sha256"] == expected.sha256
+
+
+def test_large_images_are_downscaled_to_the_configured_side(tmp_path: Path) -> None:
+    models = FakeModels(response())
+    client, _ = make(tmp_path, models, max_side=50)
+    client.generate(redacted((200, 100)), PROMPT, {}, kind="poc")
+    sent = Image.open(io.BytesIO(models.calls[0]["contents"][0].inline_data.data))
+    assert sent.size == (50, 25)
+
+
+# ------------------------------------------------------------------ logging
+
+
+def test_a_successful_attempt_is_logged_in_full(tmp_path: Path) -> None:
+    client, path = make(tmp_path, FakeModels(response()))
+    result = client.generate(
+        redacted(), PROMPT, gemini_response_schema(), kind="poc", run_id="r1", original_sha256=SHA
+    )
+    (rec,) = records(path)
+    assert result.text == '{"ok":true}' and result.record_id == rec["record_id"]
+    assert rec["kind"] == "poc" and rec["outcome"] == "ok" and rec["bill_id"] == "bill1"
+    assert rec["model_requested"] == "model-x" and rec["model_version_reported"] == "model-x-001"
+    assert rec["prompt_name"] == "poc" and rec["prompt_sha256"] == "1" * 64
+    assert rec["rendered_prompt"] == "Read this bill." and rec["raw_response_text"] == '{"ok":true}'
+    assert rec["usage"] == {"prompt_tokens": 11, "output_tokens": 5, "total_tokens": 16}
+    assert rec["finish_reason"] == "STOP" and rec["mask_count"] == 1
+    assert rec["generation_settings"] == {
+        "temperature": 0,
+        "response_mime_type": "application/json",
+    }
+    assert rec["cache_key"] == result.cache_key and rec["cache"] == "miss"
+    assert rec["original_sha256"] == SHA and rec["redaction_entry_sha256"]
+    assert rec["sdk_version"] and rec["response_schema_sha256"]
+
+
+def test_a_log_record_holds_no_image_bytes_or_key(tmp_path: Path) -> None:
+    client, path = make(tmp_path, FakeModels(response()))
+    client.generate(redacted(), PROMPT, {}, kind="poc")
+    text = path.read_text(encoding="utf-8")
+    assert KEY not in text and "PNG" not in text and "base64" not in text.lower()
+
+
+def api_error(code: int, message: str, status: str) -> Any:
+    cls = genai_errors.ServerError if code >= 500 else genai_errors.ClientError
+    return cls(code, {"error": {"message": message, "status": status}})
+
+
+@pytest.mark.parametrize(
+    ("error", "outcome", "typed"),
+    [
+        (api_error(503, "busy", "UNAVAILABLE"), "transient_error", True),
+        (api_error(429, "slow", "EXHAUSTED"), "transient_error", True),
+        (api_error(400, "bad request", "INVALID"), "model_error", False),
+        (api_error(403, "no access", "DENIED"), "model_error", False),
+        (TimeoutError("x"), "transient_error", True),
+        (ValueError("x"), "model_error", False),
+    ],
+)  # fmt: skip
+def test_errors_are_classified_logged_and_sanitized(
+    tmp_path: Path, error: BaseException, outcome: str, typed: bool
+) -> None:
+    client, path = make(tmp_path, FakeModels(error=error))
+    with pytest.raises(ModelError) as info:
+        client.generate(redacted(), PROMPT, {}, kind="poc")
+    assert isinstance(info.value, TransientModelError) is typed
+    (rec,) = records(path)
+    assert rec["outcome"] == outcome and rec["raw_response_text"] is None
+    assert rec["error_class"] == type(error).__name__
+    assert KEY not in json.dumps(rec) and KEY not in str(info.value)
+
+
+def test_an_error_that_echoes_the_key_is_scrubbed(tmp_path: Path) -> None:
+    leaky = genai_errors.ClientError(
+        400, {"error": {"message": f"bad key {KEY} in request", "status": "INVALID"}}
+    )
+    client, path = make(tmp_path, FakeModels(error=leaky))
+    with pytest.raises(ModelError) as info:
+        client.generate(redacted(), PROMPT, {}, kind="poc")
+    assert KEY not in str(info.value) and KEY not in path.read_text(encoding="utf-8")
+    assert info.value.__cause__ is None  # the raw SDK error (with its payload) is not chained
+
+
+def test_a_status_code_is_recorded(tmp_path: Path) -> None:
+    error = genai_errors.ServerError(500, {"error": {"message": "oops", "status": "INTERNAL"}})
+    client, path = make(tmp_path, FakeModels(error=error))
+    with pytest.raises(TransientModelError) as info:
+        client.generate(redacted(), PROMPT, {}, kind="poc")
+    assert info.value.http_status == 500 and records(path)[0]["http_status"] == 500
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [response(finish="SAFETY"), response(block="SAFETY"), response(finish="PROHIBITED_CONTENT")],
+)
+def test_a_safety_block_is_recorded_as_blocked(tmp_path: Path, bad: Any) -> None:
+    client, path = make(tmp_path, FakeModels(bad))
+    with pytest.raises(ModelError, match="blocked"):
+        client.generate(redacted(), PROMPT, {}, kind="poc")
+    assert records(path)[0]["outcome"] == "blocked"
+
+
+@pytest.mark.parametrize("text", [None, ""])
+def test_an_empty_response_is_an_error(tmp_path: Path, text: str | None) -> None:
+    client, path = make(tmp_path, FakeModels(response(text=text)))
+    with pytest.raises(ModelError, match="no text"):
+        client.generate(redacted(), PROMPT, {}, kind="poc")
+    assert records(path)[0]["outcome"] == "model_error"
+
+
+def test_each_attempt_writes_one_record_and_there_is_no_hidden_retry(tmp_path: Path) -> None:
+    error = genai_errors.ServerError(503, {"error": {"message": "busy", "status": "X"}})
+    models = FakeModels(error=error)
+    client, path = make(tmp_path, models)
+    for attempt in (1, 2):
+        with pytest.raises(TransientModelError):
+            client.generate(
+                redacted(), PROMPT, {}, kind="poc", bill_request_id="req", attempt=attempt
+            )
+    assert len(models.calls) == 2
+    assert [r["attempt"] for r in records(path)] == [1, 2]
+    assert {r["bill_request_id"] for r in records(path)} == {"req"}
+
+
+# --------------------------------------------------------------- discovery and setup
+
+
+def test_list_models_returns_only_generate_content_models_sorted(tmp_path: Path) -> None:
+    client, _ = make(tmp_path, FakeModels())
+    assert [m.name for m in client.list_models()] == ["a-pro", "b-flash"]
+    assert client.list_models()[1].input_token_limit == 10
+
+
+def test_list_models_errors_are_sanitized(tmp_path: Path) -> None:
+    error = genai_errors.ClientError(
+        401, {"error": {"message": f"key {KEY} rejected", "status": "UNAUTHENTICATED"}}
+    )
+    client, _ = make(tmp_path, FakeModels(error=error))
+    with pytest.raises(ModelError) as info:
+        client.list_models()
+    assert KEY not in str(info.value)
+
+
+def test_the_real_sdk_client_is_built_with_sdk_retries_off() -> None:
+    sdk = gemini_client.build_sdk_client(KEY, timeout_ms=1234)
+    options = sdk._api_client._http_options
+    assert options.retry_options is not None and options.retry_options.attempts == 1
+    assert options.timeout == 1234
+
+
+def test_installed_sdk_accepts_the_parameters_we_use() -> None:
+    from google import genai
+    from google.genai import types
+
+    assert genai.__version__ == "3.7.0"
+    fields = types.GenerateContentConfig.model_fields
+    assert {"temperature", "response_mime_type", "response_json_schema"} <= set(fields)
+    config = types.GenerateContentConfig(
+        temperature=0, response_mime_type="application/json",
+        response_json_schema=gemini_response_schema(),
+    )  # fmt: skip
+    assert config.temperature == 0
+
+
+def test_the_client_module_never_logs_the_key_type_in_reprs() -> None:
+    assert KEY not in repr(settings())
+
+
+def test_load_prompt_parses_the_header_and_hashes_the_file(tmp_path: Path) -> None:
+    path = tmp_path / "p.md"
+    path.write_text("---\nname: p\nversion: p-v1\nstage: 1\n---\n\nBody text.\n", encoding="utf-8")
+    prompt = load_prompt(path)
+    assert (prompt.name, prompt.version, prompt.text) == ("p", "p-v1", "Body text.")
+    assert prompt.sha256 == sha256_hex(path.read_text(encoding="utf-8"))
+    path.write_text("no header", encoding="utf-8")
+    with pytest.raises(ModelError):
+        load_prompt(path)
