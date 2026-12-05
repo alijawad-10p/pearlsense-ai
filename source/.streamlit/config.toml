@@ -1,14 +1,28 @@
 # PearlSense AI base theme (SPEC §15.2).
-# Only colours with evidence are set (see eval/ui/brand-reference.md and theme.COLOR_VALUES).
-# primaryColor is absent on purpose: the brand primary/accent is UNVERIFIED. Add it here when it
-# is resolved. The font is the system sans-serif stack; no web font is loaded.
+# Colours are the owner-approved design handoff (Ali, 2026-12-06), 10Pearls Design System (Indigo),
+# Product UI layer; see eval/ui/brand-reference.md and theme.COLOR_VALUES, which mirror this file.
+# The font is the system sans-serif stack that assets/styles.css sets; no web font is loaded.
+# Streamlit reads this file from the folder it is started in, so start the app from `source/`.
 
 [theme]
 base = "light"
 font = "sans-serif"
-backgroundColor = "#eff3f8"
-secondaryBackgroundColor = "#ffffff"
-textColor = "#212529"
+primaryColor = "#4f50d8"
+backgroundColor = "#eeedef"
+secondaryBackgroundColor = "#fdfcfd"
+textColor = "#211f26"
+linkColor = "#3d3eb0"
+borderColor = "#dcdbdd"
+baseRadius = "8px"
+
+[theme.sidebar]
+backgroundColor = "#201b4e"
+secondaryBackgroundColor = "#2b2c88"
+textColor = "#fdfcfd"
+linkColor = "#99a5f9"
+
+[server]
+maxUploadSize = 10
 
 [client]
 toolbarMode = "minimal"

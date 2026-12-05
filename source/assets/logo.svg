@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="176" height="32" viewBox="0 0 176 32" role="img" aria-label="PearlSense AI">
+  <rect width="32" height="32" rx="8" fill="#4f50d8"/>
+  <path d="M17.5 6 9 18h6.5L14.5 26 23 14h-6.5z" fill="none" stroke="#fdfcfd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="44" y="22.5" fill="#fdfcfd" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="19" font-weight="800" letter-spacing="-0.2">PearlSense AI</text>
+</svg>

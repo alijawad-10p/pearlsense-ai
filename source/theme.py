@@ -1,10 +1,9 @@
 """Design tokens and stylesheet loading for the UI (SPEC §15.1, §15.2).
 
-The token *names* and the scale come from the SPEC. A colour token whose value the SPEC does not
-give, and that Ali has not supplied, has ``value=None``: it is reported by ``unresolved()``, it
-is never written to the page, and nothing here substitutes a guessed colour. To resolve a
-token, set its value in ``COLOR_VALUES`` below (and record where it came from in
-``eval/ui/brand-reference.md``).
+The token *names* and the scale come from the SPEC; the colour values are the owner-approved
+PearlSense palette (Ali, 2026-12-05), recorded in ``eval/ui/brand-reference.md``. A token with
+``value=None`` is an optional one the palette does not define: it is never written to the page,
+and nothing here substitutes a guessed colour.
 
 ``inject()`` emits ``assets/styles.css`` once per script run. The page text uses a system sans-serif
 stack; no web font is requested.
@@ -13,7 +12,7 @@ stack; no web font is requested.
 from __future__ import annotations
 
 import re
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
@@ -37,73 +36,115 @@ class Token:
     note: str
 
 
-# Colour values. ``None`` = not established by any evidence yet (UNVERIFIED).
-# Resolved values come from the Pulse reference (https://pulse.10pearls.com/v2/home, read
-# 2026-12-05 from Ali's browser inspection); sources and mapping are in eval/ui/brand-reference.md.
+# Colour values: the owner-approved design handoff (Ali, 2026-12-06), 10Pearls Design System
+# (Indigo), Product UI layer. ``eval/ui/design-handoff/tokens.css`` is the source and the names
+# below are its names. ``None`` is an optional token the design does not define.
 COLOR_VALUES: dict[str, str | None] = {
-    "--ps-navy": None,
-    "--ps-navy-strong": None,
-    "--ps-accent": None,
-    "--ps-accent-2": None,
-    "--ps-white": "#ffffff",
-    "--ps-surface": "#eff3f8",
-    "--ps-surface-raised": "#ffffff",
-    "--ps-border": "#dfe7ef",
-    "--ps-text": "#212529",
-    "--ps-text-muted": None,
-    "--ps-text-subtle": None,
-    "--ps-success": None,
-    "--ps-success-bg": None,
-    "--ps-warning": None,
-    "--ps-warning-bg": None,
-    "--ps-danger": None,
-    "--ps-danger-bg": None,
-    "--ps-info": None,
-    "--ps-info-bg": None,
-    "--ps-focus": None,
+    "--ps-amethyst": "#201b4e",
+    "--ps-amethyst-active": "#2b2c88",
+    "--ps-amethyst-hover": "rgba(255, 255, 255, 0.06)",  # hover on amethyst (09e)
+    "--ps-on-amethyst": "#fdfcfd",
+    "--ps-on-amethyst-muted": "#b5b2bc",
+    "--ps-on-amethyst-accent": "#99a5f9",
+    "--ps-primary": "#4f50d8",
+    "--ps-primary-hover": "#3d3eb0",
+    "--ps-primary-soft": "#eef0fe",
+    "--ps-primary-border-hover": "#6366f1",  # hover border only, never text
+    "--ps-focus": "#dde1fd",
+    "--ps-chart-bar": "#bbc3fb",
+    "--ps-chart-bar-hover": "#7787f5",
+    "--ps-canvas": "#eeedef",
+    "--ps-surface": "#fdfcfd",
+    "--ps-surface-subtle": "#f9f8f9",
+    "--ps-border": "#dcdbdd",
+    "--ps-border-subtle": "#e4e2e4",
+    "--ps-border-strong": "#c8c7cb",
+    "--ps-text": "#211f26",
+    "--ps-text-body": "#47454e",
+    "--ps-text-muted": "#6f6d78",  # on cards only: 4.96:1 on a card, 4.35:1 on the canvas
+    "--ps-success": "#166e65",
+    "--ps-success-bg": "#e8f7f5",
+    "--ps-success-dot": "#2aa69a",  # a dot, never text
+    "--ps-warning": "#7a4e09",
+    "--ps-warning-bg": "#fef7ec",
+    "--ps-danger": "#c42828",
+    "--ps-danger-bg": "#ffeeee",
+    "--ps-chip-ke": "#3d3eb0",
+    "--ps-chip-ke-bg": "#eef0fe",
+    "--ps-chip-lesco": "#166e65",
+    "--ps-chip-lesco-bg": "#e8f7f5",
+    "--ps-chip-iesco": "#7a4e09",
+    "--ps-chip-iesco-bg": "#fef7ec",
 }
 
-_COLOR_ROLES: dict[str, tuple[Role, str]] = {
-    "--ps-navy": ("brand", "primary deep navy (sourced)"),
-    "--ps-navy-strong": ("brand", "darker navy variant (sourced, if present)"),
-    "--ps-accent": ("brand", "primary brand accent (sourced)"),
-    "--ps-accent-2": ("brand", "second accent, only if the site clearly uses one"),
-    "--ps-white": ("neutral", "white"),
-    "--ps-surface": ("neutral", "page background"),
-    "--ps-surface-raised": ("neutral", "cards"),
-    "--ps-border": ("neutral", "1 px borders"),
-    "--ps-text": ("neutral", "body text"),
-    "--ps-text-muted": ("neutral", "secondary text"),
-    "--ps-text-subtle": ("neutral", "tertiary text"),
-    "--ps-success": ("semantic", "success"),
-    "--ps-success-bg": ("semantic", "success tint"),
-    "--ps-warning": ("semantic", "warning"),
-    "--ps-warning-bg": ("semantic", "warning tint"),
-    "--ps-danger": ("semantic", "error"),
-    "--ps-danger-bg": ("semantic", "error tint"),
-    "--ps-info": ("semantic", "information"),
-    "--ps-info-bg": ("semantic", "information tint"),
-    "--ps-focus": ("focus", "keyboard focus ring, at least 3:1 against adjacent colours"),
+_COLOR_NOTES: dict[str, str] = {
+    "--ps-amethyst": "sidebar and hero surface",
+    "--ps-amethyst-active": "active navigation item",
+    "--ps-amethyst-hover": "hover on an inactive navigation item",
+    "--ps-on-amethyst": "text on amethyst",
+    "--ps-on-amethyst-muted": "muted text and icons on amethyst",
+    "--ps-on-amethyst-accent": "active navigation icon, hero highlight word",
+    "--ps-primary": "buttons, active tab underline, current-month bar",
+    "--ps-primary-hover": "hover, chip text on primary-soft",
+    "--ps-primary-soft": "icon tiles, KE chip, secondary hover, drop zone hover",
+    "--ps-primary-border-hover": "drop zone and chip hover border, never text",
+    "--ps-focus": "3px focus ring",
+    "--ps-chart-bar": "chart history bars",
+    "--ps-chart-bar-hover": "chart bar hover",
+    "--ps-canvas": "page background",
+    "--ps-surface": "cards and inputs",
+    "--ps-surface-subtle": "skeletons and code chips",
+    "--ps-border": "card and input borders",
+    "--ps-border-subtle": "row dividers",
+    "--ps-border-strong": "dashed drop zone, input outline",
+    "--ps-text": "headings and values",
+    "--ps-text-body": "body text and all secondary text on the canvas",
+    "--ps-text-muted": "meta text on cards only",
+    "--ps-success": "success text",
+    "--ps-success-bg": "success background",
+    "--ps-success-dot": "status dot only",
+    "--ps-warning": "warning text",
+    "--ps-warning-bg": "warning background",
+    "--ps-danger": "error text",
+    "--ps-danger-bg": "error background",
+    "--ps-chip-ke": "KE chip text",
+    "--ps-chip-ke-bg": "KE chip background",
+    "--ps-chip-lesco": "LESCO chip text",
+    "--ps-chip-lesco-bg": "LESCO chip background",
+    "--ps-chip-iesco": "IESCO chip text",
+    "--ps-chip-iesco-bg": "IESCO chip background",
 }
 
-# Colour tokens the SPEC makes optional: leaving one unset is not a gap.
-OPTIONAL_TOKENS = frozenset({"--ps-accent-2"})
+_ROLE_OF: dict[str, Role] = {
+    "--ps-focus": "focus",
+    **{
+        n: "semantic"
+        for n in COLOR_VALUES
+        if n.startswith(("--ps-success", "--ps-warn", "--ps-dang"))
+    },
+    **{
+        n: "neutral"
+        for n in COLOR_VALUES
+        if n.startswith(("--ps-canvas", "--ps-surface", "--ps-border", "--ps-text"))
+    },
+}
 
-# SPEC §15.1 scale and typography. Values are the SPEC's own, except where noted in
-# ``eval/ui/brand-reference.md`` (the shadow opacity and the font stacks).
-# "Proxima Nova" is the font the 10Pearls Pulse site names (--bs-body-font-family). It is a
-# reference only: no font file is downloaded or bundled, so it applies only where the reader has
-# it installed; otherwise the system stack that follows is used (the families Pulse lists in
-# --font-family).
-_SYSTEM_SANS = (
-    '"Proxima Nova", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", '
-    "Arial, sans-serif"
-)
-_SYSTEM_MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace'
+# Colour tokens the design leaves undefined on purpose: leaving one unset is not a gap.
+OPTIONAL_TOKENS: frozenset[str] = frozenset()
+
+_SYSTEM_SANS = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif'
+_SYSTEM_MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
 
 SCALE_VALUES: dict[str, str] = {
-    "--ps-font-family": _SYSTEM_SANS,
+    "--ps-font": _SYSTEM_SANS,
     "--ps-font-mono": _SYSTEM_MONO,
+    "--ps-fs-hero": "40px",
+    "--ps-fs-page": "26px",
+    "--ps-fs-section": "18px",
+    "--ps-fs-body": "15px",
+    "--ps-fs-ui": "14px",
+    "--ps-fs-meta": "13px",
+    "--ps-fs-eyebrow": "12px",
     "--ps-size-12": "12px",
     "--ps-size-14": "14px",
     "--ps-size-16": "16px",
@@ -116,44 +157,70 @@ SCALE_VALUES: dict[str, str] = {
     "--ps-space-2": "8px",
     "--ps-space-3": "12px",
     "--ps-space-4": "16px",
+    "--ps-space-5": "20px",
     "--ps-space-6": "24px",
     "--ps-space-8": "32px",
-    "--ps-space-12": "48px",
-    "--ps-space-16": "64px",
-    "--ps-radius-control": "6px",
+    "--ps-space-10": "40px",
+    "--ps-radius-chip": "6px",
+    "--ps-radius-control": "8px",
     "--ps-radius-card": "12px",
+    "--ps-radius-pill": "999px",
     "--ps-border-width": "1px",
-    "--ps-shadow-1": "0 1px 2px rgb(0 0 0 / 6%)",
-    "--ps-shadow-2": "0 4px 16px rgb(0 0 0 / 8%)",
+    "--ps-shadow-hover": "0 8px 24px rgba(33, 31, 38, 0.12), 0 2px 6px rgba(33, 31, 38, 0.08)",
+    "--ps-ease": "cubic-bezier(0.22, 0.61, 0.36, 1)",
+    "--ps-duration": "160ms",
+    "--ps-target": "44px",
     "--ps-content-max": "1200px",
-    "--ps-transition": "150ms",
+    "--ps-focus-ring": "3px",
+    "--ps-header-height": "3.75rem",
 }
 
 TOKENS: dict[str, Token] = {
     **{
-        name: Token(name, _COLOR_ROLES[name][0], COLOR_VALUES[name], _COLOR_ROLES[name][1])
+        name: Token(name, _ROLE_OF.get(name, "brand"), COLOR_VALUES[name], _COLOR_NOTES[name])
         for name in COLOR_VALUES
     },
-    **{name: Token(name, "scale", value, "SPEC §15.1") for name, value in SCALE_VALUES.items()},
+    **{name: Token(name, "scale", value, "design handoff") for name, value in SCALE_VALUES.items()},
 }
 
-# Text/background and boundary pairs whose contrast is checked (SPEC §15.7): (foreground,
-# background, minimum ratio, what it is). Pairs with an unresolved token are reported, not skipped.
+# Pairs checked for contrast (SPEC §15.7): (foreground, background, minimum ratio, what it is).
+# Every pair here must pass (tests/test_theme.py). Text 4.5:1; icons and focus lines 3:1.
 CONTRAST_PAIRS: tuple[tuple[str, str, float, str], ...] = (
-    ("--ps-text", "--ps-surface", 4.5, "body text on page"),
-    ("--ps-text", "--ps-surface-raised", 4.5, "body text on card"),
-    ("--ps-text-muted", "--ps-surface-raised", 4.5, "secondary text on card"),
-    ("--ps-text-subtle", "--ps-surface-raised", 4.5, "tertiary text on card"),
-    ("--ps-white", "--ps-navy", 4.5, "white text on navy"),
-    ("--ps-white", "--ps-navy-strong", 4.5, "white text on dark navy"),
-    ("--ps-navy", "--ps-surface-raised", 4.5, "navy text on card"),
-    ("--ps-success", "--ps-success-bg", 4.5, "success text on tint"),
-    ("--ps-warning", "--ps-warning-bg", 4.5, "warning text on tint"),
-    ("--ps-danger", "--ps-danger-bg", 4.5, "error text on tint"),
-    ("--ps-info", "--ps-info-bg", 4.5, "information text on tint"),
-    ("--ps-border", "--ps-surface-raised", 3.0, "card boundary"),
-    ("--ps-focus", "--ps-surface", 3.0, "focus ring on page"),
-    ("--ps-focus", "--ps-surface-raised", 3.0, "focus ring on card"),
+    ("--ps-text", "--ps-canvas", 4.5, "heading text on the canvas"),
+    ("--ps-text-body", "--ps-canvas", 4.5, "body text on the canvas"),
+    ("--ps-text", "--ps-surface", 4.5, "heading text on a card"),
+    ("--ps-text-body", "--ps-surface", 4.5, "body text on a card"),
+    ("--ps-text-muted", "--ps-surface", 4.5, "meta text on a card"),
+    ("--ps-on-amethyst", "--ps-amethyst", 4.5, "text on amethyst"),
+    ("--ps-on-amethyst-muted", "--ps-amethyst", 4.5, "muted text on amethyst"),
+    ("--ps-on-amethyst-accent", "--ps-amethyst", 4.5, "accent icon and word on amethyst"),
+    ("--ps-on-amethyst", "--ps-amethyst-active", 4.5, "text on the active navigation item"),
+    ("--ps-on-amethyst-accent", "--ps-amethyst-active", 3.0, "active icon on the active item"),
+    ("--ps-on-amethyst", "--ps-primary", 4.5, "white text on a primary button"),
+    ("--ps-on-amethyst", "--ps-primary-hover", 4.5, "white text on a hovered primary button"),
+    ("--ps-primary", "--ps-surface", 4.5, "primary text on a card (secondary button)"),
+    ("--ps-primary", "--ps-primary-soft", 4.5, "primary text on its soft tint"),
+    ("--ps-success", "--ps-success-bg", 4.5, "success text on its background"),
+    ("--ps-warning", "--ps-warning-bg", 4.5, "warning text on its background"),
+    ("--ps-danger", "--ps-danger-bg", 4.5, "error text on its background"),
+    ("--ps-chip-ke", "--ps-chip-ke-bg", 4.5, "KE chip text"),
+    ("--ps-chip-lesco", "--ps-chip-lesco-bg", 4.5, "LESCO chip text"),
+    ("--ps-chip-iesco", "--ps-chip-iesco-bg", 4.5, "IESCO chip text"),
+    ("--ps-primary", "--ps-surface", 3.0, "focus line and current-month bar on a card"),
+    ("--ps-primary", "--ps-canvas", 3.0, "focus line on the canvas"),
+    ("--ps-on-amethyst", "--ps-amethyst", 3.0, "focus line on amethyst"),
+)
+
+# Pairs the approved design does NOT bring to the usual minimum. They are reported, not hidden,
+# and a test pins their ratios (README "Contrast rules": these are the stated exceptions).
+BELOW_MINIMUM_PAIRS: tuple[tuple[str, str, float, str], ...] = (
+    ("--ps-text-muted", "--ps-canvas", 4.5, "meta text on the canvas (use the body colour)"),
+    ("--ps-on-amethyst", "--ps-primary-border-hover", 4.5, "white text on #6366f1 (never used)"),
+    ("--ps-success-dot", "--ps-surface", 3.0, "status dot on a card (a dot, never text)"),
+    ("--ps-border", "--ps-surface", 3.0, "card border (decorative hairline)"),
+    ("--ps-border-strong", "--ps-surface", 3.0, "input and drop zone outline"),
+    ("--ps-focus", "--ps-surface", 3.0, "focus halo alone on a card"),
+    ("--ps-chart-bar", "--ps-surface", 3.0, "chart history bar on a card"),
 )
 
 
@@ -225,9 +292,12 @@ class ContrastResult:
         return "pass" if self.ratio >= self.minimum else "fail"
 
 
-def check_contrast(tokens: Mapping[str, Token] = TOKENS) -> list[ContrastResult]:
+def check_contrast(
+    tokens: Mapping[str, Token] = TOKENS,
+    pairs: Sequence[tuple[str, str, float, str]] = CONTRAST_PAIRS,
+) -> list[ContrastResult]:
     results = []
-    for fg, bg, minimum, what in CONTRAST_PAIRS:
+    for fg, bg, minimum, what in pairs:
         a, b = value_of(fg, tokens), value_of(bg, tokens)
         ratio = contrast_ratio(a, b) if a is not None and b is not None else None
         results.append(ContrastResult(fg, bg, minimum, what, ratio))
@@ -250,3 +320,22 @@ def inject() -> None:
     import streamlit as st
 
     st.markdown(f"<style>\n{stylesheet_text()}\n</style>", unsafe_allow_html=True)
+
+
+def canvas_aspect(width: int, height: int) -> None:
+    """Give the drawing canvas the image's aspect ratio (the only per-image style).
+
+    The chart fills its container, so the container's shape decides the picture's shape. The two
+    numbers are integers from the decoded image, never user text.
+    """
+    import streamlit as st
+
+    if not (isinstance(width, int) and isinstance(height, int) and width > 0 and height > 0):
+        raise ThemeError("the canvas needs positive integer pixel sizes")
+    # Vega keeps 6px of the width and 26px of the height for itself, so the plot is exactly the
+    # image's shape when the chart is that much larger than the plot.
+    css = (
+        '[class*="st-key-ps-canvas"] > [data-testid="stElementContainer"] '
+        f"{{ height: calc((100cqw - 6px) * {height} / {width} + 26px); }}"
+    )
+    st.markdown(f"<style>{css}</style>", unsafe_allow_html=True)
