@@ -108,7 +108,7 @@
   "payable_within_due_date": "0",
   "payable_after_due_date": "0",
   "printed_totals": {
-    "total_electricity_charges": null,
+    "total_electricity_charges": "38098.01",
     "subsidies": null,
     "net_electricity_charges": null,
     "taxes_combined": null,
