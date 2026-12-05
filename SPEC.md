@@ -532,8 +532,11 @@ A unit test MUST assert that the generated schema uses only the listed keywords.
   - `window_12`: the 12 month keys before `bill_month`, oldest first;
   - `current_month` = `bill_month`;
   - `single_register: MeterRegister | None`, set only when exactly one register is printed;
-  - `history_layout`: `"disco_12"` or `"ke_13"`.
-- **`Level1Bill`**: mirrors §2.2 exactly (18 keys, same order). Produced only by `level1.project`. Charge and tax labels stay internal; Level 1 receives only `type` and `amount`.
+  - `history_layout`: `"disco_12"` or `"ke_13"`;
+  - `register_kind`: `"none"`, `"single"`, `"time_of_use"`, `"net_metering"` or `"multiple"`, classified from the register labels (§10);
+  - `late_tiers`: the late tiers ordered until → between → after;
+  - `flags: list[str]`: every normalization discrepancy, such as `history_gap:<key>` or `history_label_mismatch:<label>` (§10).
+- **`Level1Bill`**: mirrors §2.2 exactly (18 keys, same order). Produced only by `level1.project`; `Level1Bill.to_dict()` gives the plain ordered dict (dates as ISO strings, amounts as `Decimal`) that the JSON writer serializes. Charge and tax labels stay internal; Level 1 receives only `type` and `amount`.
 - **`BillResult`**: the validated `ExtractedBill`, `NormalizedBill`, check results, provider status, redaction summary (entry hash, mask count), the Level 1 dict, the 12 answers keyed by question ID, and the `bill_request_id` linking to interaction records.
 
 ---
@@ -556,9 +559,9 @@ The file holds coordinates and hashes only, never image content or identifier va
 }
 ```
 
-- Coordinates are integer pixels of the original after EXIF orientation and before resizing; `x1 > x0`, `y1 > y0`, all within the image.
+- Coordinates are integer pixels of the original after EXIF orientation and before resizing; `x1 > x0`, `y1 > y0`, all within the image. Boxes are half-open: `x1` and `y1` are exclusive, so a box covers `x0 ≤ x < x1` and `y0 ≤ y < y1`.
 - `reason` is one of: `meter_photo_overlay`, `reader_name`, `gps`, `timestamp`, `handwriting`, `stamp`, `consumer_number`, `reference_id`, `meter_identifier`, `other`.
-- `exceptions` record reviewed areas deliberately left unmasked (A7). They are never applied as masks.
+- `exceptions` record reviewed areas deliberately left unmasked (A7). They are never applied as masks. The key is optional and defaults to `[]`. An exception's `reason` is one of the reasons above or `numeric_annotation_over_printed_value`, which is valid for exceptions only; a mask region with that reason is invalid.
 - Every image to be sent needs an entry. `regions: []` is valid only with `reviewed: true` after visual review.
 - New entries are created with `reviewed: false`. Only Ali changes this to `true`.
 
@@ -778,7 +781,7 @@ Normalization changes no printed value. It assigns keys, builds windows and join
 
 ## 11. Level 1 projection (`level1.py`)
 
-`project(bill: ExtractedBill, provider: Provider) -> dict` copies values from the validated model. It never computes or corrects them.
+`project(bill: ExtractedBill, provider: Provider | None = None) -> Level1Bill` copies values from the validated model; `provider` is the result of the provider rule (§13.2) and defaults to the extracted provider. `.to_dict()` on the result is the dict that §11.1 serializes. `failed_bill(provider)` builds the all-null Level 1 for a bill that could not be read (§13.4). Neither computes or corrects a value.
 
 ### 11.1 Exact JSON writer
 
@@ -873,7 +876,7 @@ Every output MUST round-trip: `json.loads(s, parse_float=Decimal, parse_int=Deci
   - `charges = [{energy: Total Electricity Charges}, {subsidy: −Subsidies}]`, with the subsidy line omitted when printed 0;
   - `total_charges` = Net Electricity Charges;
   - Total FPA is not a charge line. It stays in `printed_totals.total_fpa` and is used in Level 2.
-- The A1 mapping MUST live in one function (`level1._map_disco_new_template`) with a test, marked `# DECISION A1`, so it can be switched if an organizer answer (O2) requires it.
+- The A1 mapping MUST live in one function (`level1._map_disco_new_template`) with a test, marked `# DECISION A1`, so it can be switched in one place if the scoring assumption (O2, §21.3) is ever contradicted.
 
 ---
 
@@ -1451,6 +1454,8 @@ demo/raw/
 
 ### 18.4 Metrics (`evaluate.py --gt <dir> --model <id> --runs N`)
 
+These metrics follow the O2 working assumption (§21.3): per-field exact match, unconfirmed by the organizers.
+
 Each scored slot gets exactly one outcome:
 
 | Outcome | Ground truth | Prediction |
@@ -1515,7 +1520,7 @@ Each scored slot gets exactly one outcome:
 - README with setup, commands, AI usage and AI interaction records.
 - `.env.example` present; no keys, secrets or `.env` committed; no challenge images committed.
 - `source/prompts/` complete and versioned; `source/trajectory/` complete, sanitized, every INDEX row `reviewed`, and `export_trajectory.py check --strict` passes.
-- A3 decided or recorded as unset, and O2 asked, with the outcome documented.
+- A3 decided or recorded as unset. The README states the O2 per-field scoring rule as an unconfirmed assumption, not as the organizers' rule.
 - Ali has approved the push; the repo is public (or the ZIP has been checked) and the last commit on `main` is the intended one. Nothing is pushed without that approval.
 - The demo (optional) plays and is ≤ 3 minutes.
 - Submitted before Sunday 6 December 2026, 11:59 PM PKT.
@@ -1542,7 +1547,7 @@ Every stage also MUST:
 | 5 | `evaluate.py`; baseline (N = 1); prompt iterations (each a version bump with a changelog row); model pinned; tag `prompt-v1` | Eval report committed with run IDs | |
 | 6 | `normalize.py`, `checks.py`, provider rule | Tests pass | |
 | 7 | `calculations.py`, `answers.py` (Q1–Q12, facts table) | Tests pass; 60 training answers reviewed | |
-| 8 | `pipeline.py`, `exporter.py`, `run_batch.py`; test-set batch | Verification passes; exit code reviewed | **All test images have reviewed entries; A3 decided or recorded as unset; O2 asked** |
+| 8 | `pipeline.py`, `exporter.py`, `run_batch.py`; test-set batch | Verification passes; exit code reviewed | **All test images have reviewed entries; A3 decided or recorded as unset** |
 | 9a | UI foundation: brand-token extraction with evidence (`brand-reference.md`), `theme.py`, `.streamlit/config.toml`, `assets/styles.css`, `components.py` with tests, app shell and navigation | Tokens sourced; component and contrast tests pass; the shell renders with no default Streamlit chrome | **Ali signs off any UNVERIFIED brand value** |
 | 9b | Screens and states: dashboard and upload, progress, overview, details and history chart, Q&A with `answer_freeform` and `freeform` prompt v1, batch results and export; all §15.5 states; AppTest smoke tests; screenshots | §15.9 acceptance criteria met | |
 | 10 (optional) | Test ground truth; final evaluation | Report committed | After `prompt-v1` only |
@@ -1597,7 +1602,7 @@ UI work (9a/9b) and the AI interaction records are mandatory, not optional.
 
 ### 21.2 Pending decisions (Ali's approval required)
 
-Decisions of 2026-12-05 (Ali): the provisional defaults for A1, A2, A4, A6 and A7 are **approved**. A3 stays provisional until the training evaluation. Approved defaults stay isolated in one function or constant, marked `# DECISION <ID>`, covered by a test and listed in the README, so they can change if an organizer answer (O2) requires it. A3 is marked `# PENDING A3`. Before the final test-set batch run, A3 MUST be decided with the training baseline in view, or the README MUST state that no threshold was set.
+Decisions of 2026-12-05 (Ali): the provisional defaults for A1, A2, A4, A6 and A7 are **approved**. A3 stays provisional until the training evaluation. Approved defaults stay isolated in one function or constant, marked `# DECISION <ID>`, covered by a test and listed in the README, so they can change in one place if the O2 scoring assumption (§21.3) is ever contradicted. A3 is marked `# PENDING A3`. Before the final test-set batch run, A3 MUST be decided with the training baseline in view, or the README MUST state that no threshold was set.
 
 | ID | Question | Default | Status |
 |---|---|---|---|
@@ -1613,7 +1618,7 @@ Decisions of 2026-12-05 (Ali): the provisional defaults for A1, A2, A4, A6 and A
 | ID | Question |
 |---|---|
 | O1 | Guide §5.5/§6.2 label KESC_0008 but show KESC_0004 values; is the full reference JSON available? |
-| O2 | How is Level 1 scored? (Ali asks the organizers once. If unanswered before the final test-set run, the documented default stands: per-field exact match as measured in §18.4, with the approved A1 and A2 defaults. That is a planning assumption, not the organizers' rule.) |
+| O2 | How is Level 1 scored? **Closed on 2026-12-05 as a working assumption (UNCONFIRMED by the organizers):** each Level 1 field is scored on its own by exact match against the organizer's reference, as measured in §18.4 (Decimal value equality, exact dates and strings; charge and tax lines as a multiset of type and amount), with the approved A1 and A2 defaults. This is our planning assumption, not the organizers' rule, and no README or report may present it as one. No organizer question is pending for O2 and no gate waits on one. If a different rule is ever published, the isolated `# DECISION A1` and `# DECISION A2` functions change, not the architecture. |
 | O3 | How is Level 2 scored? |
 | O4 | What trajectory format is expected? |
 | O5 | May challenge images be redistributed? |
@@ -1642,6 +1647,18 @@ Decisions of 2026-12-05 (Ali): the provisional defaults for A1, A2, A4, A6 and A
 
 Any change to §3, §16.1, §21.1, the Level 1 mapping, the question rules, the UI acceptance criteria or the module structure requires Ali's explicit approval and an entry in a "Change log" section appended to this file.
 
+### 21.6 Implementation decisions (stage 2)
+
+Choices made while implementing §11 and §13.3 where the specification left the detail open. They are advisory-check or mapping rules, never changes to printed values, and each can be revised in one place. Ali approved recording them on 2026-12-05. The code that implements them cites these IDs.
+
+| ID | Decision | Where | Known limitations |
+|---|---|---|---|
+| I1 | **Subsidy sign.** The A1 `subsidy` line is always negative: `-abs(Subsidies)`, whichever sign the model returned. Check N1 compares Total Electricity Charges against the **magnitude** of Subsidies. A subsidy printed as 0 or absent gives no line. | `level1._map_disco_new_template`, `checks._n1` | The printed sign of Subsidies is not kept in Level 1, so a bill that prints a debit under "Subsidies" would still become a negative line. N1 cannot detect a wrong sign, only a wrong magnitude. The rule follows the guide (subsidies are negative) and was not checked against bill images, which no agent may open. |
+| I2 | **N3 terms.** N3 adds Current Bill, Arrears, Installment, Adjustments, W.E credit, Lock-open credit and Total FPA **as printed, with their printed signs**; a blank term counts as 0. It then compares that sum with Grand Total and Grand Total with Payable within. N3 is n/a when Current Bill or Grand Total is not printed. | `checks._n3` | The sign convention for the credit and adjustment lines on the new template is unverified. If a credit prints as a positive amount that the bill subtracts, N3 flags a consistent bill. A flag means "review this bill", not "the extraction is wrong". Ali can confirm the convention from his reviewed ground truth; nothing in the code or specification depends on it. |
+| I3 | **L1 reconciliation.** L1 runs two independent comparisons and reports each: (a) LESCO charges total + Govt charges total = Payable within; (b) Current Bill + Total FPA = Payable within. Each runs only when all its values are printed. The result is a flag if either flags. | `checks._l1` | Rule (b) is taken literally from §13.3. If the old layout's Current Bill already includes the fuel adjustment (the LESCO and Govt totals in §13.3 do include it), rule (b) flags a consistent bill while rule (a) passes. Only one old-layout bill is in the test set and none in training, so there is no evidence on which reading is right. Read the check detail, which names the failing comparison, before treating an L1 flag as an extraction fault. |
+
+Layout detection (also decided here): a non-KE bill is the IESCO/LESCO new template when it prints Total Electricity Charges (`ExtractedBill.is_disco_new_template`); LESCO old layout is detected by the printed LESCO and Govt charge totals (`is_lesco_old_layout`).
+
 ---
 
 ## Change log
@@ -1652,3 +1669,6 @@ Any change to §3, §16.1, §21.1, the Level 1 mapping, the question rules, the 
 | 2026-12-05 | Version 1.2: no agent inspection of challenge images and disclosure of earlier planning-time inspection (§3, decision 22); two-mode trajectory `check` (§16.5, §16.6, §18.2, decision 23); prompt-freeze policy (§18.3, decision 24); upload limitation (§3, §15.4, §15.6, decision 25); four sidebar destinations (§15.3, decision 26); A1, A2, A4, A6, A7 approved and A3 kept provisional (§21.2); O2 default (§21.3); reduced screenshot set and cut order (§15.9.3, §20); push gate and `main` branch (§2.5, §19, §20) | Ali |
 | 2026-12-05 | §3 item 10 corrected: Claude Web inspected challenge bill images, including images with visible identifying details; the exact set cannot be reliably established from the available record | Ali |
 | 2026-12-05 | §3 item 7 clarified: the no-inspection restriction applies to AI assistants and coding agents, not the application's Gemini pipeline (items 1 to 9 govern it); stale pending/provisional wording replaced for approved A1, A2, A4 and A6 (§11.2, §11.5, §12.2 Q11, §17, §20 stage 2); A3 stays provisional | Ali |
+| 2026-12-05 | O2 resolved as a documented working assumption, labelled unconfirmed by the organizers: per-field exact match with the approved A1 and A2 defaults (§21.3, §18.4, §19 checklist). Superseded in part by the closure entry below, which removes the open organizer question | Ali |
+| 2026-12-05 | O2 closed completely: removed the 'O2 asked' conditions from the §19 checklist and the stage 8 gate (and from IMPLEMENTATION_PROMPT §4 and stage 8); reworded the A1 and §21.2 text that depended on an organizer answer. The per-field rule stays labelled an unconfirmed assumption. New §21.6 records implementation decisions I1 (subsidy sign), I2 (N3 credits and adjustments), I3 (L1 reconciliation) with known limitations | Ali |
+| 2026-12-05 | §7.3, §8.1 and §11 aligned with the implementation: `NormalizedBill` also holds `register_kind`, `late_tiers` and `flags`; `project` returns `Level1Bill` (`.to_dict()` for the dict) and `failed_bill` is named; boxes are half-open; `exceptions` is optional; `numeric_annotation_over_printed_value` is an allowed exception reason (exceptions only). The superseded O2 change-log wording was corrected | Ali |

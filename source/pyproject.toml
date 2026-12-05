@@ -8,6 +8,10 @@ extend-exclude = [".venv", ".cache", ".masked", "logs", "data/challenge"]
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B", "SIM", "C4", "PT", "RUF"]
 
+# Several assertions per line read better in tests than split ones.
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["PT018"]
+
 [tool.ruff.format]
 quote-style = "double"
 

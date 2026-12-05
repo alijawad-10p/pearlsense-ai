@@ -91,7 +91,7 @@ Then:
 
 Send **one** message listing only items that genuinely block you:
 
-- **No questions are open for A1, A2, A4, A6 and A7**: Ali approved their defaults on 2026-12-05 (SPEC §21.2 and Change log). A3 stays provisional until the training evaluation: ask Ali to decide it after the stage 5 baseline. O2 is an organizer question that Ali asks once; don't wait for it.
+- **No questions are open for A1, A2, A4, A6 and A7**: Ali approved their defaults on 2026-12-05 (SPEC §21.2 and Change log). A3 stays provisional until the training evaluation: ask Ali to decide it after the stage 5 baseline. O2 is closed: per-field exact-match scoring is a working assumption, unconfirmed by the organizers (SPEC §21.3). Don't ask the organizers about it, and never present it as their rule.
 - **Missing challenge materials or paths**, if not found.
 - **Any genuine conflict** between existing work and the spec.
 
@@ -173,7 +173,7 @@ Follow SPEC §20. For **every** stage:
   - Pin the model in `.env.example` and the README only after the evaluation.
   - Tag `prompt-v1` when the prompt is frozen. From then on, do not change the extraction prompt because of test-bill results; fix code defects only, recording each in the commit message and stage report (SPEC §18.3, decision 24).
 - **Stage 8 (batch).**
-  - **HARD STOP before the final test-set run:** confirm all 10 test images have reviewed entries, that A3 is decided or recorded as unset, and that O2 has been asked. Don't change any prompt after this run; fix code defects only.
+  - **HARD STOP before the final test-set run:** confirm all 10 test images have reviewed entries, and that A3 is decided or recorded as unset. Don't change any prompt after this run; fix code defects only.
   - Generate the CSVs only with `run_batch.py`.
   - Report verification results, the exit code and the `run_id` honestly. Exit-code-2 items must be listed for Ali.
 - **Stage 9a (UI foundation).**
