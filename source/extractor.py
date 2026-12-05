@@ -59,13 +59,18 @@ def render_repair_prompt(
 
 @dataclass(frozen=True)
 class Extraction:
-    """A validated bill and how it was obtained."""
+    """A validated bill and how it was obtained.
+
+    For a cache hit, ``record_id`` is the new ``cache_hit`` record and ``source_record_id`` is
+    the original interaction record that produced the cached response (empty for a fresh one).
+    """
 
     bill: ExtractedBill
     bill_request_id: str
     record_id: str
     cache_hit: bool
     repaired: bool
+    source_record_id: str = ""
 
 
 class Extractor:
@@ -194,7 +199,10 @@ class Extractor:
             cache_key=key, cache="hit",
         )  # fmt: skip
         self._log.write(record)
-        return Extraction(bill, request_id, record.record_id, cache_hit=True, repaired=False)
+        return Extraction(
+            bill, request_id, record.record_id, cache_hit=True, repaired=False,
+            source_record_id=entry.record_id,
+        )  # fmt: skip
 
     def _log_invalid(
         self,

@@ -60,6 +60,7 @@ def test_a_cache_hit_makes_no_request_and_is_logged(tmp_path: Path) -> None:
     hit = records(log)[-1]
     assert hit["kind"] == "cache_hit" and hit["cache"] == "hit"
     assert hit["parent_record_id"] == first.record_id and hit["raw_response_text"] is None
+    assert second.source_record_id == first.record_id and first.source_record_id == ""
 
 
 def test_no_cache_forces_a_fresh_request(tmp_path: Path) -> None:
