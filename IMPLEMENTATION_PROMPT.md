@@ -8,7 +8,7 @@ The submission deadline is **Sunday 6 December 2026, 11:59 PM PKT**. Work effici
 
 1. Read `SPEC.md` completely before doing anything else. It is the authoritative specification. Do not rely on memory, assumptions or any other planning notes.
 2. If `SPEC.md` and anything else (existing code, README drafts, comments) disagree, `SPEC.md` wins. Report the discrepancy.
-3. Do not redesign the architecture, add frameworks, services, databases, agent libraries, OCR engines or abstraction layers, or change agreed decisions (SPEC §21.1). Routine engineering choices inside the spec are yours to make without asking: naming, internal helpers, test structure, error messages.
+3. Do not redesign the architecture, add frameworks, services, databases, agent libraries, OCR engines (other than Tesseract for PII masking, SPEC §8.5) or abstraction layers, or change agreed decisions (SPEC §21.1). Routine engineering choices inside the spec are yours to make without asking: naming, internal helpers, test structure, error messages.
 4. **Ask Ali before:**
    - making any material change to the specification;
    - doing anything touching the privacy gate (SPEC §3);
@@ -18,11 +18,11 @@ The submission deadline is **Sunday 6 December 2026, 11:59 PM PKT**. Work effici
 ## 2. Non-negotiable rules
 
 1. **Privacy gate (SPEC §3).**
-   - Never send any image, original or masked, to the Gemini API or any other external model API unless it has a redaction entry with `"reviewed": true` set by Ali, and Ali has confirmed he has read the current Gemini API terms.
-   - Never set `"reviewed": true` yourself.
-   - Never add a bypass, confirmation override, debug flag or environment variable that skips redaction.
+   - Never send any image, original or masked, to the Gemini API or any other external model API unless it has an approved redaction entry (`"reviewed": true`, set by an explicit approval action of a person who was shown the masked preview, SPEC §8.6) and Ali has confirmed he has read the current Gemini API terms.
+   - Never write `"reviewed": true` into the committed registry, and never add code that sets it without an explicit approval action by a person who was shown the masked preview. Never auto-approve.
+   - Never add a bypass, confirmation override, debug flag or environment variable that skips redaction. Never fall back to sending an unredacted image when detection is unavailable or fails: fail closed.
    - Never weaken a fail-closed check.
-   - **Never open, view, read or describe a challenge image yourself**: original, masked, preview, or a screenshot containing one (SPEC §3 item 7). This applies to you and any other AI assistant or coding agent; it does not cover the application's own Gemini pipeline, which is governed by the redaction and review rules above. Image review, mask drawing and ground-truth drafting are manual and local, done by Ali. You supply tooling and work from synthetic fixtures.
+   - **Never open, view, read or describe a challenge image yourself**: original, masked, preview, or a screenshot containing one (SPEC §3 item 7). This applies to you and any other AI assistant or coding agent; it does not cover the application's own Gemini pipeline, which is governed by the redaction and review rules above. Mask drafting is automatic and local (SPEC §8.5); review, approval, mask correction and ground-truth drafting are manual and local, done by Ali. You supply tooling and work from synthetic fixtures.
    - The earlier planning-time inspection is disclosed in SPEC §3 item 10. Don't add to it.
    - If a task seems to require crossing this gate, **stop and ask**.
 2. **No fabricated results.**
@@ -150,11 +150,13 @@ Follow SPEC §20. For **every** stage:
     - Save this stage's prompt (this whole `IMPLEMENTATION_PROMPT.md` invocation plus Ali's message) as `coding-agent/stage-00/prompt.md`, next to the existing `setup-NN-*` records, which stay unchanged.
     - Ask Ali to export the planning conversation from the chat application as text, without images. When he provides it, place it in `source/logs/dev_raw/design/` and run `export_trajectory.py design`. Don't write or reconstruct it yourself.
 - **Stage 1a (redaction).**
-  - Implement `redaction.py` per SPEC §8, including `--init`, `--preview` and `--grid`.
-  - Generate skeleton entries (`reviewed: false`) for all 15 images.
-  - **Ali draws the mask boxes by hand**, viewing the `--grid` previews locally, and enters the coordinates in `redaction.json`. Validate what he enters. **Do not open or view any image or preview, and do not send any image to Gemini or any other model API to find regions.**
-  - Write all redaction tests, including the zero-API-call fail-closed tests.
-  - **HARD STOP:** ask Ali to draw the boxes, review each masked preview in `source/.masked/` and set `"reviewed": true` himself. Give him the per-image checklist from SPEC §8.3. Do not continue to any API call until he confirms.
+  - The gate is built: `redaction.py`, the registry, approval validation, `RedactedImage` and the fail-closed checks (commit `8e96b7e`). Do not weaken it.
+  - Detection is built (decisions R1 to R7 approved 2026-12-05): `pii_detect.py`, proposals, corrections, region-hash approval and the four commands. Remaining for this stage is Ali's hard stop below. Real OCR was not run by the agent.
+  - Add `pii_detect.py` per SPEC §8.5 (Tesseract through `pytesseract`, regex rules, Pillow masking), the preview and proposal types (a preview is never a `RedactedImage` and cannot be sent), approval, and the `--init`, `--detect`, `--preview`, `--grid` and `--approve` commands (SPEC §8.3, §8.6). Extend the reason list per SPEC §8.1. Pin `pytesseract` in the requirements.
+  - **Ask Ali to install Tesseract** (the system binary) and record its version in the README. Tests that need the binary skip when it is absent. The rule layer is tested on plain strings with no binary.
+  - Test with synthetic fixtures only: invented names, coordinates, phone numbers and identifiers. **Do not open or view any challenge image or preview, and do not send any image to Gemini or any other model API to find regions.**
+  - Write all redaction and detection tests (SPEC §18.2), including the zero-API-call fail-closed tests and the OCR-unavailable case.
+  - **HARD STOP:** ask Ali to run `--detect` on the 15 images, review each masked preview locally (`--preview --grid`), correct missed or excess regions and approve each image (`--approve`). Give him the per-image checklist from SPEC §8.3. Do not continue to any API call until he confirms.
 - **Stage 1b (proof of concept).**
   - **HARD STOP before the first API call:** confirm with Ali that (1) he has read the current Gemini API terms (record the date for the README), (2) `GEMINI_API_KEY` is set in `source/.env`, and (3) the free-tier rate limits for the candidate models are known.
   - Then verify the real SDK: the installed `google-genai` version, `response_json_schema` support, model IDs from `client.models.list()`, and whether responses expose usage metadata and a model version (P11).
@@ -188,7 +190,7 @@ Follow SPEC §20. For **every** stage:
   - Write the component, escaping and contrast tests (SPEC §18.5).
   - **HARD STOP:** if any brand value is still `UNVERIFIED`, ask Ali before using it.
 - **Stage 9b (screens and states).**
-  - Implement all six screens in SPEC §15.4 and every state in §15.5, composed only from shared components. There are four sidebar destinations; progress and overview are Dashboard states (SPEC §15.3). The upload card, blocked state and README state the redaction-gate upload limitation (SPEC §3 item 11, §15.6).
+  - Implement all six screens in SPEC §15.4 and every state in §15.5, composed only from shared components. There are four sidebar destinations; progress and overview are Dashboard states (SPEC §15.3). The upload card, review step, blocked state and README state the best-effort detection limitation (SPEC §8.7, §15.6). Implement the redaction review and approval step (SPEC §15.4, §15.5).
   - Write `prompts/freeform.md` v1 and implement `answer_freeform` through `interaction_log.py`.
   - Use Altair for the consumption chart, styled from the tokens.
   - Add `streamlit.testing.v1.AppTest` smoke tests with the pipeline mocked.

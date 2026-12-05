@@ -19,6 +19,7 @@ One pipeline serves both the batch command and the UI: decode, redact (mandatory
 | google-genai | 3.7.0 |
 | pydantic | 2.14.4 |
 | pillow | 13.0.0 |
+| pytesseract (Python wrapper) | 0.3.13 |
 | python-dotenv | 1.2.4 |
 | altair (Streamlit dependency) | 6.3.0 |
 | pytest | 9.2.0 |
@@ -53,7 +54,28 @@ Both folders are ignored by Git. The organizer templates are already committed i
 
 ## Redaction workflow
 
-The gate is implemented in `redaction.py`; the registry is `data/redaction.json` (coordinates and hashes only, currently empty, so every image is blocked). No image may be sent to any model API unless it has a registry entry with `"reviewed": true`, `"reviewed_by": "Ali"` and a `reviewed_on` date, a matching original SHA-256 and matching dimensions. Any missing, pending or invalid entry fails closed. Boxes are half-open pixel boxes `[x0, y0, x1, y1)` on the EXIF-oriented original. The project owner draws the boxes and sets `"reviewed": true` by hand after viewing the masked preview locally. No automated tool sets it, and there is no bypass. *Still to be completed: the `--init`, `--preview` and `--grid` command line and the per-image review checklist.*
+**Built:** the gate in `redaction.py` and the registry `data/redaction.json` (coordinates and hashes only, currently empty, so every image is blocked). An image can be sent only through a `RedactedImage`, which needs an approved entry (`"reviewed": true`, `"reviewed_by": "Ali"`, a `reviewed_on` date), a matching original SHA-256 and matching dimensions. Any missing, pending or invalid entry fails closed. Boxes are half-open pixel boxes `[x0, y0, x1, y1)` on the EXIF-oriented original.
+
+**Also built (stage 1a, SPEC §8.5 to §8.7):** `pii_detect.py` (local Tesseract OCR plus coordinate-aware rules) proposes the regions, `redaction.py` adds proposals, corrections, a preview that can never be sent, and an approval bound to a hash of the exact region set (changing regions after approval invalidates it). A person approves the result. OCR detection on the actual challenge bills has not been run or validated; the tests use synthetic images and mocked OCR, plus one synthetic real-Tesseract smoke test.
+
+1. Upload the original. It is never modified or committed.
+2. Local Tesseract OCR and regex rules detect likely personal details (names, GPS coordinates, phone numbers, national IDs, emails, labelled identifiers). Recognized text is never stored.
+3. Pillow masks the detected regions on a copy.
+4. You see the masked preview and approve it, or remove or add regions (coordinates and a grid overlay). No manual box drawing is needed unless detection missed something.
+5. Only approved masked images can reach Gemini. If detection is unavailable or fails, nothing is sent.
+
+Detection is best-effort (see Data use). The preview review is the safeguard.
+
+**Tesseract setup (decision R6).** The Python wrapper is pinned in `requirements.txt`, but the OCR engine is a system program. Install it with `brew install tesseract` (English data only, decision R2). Verified version: Tesseract 5.5.5 with leptonica 1.87.0, English and OSD data (checked 2026-12-05). Without it, `--detect` stops with an error and nothing is written; tests that need the binary are skipped.
+
+```bash
+python redaction.py --init DIR              # skeleton entries (never overwrites)
+python redaction.py --detect DIR            # propose regions locally; entries stay unreviewed
+python redaction.py --preview --bills DIR [--grid]   # write masked previews (grid shows coordinates)
+python redaction.py --approve BILL_ID --bills DIR    # shows the preview, then you type the bill id
+```
+
+There is no flag that approves without that typed confirmation.
 
 ## Commands
 
@@ -74,7 +96,8 @@ The app, the batch command and `evaluate.py` are *to be completed* in later stag
 - **Models and APIs:** Google Gemini API, free tier, through `google-genai`. The model ID is pinned after evaluation (*to be completed*).
 - **Services:** none beyond the Gemini API.
 - **AI coding tools:** Claude (planning, in the chat application) and Claude Code (implementation).
-- **Not used:** local OCR, ready-made invoice extraction services, any other model provider.
+- **Local OCR:** Tesseract, used only to find personal information for masking (stage 1a). It is never used to extract bill values.
+- **Not used:** ready-made invoice extraction services, any external OCR or PII service, any other model provider.
 
 ## AI interaction records
 
@@ -91,7 +114,7 @@ Raw logs and transcripts stay in `source/logs/` and are never committed. Only sa
 - The Gemini API free tier is an unpaid service. Google's terms say submitted content may be used to improve its products and may be read by human reviewers, and tell users not to submit sensitive or personal information to unpaid services. *Date the terms were read: to be completed before the first API call.*
 - Images are masked locally before anything is sent. Only masked images with a reviewed entry may be sent. Paid Gemini use is not used.
 - **Disclosure:** during earlier planning, Claude Web inspected challenge bill images, including images with visible identifying details, before the masking gate and `redaction.py` existed. The exact set of images inspected cannot be reliably established from the available record. No further inspection of challenge images by any AI assistant or coding agent is allowed.
-- **Upload limitation:** only bills that have a reviewed redaction entry can be processed. Any other image is blocked on purpose and is never sent.
+- **Detection limitation (decision 27):** personal details are meant to be detected automatically on this computer (Tesseract OCR and pattern rules) and masked with Pillow, and you review and approve the masked preview before anything is sent. This is practical PII reduction, not guaranteed detection: handwriting, stamps, text in photos, low-resolution images and unusual formats can be missed, and rules can mask billing information. If detection is unavailable, the image is blocked and never sent. Details are in SPEC §8.7.
 
 ## Key design decisions and known limitations
 

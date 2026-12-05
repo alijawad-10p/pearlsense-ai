@@ -2,7 +2,7 @@
 
 **Project:** PearlSense AI, the entry for 10Pearls App Challenge 001 (Utility Bill Decoder)
 **Owner:** Ali Jawad
-**Specification version:** 1.2 (5 December 2026; the decisions of 5 December are applied, see the Change log)
+**Specification version:** 1.3 (5 December 2026; the decisions of 5 December are applied, see the Change log)
 **Submission deadline:** Sunday 6 December 2026, 11:59 PM PKT
 **Status:** Authoritative. Where this document and any other note disagree, this document wins. Changes need Ali's approval (§21.5).
 
@@ -121,7 +121,7 @@ The guide's reference answer style (§6.2), for a KE training bill: "Taxes and d
 
 ### 2.4 The app (guide §7.1)
 
-- Upload or select a bill image and show it on screen. Only images with a reviewed redaction entry can be processed (§3 item 11, decision 25).
+- Upload or select a bill image and show it on screen. Every image is masked locally and reaches the model only after the user approves the masked preview (§3, §8.5 to §8.7, decision 27).
 - Show the Level 1 fields in a readable layout (summary amounts, dates, readings, charge and tax tables).
 - A user types a question about the bill and gets a Level 2-style answer.
 - Generate both CSVs from a folder of bills (command or button).
@@ -144,7 +144,7 @@ pearlsense-ai/                 (repository root = submission root)
 
 - CSVs MUST be generated from the supplied templates by the solution. Hand-edited results are rejected, and organizers may re-run the solution.
 - Keep column names and row order. Don't change `bill_id`, `question_id` or `question`. UTF-8. Quote cells with a CSV library. Leave no `json` or `answer` cell empty.
-- README: runtime version; dependencies with exact versions; exact commands to start the app and to run the batch; an AI usage section listing models, APIs, services and AI coding tools (write "none" for unused categories); key design decisions and known limitations.
+- README: runtime version; dependencies with exact versions, including the Tesseract system dependency; exact commands to start the app and to run the batch; an AI usage section listing models, APIs, services and AI coding tools (write "none" for unused categories); key design decisions and known limitations.
 - `.env.example`: every environment variable the code reads; real non-secret values; placeholder keys; never a real key or `.env`.
 - **LLM interaction history (trajectory), AI API prompts and coding-agent prompts MUST be provided** (guide §8, "LLM Trajectory with Prompts"). §16 defines how.
 - GitHub submission: the repo must be public; the last commit on the default branch (`main`) before the deadline is scored. Pushing and making the repo public need Ali's explicit approval (§20 stage 11).
@@ -152,7 +152,7 @@ pearlsense-ai/                 (repository root = submission root)
 ### 2.6 Tools (guide §3)
 
 - Any LLM and AI coding tool is allowed, all disclosed. The README list MUST match the code.
-- Local OCR is allowed but not used (§5.4). Prohibited: ready-made invoice or receipt extraction services (Azure prebuilt-invoice, Textract AnalyzeExpense, Mindee).
+- Local OCR is used only to find personal information for masking (Tesseract, §8.5); extraction values never come from OCR. Prohibited: ready-made invoice or receipt extraction services (Azure prebuilt-invoice, Textract AnalyzeExpense, Mindee) and any external OCR or PII service.
 
 ### 2.7 Assessment (guide §9)
 
@@ -172,23 +172,24 @@ This section overrides every other section.
 
 The Gemini API free tier is an unpaid service. Google's current terms (effective 23 March 2026) instruct users not to submit sensitive, confidential or personal information to unpaid services. They also state that submitted content may be used to improve Google products and may be read by human reviewers.
 
-**Therefore no image containing residual personal information may be sent to the Gemini API.** The only approved way to resolve this per image is local masking (§8):
+**Therefore no image containing residual personal information may be sent to the Gemini API.** The approved way to reduce this per image is local masking (§8): automatic local detection proposes regions, and a person reviews the masked preview and approves it or corrects it. Detection is best-effort (§8.7), so that review is the safeguard.
 
 1. An image MAY be sent only as a masked derivative produced by `redaction.py`.
-2. That derivative MUST come from a redaction entry Ali has visually reviewed (`"reviewed": true`).
+2. That derivative MUST come from an approved redaction entry (`"reviewed": true`): one whose masked preview a person has viewed and explicitly approved (§8.6). Detection only proposes an entry with `reviewed: false`. Persisted entries (the 15 challenge images) are approved by Ali; a UI upload is approved by the uploading user for that session (decision 27).
 3. The original, unmasked image MUST NEVER be sent to any model API.
-4. Every image sent needs a reviewed entry: challenge bills, training bills and UI uploads alike. A user confirmation, flag or setting MUST NOT bypass this.
-5. An empty entry (`"regions": []`) is allowed only after visual review confirms nothing needs masking.
-6. Any missing, unreviewed, mismatched or invalid entry fails closed. No API call is made.
-7. No automated agent (including Claude Code) may set `"reviewed": true`, weaken a fail-closed check, add a bypass, or send a challenge image to any external model API to draft masks.
+4. Every image sent needs an approved entry: challenge bills, training bills and UI uploads alike. Approval of the displayed masked preview IS the review step. No other confirmation, flag, setting or environment variable may bypass redaction: none may send an original, skip detection or masking, approve an image whose preview was not displayed, or approve automatically.
+5. An empty entry (`"regions": []`) is allowed only after a person has seen the masked preview and confirmed nothing needs masking. Zero detections is not an approval: the user still has to confirm the preview.
+6. Any missing, unapproved, mismatched or invalid entry fails closed. No API call is made. The same holds when local detection is unavailable or fails (Tesseract missing, an OCR error or a timeout): processing stops, and the system NEVER falls back to sending an unredacted image. Manual regions in the registry remain a way to produce a masked image.
+7. No coding agent (including Claude Code) may write `"reviewed": true` into the committed registry, weaken a fail-closed check, add a bypass, or send a challenge image to any external model API to detect or draft masks. The application's own local detection (Tesseract, regex rules, Pillow) is not an agent and sends nothing anywhere. The application sets `reviewed` only in response to an explicit approval action by a person who was shown the masked preview.
    - **No agent inspects challenge images.** No AI assistant or coding agent (including Claude Code and Claude Web, and the coding agent's own image-reading ability) may open, view or describe a challenge image: original, masked or preview. This restriction does not cover the application's own Gemini pipeline, which is governed only by items 1 to 9 (reviewed redaction entries, masked derivatives, fail-closed checks). That includes screenshots that contain a bill image. The agent may capture such screenshots but only Ali inspects them.
-   - Image review, mask drawing and ground-truth drafting are manual and local, done by Ali. The agent supplies tooling (`redaction.py`, templates, validation) and works from synthetic fixtures.
-   - Ali sets `reviewed` after inspecting the masked preview locally.
+   - Mask drafting is automatic and local (§8.5). Review, approval, mask correction and ground-truth drafting are manual and local, done by Ali for the challenge images. The agent supplies tooling (`redaction.py`, `pii_detect.py`, templates, validation) and works from synthetic fixtures.
+   - Ali approves each challenge image after inspecting its masked preview locally (§8.6).
 8. Before the first Gemini call with any bill image, Ali MUST confirm in writing that he has read the current Gemini API terms, and record the date in the README.
 9. Paid Gemini use (Cloud Billing) is not used. The README and UI disclose the free tier's data use. The disclosure is for transparency only; it is not a substitute for masking or for compliance with Google's terms.
 
 10. **Disclosure of earlier inspection.** During earlier planning, Claude Web inspected challenge bill images, including images with visible identifying details, before this gate and `redaction.py` existed. The per-bill notes in §4 come from that inspection. The exact set of images inspected cannot be reliably established from the available record. The README data-use section MUST disclose this, including that limitation. No further inspection of this kind is allowed (item 7).
-11. **Upload limitation (decision 25).** The redaction gate stays as written. Only images with a reviewed entry (the 15 challenge images, matched by `bill_id` or original hash) can be processed. Any other upload shows the blocked state, and an organizer re-run on other images fails closed. The UI (§15.4, §15.6) and the README MUST state this limitation plainly. No bypass or in-app review is added.
+11. **Upload policy (decision 27, replacing the upload limitation of decision 25).** Any PNG or JPEG bill can be processed after local detection, masking and approval of the preview. The earlier limit to the 15 pre-reviewed images is removed. The limits that replace it are the detection limitations of §8.7, which the UI (§15.4, §15.6) and the README MUST state plainly: detection is best-effort PII reduction, not guaranteed detection. An image whose detection cannot run is blocked and never sent. No bypass is added.
+12. **OCR text stays in memory.** Text recognized during detection is never written to a log, cache, entry, record, export or commit, and is never sent anywhere. Entries and records keep coordinates, reasons and hashes only.
 
 Changing anything in this section requires Ali's explicit approval.
 
@@ -249,7 +250,7 @@ All 10 test bills appear to be standard (not net-metered) connections. Net meter
 One function, `pipeline.process_bill(source, bill_id) -> BillResult`, serves both the batch command and the UI.
 
 1. **Decode** (`imaging.py`): open the original read-only; EXIF transpose; RGB; SHA-256 of the original bytes. Failure → `ImageError`.
-2. **Redact** (`redaction.py`, mandatory): find the reviewed entry by `bill_id` and original hash, verify it, mask in memory → `RedactedImage`. Failure → `RedactionError`; processing stops with no API call.
+2. **Redact** (`redaction.py` and `pii_detect.py`, mandatory): local detection proposes regions (§8.5); a person approves the masked preview or corrects it (§8.6); `redact()` then verifies the approved entry by `bill_id` and original hash and masks in memory → `RedactedImage`. `process_bill` only consumes approved entries: it never proposes or approves. Failure, including unavailable detection → `RedactionError`; processing stops with no API call.
 3. **Resize and encode** (`imaging.py`): downscale only if the long side exceeds `MAX_IMAGE_SIDE`; PNG; SHA-256 of the masked bytes.
 4. **Extract** (`extractor.py`): one Gemini call (masked image + extraction prompt + generated response schema), behind the cache. Every attempt is logged (§16.3).
 5. **Validate** (`schemas.py`): strict Pydantic validation of the raw text (authoritative) on every read, cached or fresh. At most one schema-repair request per bill.
@@ -264,13 +265,13 @@ Free-form UI questions make one model call. The input is the validated bill JSON
 
 Invariants:
 
-- Nothing after stage 2 touches the unmasked image.
+- Only decode and redaction touch the unmasked image, and only locally; nothing after stage 2 does.
 - Nothing after stage 5 reads raw model text.
 - Printed values are never changed after extraction.
 
 ### 5.2 Rationale
 
-- **Direct multimodal extraction.** The hard parts are interpretive: KE vertical bar labels, Urdu FPA notes, photographed and handwritten bills, two-column history tables. A vision model reads these directly. Local OCR would add a second system and still need an LLM to interpret its output.
+- **Direct multimodal extraction.** The hard parts are interpretive: KE vertical bar labels, Urdu FPA notes, photographed and handwritten bills, two-column history tables. A vision model reads these directly. Local OCR is used only to locate personal information for masking (§8.5); it never produces extraction values, so no second extraction system exists.
 - **The model reads; code decides.** All arithmetic, normalization, classification and answer wording is deterministic Python, so answers are reproducible and testable.
 - **One provider, one SDK, no abstraction layer.** The model is a configuration value.
 - **Flat modules, files on disk, no database, no services, no agent frameworks.** The UI is Streamlit with a custom design system: no separate frontend.
@@ -283,6 +284,7 @@ Invariants:
 | Model API | Google Gemini API, free tier, via `google-genai` |
 | Validation | Pydantic v2 (strict) |
 | Images | Pillow |
+| PII detection | Tesseract OCR (system binary, called through `pytesseract`), regex rules and Pillow masking; local only, no network (§8.5) |
 | UI | Streamlit, with a custom design system (§15): `.streamlit/config.toml` theme, one CSS file, reusable Python components |
 | Charts | Altair, which is already a Streamlit dependency (no new package) |
 | Config | python-dotenv |
@@ -292,9 +294,9 @@ Invariants:
 
 ### 5.4 Not used
 
-- OpenCV, PaddleOCR, Tesseract.
+- OpenCV, PaddleOCR, EasyOCR, any cloud OCR or PII-detection service, any additional detection model, and OCR for extraction. (Tesseract is used for PII masking only, §8.5.)
 - LangChain/LangGraph or any agent framework.
-- Any database, any second model provider, any web backend beyond Streamlit, any automated PII detection.
+- Any database, any second model provider, any web backend beyond Streamlit, any PII detection other than the local Tesseract and regex rules of §8.5.
 - React, Vue or any other frontend framework; Streamlit custom components that need a JavaScript build; UI component libraries; animation libraries.
 
 ---
@@ -329,7 +331,8 @@ pearlsense-ai/
 │   ├── export_trajectory.py       sanitization, review index and checks for AI interaction records (§16)
 │   ├── config.py                  environment variables, constants, typed errors
 │   ├── schemas.py                 ExtractedBill, Gemini schema generator, NormalizedBill, Level1Bill
-│   ├── redaction.py               reviewed masks, fail-closed checks, RedactedImage, --init/--preview/--grid
+│   ├── redaction.py               approved masks, fail-closed checks, RedactedImage, proposal and approval, --init/--detect/--preview/--grid/--approve
+│   ├── pii_detect.py              local PII detection: Tesseract word boxes and regex rules (no network, no Gemini)
 │   ├── imaging.py                 decode, EXIF, resize, encode, hashes, PREPROCESS_VERSION
 │   ├── extractor.py               Gemini calls, retries, schema repair, cache, interaction logging
 │   ├── interaction_log.py         the single writer for runtime interaction records (§16.3)
@@ -543,6 +546,8 @@ A unit test MUST assert that the generated schema uses only the listed keywords.
 
 ## 8. Image handling and redaction
 
+**Architecture (decision 27, 2026-12-05).** Redaction is automatic and local, with a person approving the result. Tesseract OCR finds text, regex rules pick out likely personal information, and Pillow paints it out. The user approves the masked preview or corrects it before anything can reach Gemini. The registry, approval validation and fail-closed gate of §8.1 and §8.3 are unchanged: detection only *proposes* an entry (`reviewed: false`), and only an approved entry can produce a `RedactedImage`. Detection is best-effort PII reduction, not guaranteed detection (§8.7). No additional AI model and no external OCR or PII service is used.
+
 ### 8.1 Configuration: `source/data/redaction.json` (committed)
 
 The file holds coordinates and hashes only, never image content or identifier values.
@@ -560,14 +565,14 @@ The file holds coordinates and hashes only, never image content or identifier va
 ```
 
 - Coordinates are integer pixels of the original after EXIF orientation and before resizing; `x1 > x0`, `y1 > y0`, all within the image. Boxes are half-open: `x1` and `y1` are exclusive, so a box covers `x0 ≤ x < x1` and `y0 ≤ y < y1`.
-- `reason` is one of: `meter_photo_overlay`, `reader_name`, `gps`, `timestamp`, `handwriting`, `stamp`, `consumer_number`, `reference_id`, `meter_identifier`, `other`.
+- `reason` is one of: `meter_photo_overlay`, `reader_name`, `gps`, `timestamp`, `handwriting`, `stamp`, `consumer_number`, `reference_id`, `meter_identifier`, `other`, and the detection reasons `person_name`, `address`, `phone`, `national_id`, `email`.
 - `exceptions` record reviewed areas deliberately left unmasked (A7). They are never applied as masks. The key is optional and defaults to `[]`. An exception's `reason` is one of the reasons above or `numeric_annotation_over_printed_value`, which is valid for exceptions only; a mask region with that reason is invalid.
-- Every image to be sent needs an entry. `regions: []` is valid only with `reviewed: true` after visual review.
-- New entries are created with `reviewed: false`. Only Ali changes this to `true`.
+- Every image to be sent needs an entry. `regions: []` is valid only with `reviewed: true` after the preview was seen and confirmed. Persisted entries in this file cover the 15 challenge images and are approved by Ali. Uploads of other bills are approved per session and are not written here (decision R1, approved 2026-12-05).
+- New entries are created with `reviewed: false`, by `--init` (empty regions) or by detection (proposed regions). `reviewed` becomes `true` only through an explicit approval action by a person who was shown the masked preview of exactly those regions (§8.6). Coding agents never write `reviewed: true`. Any change to an approved entry's regions MUST return it to unreviewed (decision R7, approved 2026-12-05: the approval records a region-set hash).
 
 ### 8.2 What is masked
 
-These are known residual details. Exact boxes are drawn and reviewed per image.
+These are the known residual details from the planning-time inspection (§3 item 10). They are what the reviewer checks the proposed masks against; detection will not find all of them (§8.7). Each approved entry records the final boxes.
 
 | Image | Residual detail | Mask |
 |---|---|---|
@@ -606,13 +611,17 @@ Meter photos are not needed, because readings are printed elsewhere on the bill.
   - hash or dimension mismatch;
   - invalid or out-of-bounds box;
   - failed pixel verification.
+  - detection unavailable or failed (Tesseract missing or not executable, an OCR error, a timeout), so the image is neither proposed nor approved;
+  - preview not approved.
 - Originals are opened read-only and never written. Masked output exists in memory, or in `source/.masked/` for previews.
 - CLI:
-  - `python redaction.py --preview --bills <dir>` writes masked PNGs to `source/.masked/` and prints, per image, the mask count, reasons and status.
-  - `--grid` overlays a labelled 100 px grid on preview copies. Ali views them locally to draw boxes by hand (§3 item 7); he enters the coordinates in `redaction.json` and the tool validates them.
-  - `--init <dir>` writes skeleton entries (hash, dimensions, `reviewed: false`, empty regions) for images that have none. It never overwrites existing entries.
-- Review checklist per image, before Ali sets `reviewed: true`:
-  - all residual details are covered;
+  - `python redaction.py --init <dir>` writes skeleton entries (hash, dimensions, `reviewed: false`, empty regions) for images that have none. It never overwrites existing entries.
+  - `python redaction.py --detect <dir>` runs detection (§8.5) on images whose entry is not reviewed and writes the proposed regions into those entries, still `reviewed: false`. It never changes a reviewed entry and prints counts and reasons only, never recognized text.
+  - `python redaction.py --preview --bills <dir>` writes masked preview PNGs of the current regions (proposed or approved) to `source/.masked/` and prints, per image, the mask count, reasons and status. A preview is not a `RedactedImage` and can never be sent. `--grid` overlays a labelled 100 px grid so the coordinates of a missed region can be read off.
+  - `python redaction.py --approve <bill_id>` is the owner's explicit approval after viewing that image's preview. It sets `reviewed: true`, `reviewed_by` and `reviewed_on` for exactly the regions shown, after a confirmation prompt that no flag can pre-answer.
+  - Corrections (adding, removing or adjusting a region) are edits to the entry's `regions` in `redaction.json`; the tool validates them, and an edit returns the entry to unreviewed. No manual box drawing is needed unless detection missed something.
+- Review checklist per image, before the reviewer approves it:
+  - all residual details are covered (names, GPS, phone numbers, identifiers, handwriting, stamps, meter-photo overlays), including anything detection missed;
   - no billing information listed in §8.2 is covered;
   - exceptions are justified.
 
@@ -621,6 +630,45 @@ Meter photos are not needed, because readings are printed elsewhere on the bill.
 - Decode with Pillow, then EXIF transpose and RGB. An unreadable or empty file, or an unsupported format (only PNG and JPEG are accepted) → `ImageError`.
 - After redaction, downscale with LANCZOS only if the long side exceeds `MAX_IMAGE_SIDE` (default 3072). Encode PNG.
 - `PREPROCESS_VERSION` is a string constant, bumped whenever preprocessing behaviour changes.
+
+### 8.5 Automatic detection (`pii_detect.py`)
+
+- **Engine.** Tesseract OCR through `pytesseract` (`image_to_data`: word boxes, text, confidence), English data (`eng`; Urdu data is pending decision R2). It runs locally on the EXIF-oriented original, in memory, with a per-image timeout (default 60 s). Nothing is sent over the network, and the module never imports `google.genai` or any HTTP client.
+- **Two layers.** `ocr_words(image) -> list[Word]` is the only function that calls Tesseract. `detect(words) -> list[Candidate]` is a pure function of text and boxes (regex and label rules), so it is unit-tested on plain strings with no binary. A `Candidate` is a box, a reason and a rule ID. Boxes of the words in one match are merged, padded by 4 px and clipped to the image.
+- **Rules (initial).** Each rule masks only the matched span, never a whole line.
+
+  | Rule | Detects | Reason |
+  |---|---|---|
+  | GPS | decimal coordinate pairs such as `31.5204, 74.3587`, hemisphere-tagged values, text after `Lat`, `Long`, `GPS` | `gps` |
+  | Phone | `+92` and `03xx` mobile numbers, landline patterns with an area code | `phone` |
+  | National ID | `ddddd-ddddddd-d` | `national_id` |
+  | Email | `name@domain` | `email` |
+  | Labelled identifiers | the value after labels such as Consumer No, Customer ID, Reference No, Ref No, Account No, A/C, Contract No (and the same for meter number and serial) | `consumer_number`, `reference_id`, `meter_identifier` |
+  | Labelled names | the words after Name, Customer Name, Consumer Name, Father or Husband Name, Reader | `person_name`, `reader_name` |
+  | Labelled addresses | the words after Address, Addr, Location until the end of the line | `address` |
+  | Long digit runs | a stand-alone run of 10 or more digits that is not on a line with an amount, units or date keyword | `reference_id` |
+
+- **Preserve rule.** A candidate that is only an amount, a number of units, a meter reading, a date, a tariff code or a load figure, and has no identifying label, is dropped. Bill dates are required for extraction, so dates and times are not masked automatically. A timestamp printed on a meter photo relies on the reviewer (§8.7).
+- **Failure.** If Tesseract is missing or not executable, an OCR call errors or times out, or the image cannot be decoded, detection raises `RedactionError`. The image is blocked. It is never sent, and an empty result from a failed run is never treated as "nothing to mask". There is no cloud fallback.
+- **Output.** Detection returns a proposed entry (`reviewed: false`) with regions, reasons and no text. Recognized text is discarded after matching (§3 item 12). The redaction summary in `BillResult` and the interaction records add `detector` (Tesseract version and rules version) for traceability.
+
+### 8.6 Review and approval workflow
+
+1. **Upload.** The original is read-only and its SHA-256 is computed. It is never modified, written or committed.
+2. **Detect.** Local OCR and the regex rules propose regions (§8.5). The result is a proposed entry with `reviewed: false`.
+3. **Mask.** Pillow paints the proposed regions on a copy, in memory. The result is a preview. It is not a `RedactedImage` and cannot be passed to `extract()` (`require_redacted` rejects it).
+4. **Review.** The user sees the masked preview (the original only behind a local toggle). They approve it as it is, or correct it: remove a region that covers billing information, or add a missed region by its coordinates with the grid overlay. The preview is regenerated after each change. No manual box drawing is needed unless detection missed something.
+5. **Approve.** An explicit approval action marks exactly the previewed regions `reviewed: true` with the reviewer and date. `redact()` then verifies the entry, the hash and the dimensions and produces the `RedactedImage`. Only that object can reach Gemini.
+
+State flow: `proposed → (corrected) → approved`. Any failure, a missing approval, or a change after approval stops at that state with no API call. The persistence of approvals (decision R1, approved 2026-12-05) is: that the 15 challenge images are approved once by Ali and committed as coordinates and hashes, while upload approvals live in the session only.
+
+### 8.7 Limitations (read this before trusting the masks)
+
+- **This is practical PII reduction, not guaranteed detection.** Tesseract reads printed text. It misses or garbles handwriting, stamps, text inside meter photos (small, tilted, low contrast), low-resolution screenshots, Urdu script (without Urdu data), text over coloured or noisy backgrounds, and partly covered digits. A misread digit can also defeat a regex.
+- **The rules catch obvious formats only.** Names and addresses are found only after a label. A name printed with no label, or in Urdu, is not found. Dates and times are not masked automatically, so overlay timestamps and some reader details in photos depend on the reviewer.
+- **False positives mask billing information.** A long number that is not an identifier can be masked, which may cost an extraction field. The reviewer checks the preview against the "never masked" list of §8.2, and the stage 5 evaluation measures any loss (P8).
+- **The reviewer is the safeguard.** Approval after viewing the preview is what lets an image be sent. The UI and the README MUST say that detection is best-effort, MUST NOT call the output anonymized or PII-free, and keep the free-tier data-use disclosure (§3 item 9, §15.6).
+- **Unavailable detection blocks.** With no Tesseract, nothing is proposed, nothing is approved and nothing is sent.
 
 ---
 
@@ -1053,7 +1101,7 @@ A pass doesn't prove extraction is correct, and a flag can be the bill's own inc
 |---|---|---|---|
 | `ConfigError` | Missing API key or model name; invalid configuration | Stop before any work | Which variable to set |
 | `ImageError` | Unreadable, unsupported or empty image | Bill fails; others continue | "This file couldn't be opened as an image" |
-| `RedactionError` | Missing, unreviewed, mismatched or invalid entry; failed pixel check | Bill fails with no API call; others continue | "This image has no reviewed redaction, so it won't be sent" plus the reason |
+| `RedactionError` | Missing, unapproved, mismatched or invalid entry; failed pixel check; detection unavailable or failed | Bill fails with no API call; others continue | "This image has no approved redaction, so it won't be sent" plus the reason (for example "local text detection is unavailable") |
 | `ModelError` | API failure after retries; quota exhausted; safety block | Bill fails; others continue | Cause in one line, with retry |
 | `ExtractionError` | Schema invalid after the repair request | Bill fails; others continue | "The bill couldn't be read reliably" |
 | `TemplateError` | Missing template, unknown `question_id`, missing image, missing bills folder | Stop | Which file or ID, and the README step |
@@ -1150,15 +1198,15 @@ Six screens on four destinations (§15.3): screens 1 to 3 are the Dashboard page
 
 1. **Dashboard and upload**
    - Page title, one-line purpose, and an upload card with a styled drop zone (PNG/JPEG; size and format guidance shown).
-   - The upload card states the gate limitation: only bills with a reviewed redaction entry can be processed, and other uploads are blocked on purpose (§3 item 11).
+   - The upload card states the detection limitation (§15.6, §8.7): personal details are detected automatically and locally, detection is best-effort, and the user reviews and approves the masked preview before anything is sent.
    - A secondary option to pick a local sample or challenge bill (hidden when no local data exists).
    - A "Recent in this session" list of bills processed in the session (session only, no persistence).
    - A privacy notice card.
    - Empty state when nothing has been processed: a short explanation and the primary action.
 2. **Redaction and extraction progress**
-   - A stepper with five stages: Decode → Redact → Extract → Validate → Answer, showing pending / active / done / failed.
-   - The masked preview ("What will be sent to Gemini"), with mask count and reasons. The original is shown only behind a toggle labelled "Show original (local only)", off by default. Screenshots and the demo always use the masked view.
-   - Extract is disabled, with an explanatory blocked state, when redaction fails or no reviewed entry exists. No confirmation enables it.
+   - A stepper with six stages: Decode → Redact → Review → Extract → Validate → Answer, showing pending / active / done / failed.
+   - The review step: the masked preview ("What will be sent to Gemini") with the detected regions, mask count and reasons; **Approve and continue**, the only way forward; controls to remove a region or add one by coordinates, with the grid overlay; and a short limits note (§8.7). The original is shown only behind a toggle labelled "Show original (local only)", off by default. Screenshots and the demo always use the masked view.
+   - Extract stays disabled until the user approves the previewed regions, and changing a region withdraws the approval. When detection or redaction fails, it stays disabled with a blocked state. No other confirmation enables it.
    - During extraction: the active step text and a spinner or skeleton placeholders. Never a frozen screen.
 3. **Bill overview** (shown on completion)
    - A KPI row: **Payable within due date** (with due date) as the primary card; Current bill; Units consumed; Bill month; Provider and tariff badge.
@@ -1195,15 +1243,16 @@ Every screen MUST define and render these states using the shared components:
 - **Success:** a concise confirmation banner (e.g. "Bill extracted and validated").
 - **Warning:** check flags, provider not cross-checked, partial data (e.g. KE's 3-month payment history), estimates.
 - **Error:** one per typed error (§13.4). Each has a plain-language title, what happened, what to do next, and a collapsed "Technical details" expander. No raw stack traces.
-- **Blocked (privacy):** redaction missing or unreviewed. Explains the gate and the review workflow. It has no override.
+- **Blocked (privacy):** detection unavailable or failed (for example Tesseract missing), an invalid redaction entry, or a preview that was not approved. Explains the gate and what to do next. It has no override.
+- **Awaiting review:** the masked preview is shown and approval is pending. Extract is disabled.
 
 Status is never conveyed by color alone. Every badge and banner pairs color with an icon or text label.
 
 ### 15.6 Privacy notice wording (UI and README)
 
-"Images are masked on this computer before anything is sent. Masked images and prompts are sent to the Google Gemini API free tier, where Google may use submitted content to improve its products and human reviewers may read it. This notice is for transparency; it does not replace masking. Don't upload bills containing unredacted personal information."
+"Images are masked on this computer before anything is sent: local text recognition looks for likely personal details such as names, coordinates, phone numbers and identifiers, and you review and approve the masked preview before it is sent. Detection is best-effort and can miss things, so check the preview. Masked images and prompts are sent to the Google Gemini API free tier, where Google may use submitted content to improve its products and human reviewers may read it. This notice is for transparency; it does not replace your review. Don't upload bills containing personal information you are not willing to review."
 
-Upload limitation wording (UI upload card, blocked state and README): "Only bills that have a reviewed redaction entry can be processed. Any other image is blocked on purpose and is never sent. To process a new bill, its mask regions must first be reviewed locally by the project owner."
+Detection limitation wording (UI upload card, review step and README): "Personal details are detected automatically on this computer using text recognition and pattern rules. This reduces personal information in the image but does not guarantee its removal: handwriting, stamps, photos and unusual formats may be missed. Check the masked preview and add any missing area before you approve. If detection is unavailable, the image is blocked and never sent."
 
 ### 15.7 Accessibility and responsiveness
 
@@ -1256,10 +1305,12 @@ The challenge requires the LLM interaction history (trajectory), the AI API prom
 
 - CSVs, UI views, answers and free-form context are built only from validated objects.
 - Unmasked images can't reach the API.
+- Text recognized by OCR during detection is held in memory only: never logged, cached, exported, committed or sent anywhere (§3 item 12).
 - `check --strict` fails on unreviewed trajectory files (§16.5), and the normal `check` fails on structural and privacy problems.
 
 **Not guaranteed:**
 
+- Complete removal of personal information from a masked image: detection is best-effort (§8.7).
 - A schema-valid string may still contain personal text.
 - A raw response that failed validation may contain anything.
 - Free-form questions contain whatever the user types.
@@ -1422,12 +1473,21 @@ demo/raw/
 - **redaction:**
   - Masked pixels are all `(0, 0, 0)`; pixels outside the boxes are unchanged.
   - The original file hash and image object are unchanged.
-  - Fail-closed cases each assert **zero** Gemini calls via a mocked client: missing entry, unreviewed, hash mismatch, dimension mismatch, out-of-bounds/empty/inverted/non-integer box, unknown reason.
+  - Fail-closed cases each assert **zero** Gemini calls via a mocked client: missing entry, unreviewed, hash mismatch, dimension mismatch, out-of-bounds/empty/inverted/non-integer box, unknown reason, OCR unavailable, OCR error or timeout, preview not approved.
   - An unconfigured upload makes zero calls whatever flags are passed.
   - A reviewed empty entry passes with mask count 0.
   - `extract()` rejects anything but `RedactedImage`.
   - Previews write only to `source/.masked/`.
+  - A preview or a proposed entry is never a `RedactedImage`; `require_redacted` rejects it, and `extract()` makes zero calls for it.
+  - Detection never produces `reviewed: true`; approval needs the explicit action; changing a region withdraws it; a session approval is not written to `redaction.json`.
+  - Proposed entries and records contain no recognized text.
   - Configuration audit, when local data is present: every challenge image has a reviewed entry matching its hash and dimensions.
+- **pii_detect:**
+  - The rule layer on plain strings with invented values: GPS pairs, phone numbers, national IDs, emails, labelled identifiers, names and addresses, and long digit runs are detected; amounts, units, readings, dates, tariff codes and load figures are not.
+  - Box merging, 4 px padding and clipping to the image.
+  - The OCR wrapper with a mocked `pytesseract`: missing binary, an OCR error and a timeout each raise `RedactionError`, and an empty result from a failed run is not treated as clean.
+  - A smoke test on a synthetic image with invented text, skipped with a clear message when the Tesseract binary is absent.
+  - The module imports no network or Gemini client.
 - **interaction log** (mocked client):
   - A 429 followed by success writes two linked records with outcomes `transient_error` and `ok`.
   - An invalid then repaired response writes an `extraction` record (`validation_failed`) and a `schema_repair` record with `parent_record_id`.
@@ -1474,7 +1534,7 @@ Each scored slot gets exactly one outcome:
 - **Field accuracy** = (correct values + correct nulls) ÷ (ground-truth slots + invented extras), always shown next to the five counts.
 - **Breakdowns:** per model, per utility, and per field group (identity and dates, readings, charges, taxes, totals and payables, history, fuel adjustment, late tiers). With N > 1, list the fields whose value varies between runs.
 - **Traceability:** reports in `eval/reports/` include the `run_id`, model, prompt versions and Git commit, so every number links to its interaction records.
-- **Model selection ranking:** (1) fewest invented, (2) fewest wrong + missed Level 1 slots, (3) stability, (4) quota use and latency. Results are reported as measured. No hard acceptance threshold until A3 is decided with the baseline in view. Local OCR is reconsidered only if both models fail on a field group OCR could plausibly fix.
+- **Model selection ranking:** (1) fewest invented, (2) fewest wrong + missed Level 1 slots, (3) stability, (4) quota use and latency. Results are reported as measured. No hard acceptance threshold until A3 is decided with the baseline in view. Local OCR for extraction (not the PII detection of §8.5) is reconsidered only if both models fail on a field group OCR could plausibly fix.
 - **Coverage gap:** no training bill uses the old LESCO layout, and the clean IESCO template appears in training only as a low-resolution screenshot.
 - **Level 2 review:** the 60 training answers (5 × 12), generated from ground truth, are reviewed by Ali against the bills before the test batch run.
 
@@ -1487,6 +1547,7 @@ Each scored slot gets exactly one outcome:
   - each page renders its empty state;
   - a mocked `BillResult` renders the overview, details and Q&A;
   - a mocked `RedactionError` renders the blocked state with Extract disabled;
+  - the review step: Extract stays disabled until Approve, and changing a region withdraws the approval;
   - a mocked batch report renders the verification summary.
 - Manual visual QA checklist (recorded in `eval/ui/README.md`): screenshots per §15.9, a keyboard walkthrough, narrow-width check, and a check that no default Streamlit chrome is visible.
 
@@ -1497,9 +1558,9 @@ Each scored slot gets exactly one outcome:
 `source/README.md` MUST contain:
 
 1. Overview of PearlSense AI and the pipeline.
-2. Runtime version (exact) and setup: venv, `pip install -r requirements.txt` (and `requirements-dev.txt` for tests).
+2. Runtime version (exact) and setup: venv, `pip install -r requirements.txt` (and `requirements-dev.txt` for tests), and the Tesseract system install with its version.
 3. **Dataset setup:** download the challenge bundle from the challenge site; place the bills in `source/data/challenge/{train,test}/bills/`; templates are already in `source/data/templates/`. Record the template SHA-256 values.
-4. **Redaction workflow:** `--init`, `--preview --grid`, review, `reviewed: true`; why the gate exists.
+4. **Redaction workflow:** detection, preview, correction and approval (`--detect`, `--preview --grid`, `--approve` and the UI review step); why the gate exists; the detection limitations (§8.7).
 5. Exact commands: the app, the batch, tests and linting, `evaluate.py`, `export_trajectory.py`.
 6. **AI usage:**
    - Models and APIs: Gemini model ID(s) via the Gemini API free tier.
@@ -1507,8 +1568,8 @@ Each scored slot gets exactly one outcome:
    - Coding tools: Claude (planning) and Claude Code (implementation).
    - Write "none" for any unused category.
 7. **AI interaction records** (§16.7).
-8. **Data use:** the Gemini free-tier terms and human review, the masking approach, the date the terms were read, and the disclosure of the planning-time image inspection (§3 item 10).
-9. Key design decisions (§21.1), including the UI design system (brand-token sources, fonts and licensing, accessibility checks). Known limitations: the free-form arithmetic limitation, the upload limitation of the redaction gate (§3 item 11), KE's 3-month payment history, the old LESCO layout's absence from training, pending decisions, and any final evaluation findings.
+8. **Data use:** the Gemini free-tier terms and human review, the masking approach and its limits (§8.7), the date the terms were read, and the disclosure of the planning-time image inspection (§3 item 10).
+9. Key design decisions (§21.1), including the UI design system (brand-token sources, fonts and licensing, accessibility checks). Known limitations: the free-form arithmetic limitation, the best-effort PII detection limits (§8.7), KE's 3-month payment history, the old LESCO layout's absence from training, pending decisions, and any final evaluation findings.
 10. Output verification results and exit codes.
 11. The demo video or its link.
 
@@ -1539,7 +1600,7 @@ Every stage also MUST:
 | Stage | Scope | Done when | Gate |
 |---|---|---|---|
 | 0 | Foundation: layout, `config.py`, errors, `.env.example`, `pyproject.toml`, pinned requirements, `.gitignore`, templates copied into `data/templates/`, README skeleton, repo hygiene test. **Record structure:** `prompts/` with headers and `CHANGELOG.md`, `trajectory/` (README, INDEX, folders), `interaction_log.py`, and `export_trajectory.py` with `transcript`, `design` and `check` | Tooling runs; nothing private tracked; trajectory tests pass | |
-| 1a | Redaction: `redaction.py`, `--init/--preview/--grid`, skeleton entries for all 15 images (Ali draws the boxes), tests | All redaction tests pass; drafts ready for review | **Ali reviews masks and sets `reviewed: true`** |
+| 1a | Redaction. **Gate and detection, built:** `redaction.py`, registry, approval validation, fail-closed checks, `RedactedImage`; `pii_detect.py` (Tesseract and regex rules), preview and proposal types, approval bound to a region-set hash, `--init/--detect/--preview/--grid/--approve`, the extended reason list, tests with synthetic fixtures and mocked OCR | All redaction and detection tests pass; proposed entries and previews generated for the 15 images on Ali's machine | **Ali installs Tesseract; reviews each masked preview, corrects it and approves it (`reviewed: true`)** |
 | 1b | Proof of concept on masked KESC_0004 through `interaction_log.py` | `eval/poc.md`; exit criterion met; POC records in the log | **Ali confirms the Gemini terms were read; key and limits checked** |
 | 2 | `schemas.py` complete; `level1.py` (projection, JSON writer, approved A1/A2 defaults) | Schema, Gemini-schema and Level 1 tests pass | |
 | 3 | Training ground truth drafted by Ali (the agent supplies the template and validation) | Drafts committed | **Ali drafts and verifies each file** |
@@ -1547,9 +1608,9 @@ Every stage also MUST:
 | 5 | `evaluate.py`; baseline (N = 1); prompt iterations (each a version bump with a changelog row); model pinned; tag `prompt-v1` | Eval report committed with run IDs | |
 | 6 | `normalize.py`, `checks.py`, provider rule | Tests pass | |
 | 7 | `calculations.py`, `answers.py` (Q1–Q12, facts table) | Tests pass; 60 training answers reviewed | |
-| 8 | `pipeline.py`, `exporter.py`, `run_batch.py`; test-set batch | Verification passes; exit code reviewed | **All test images have reviewed entries; A3 decided or recorded as unset** |
+| 8 | `pipeline.py`, `exporter.py`, `run_batch.py`; test-set batch | Verification passes; exit code reviewed | **All test images have approved entries; A3 decided or recorded as unset** |
 | 9a | UI foundation: brand-token extraction with evidence (`brand-reference.md`), `theme.py`, `.streamlit/config.toml`, `assets/styles.css`, `components.py` with tests, app shell and navigation | Tokens sourced; component and contrast tests pass; the shell renders with no default Streamlit chrome | **Ali signs off any UNVERIFIED brand value** |
-| 9b | Screens and states: dashboard and upload, progress, overview, details and history chart, Q&A with `answer_freeform` and `freeform` prompt v1, batch results and export; all §15.5 states; AppTest smoke tests; screenshots | §15.9 acceptance criteria met | |
+| 9b | Screens and states: dashboard and upload, redaction review and approval, progress, overview, details and history chart, Q&A with `answer_freeform` and `freeform` prompt v1, batch results and export; all §15.5 states; AppTest smoke tests; screenshots | §15.9 acceptance criteria met | |
 | 10 (optional) | Test ground truth; final evaluation | Report committed | After `prompt-v1` only |
 | 11 | README, final `export_trajectory.py api` run, design-conversation export (provided by Ali), trajectory review, final batch, clean-clone check, public GitHub setup and push, demo (optional) | Final checklist complete; `check --strict` passes | **Ali reviews and approves every trajectory file, and approves the push** |
 
@@ -1575,7 +1636,7 @@ UI work (9a/9b) and the AI interaction records are mandatory, not optional.
 |---|---|
 | 1 | One internal extraction model holds every field Level 1 and Level 2 need |
 | 2 | Level 1 JSON is a projection of the validated internal model, in the exact official schema |
-| 3 | Direct Gemini multimodal extraction; no local OCR unless evaluation shows a need |
+| 3 | Direct Gemini multimodal extraction; local OCR (Tesseract) is used only to locate PII for masking, never to produce extraction values |
 | 4 | Gemini API free tier, no Cloud Billing; terms checked before any image is sent; only masked images are sent |
 | 5 | Strict schema allowlisting with local Pydantic validation as the authority |
 | 6 | Meter registers kept individually; aggregate readings never fabricated |
@@ -1589,18 +1650,19 @@ UI work (9a/9b) and the AI interaction records are mandatory, not optional.
 | 14 | Test-bill ground truth is used for final evaluation only, never for prompt tuning |
 | 15 | Batch and UI share extraction, validation and answering logic |
 | 16 | Source code lives under `source/` |
-| 17 | Mandatory local masking with Pillow from reviewed per-image regions; fail closed; originals never sent and never committed |
-| 18 | Every image sent needs a reviewed redaction entry; user confirmation never bypasses review; an empty entry only after visual review |
+| 17 | Mandatory local masking with Pillow; regions are proposed automatically by local detection (Tesseract OCR and regex rules) and approved by a person after viewing the masked preview, with manual correction only where needed; fail closed; originals never sent and never committed |
+| 18 | Every image sent needs an approved redaction entry; approval of the displayed masked preview is the review; no other confirmation, flag or setting bypasses it; an empty entry only after the preview is confirmed |
 | 19 | Visible consumer numbers, reference IDs and meter identifiers are masked, including fragments; only billing information extraction needs is preserved |
 | 20 | The UI is a primary quality focus: a premium enterprise design following the live 10Pearls visual identity (sourced tokens, not guessed), built only with Streamlit, custom CSS and reusable Python components; the UI acceptance criteria (§15.9) are part of acceptance |
 | 21 | A complete, organized, reviewable record of AI-assisted development is kept: versioned runtime prompts, every runtime interaction attempt logged locally, verbatim development prompts and transcripts per stage, deliberate sanitization and human review before anything is committed, and no fabricated or reconstructed records |
-| 22 | No agent inspects challenge images; image review, mask drawing and ground-truth drafting are manual and local; the earlier planning-time inspection is disclosed (§3 items 7 and 10) |
+| 22 | No agent inspects challenge images; mask drafting is automatic and local, while review, approval, correction and ground-truth drafting are manual and local; the earlier planning-time inspection is disclosed (§3 items 7 and 10) |
 | 23 | `export_trajectory.py check` allows pending reviews but enforces structural and privacy checks; `check --strict` requires every record reviewed (§16.5) |
 | 24 | Extraction prompts are frozen before test-set evaluation; code defects may be fixed, prompts are not tuned on test results (§18.3) |
-| 25 | The redaction gate is kept for uploads, with its limitation stated in the UI and README (§3 item 11) |
+| 25 | **Superseded by decision 27 (2026-12-05).** The upload limitation to pre-reviewed images is removed; detection limitations are stated instead (§8.7, §15.6) |
 | 26 | The sidebar has four destinations; progress and overview are Dashboard states (§15.3) |
+| 27 | Automatic local redaction: Tesseract OCR, regex PII rules and Pillow masking propose regions; the user approves or corrects the masked preview; only approved masked images reach Gemini; the fail-closed gate stays; no fallback to an unredacted image; no additional model or external service; OCR is not used for extraction; limitations documented honestly (§3, §8.5 to §8.7) |
 
-### 21.2 Pending decisions (Ali's approval required)
+### 21.2 Redaction decisions R1 to R7 (approved 2026-12-05)
 
 Decisions of 2026-12-05 (Ali): the provisional defaults for A1, A2, A4, A6 and A7 are **approved**. A3 stays provisional until the training evaluation. Approved defaults stay isolated in one function or constant, marked `# DECISION <ID>`, covered by a test and listed in the README, so they can change in one place if the O2 scoring assumption (§21.3) is ever contradicted. A3 is marked `# PENDING A3`. Before the final test-set batch run, A3 MUST be decided with the training baseline in view, or the README MUST state that no threshold was set.
 
@@ -1612,6 +1674,13 @@ Decisions of 2026-12-05 (Ali): the provisional defaults for A1, A2, A4, A6 and A
 | A4 | Challenge images in the public repo | Not committed | Approved 2026-12-05 |
 | A6 | Q11 includes the current bill? | Excluded | Approved 2026-12-05 |
 | A7 | Numeric handwriting over printed values | Left unmasked as reviewed exceptions; identifying handwriting masked | Approved 2026-12-05 |
+| R1 | Persistence of approvals | The 15 challenge images are approved once by Ali and committed as coordinates and hashes; upload approvals are session-only and never written | Approved 2026-12-05 |
+| R2 | OCR language data | English only; add Urdu (`urd`) only if Ali wants Urdu names detected, at a cost in install size and speed | Approved 2026-12-05 |
+| R3 | Correction mechanism in the UI | Remove-region buttons and coordinate fields with the grid overlay; no drawing component and no new UI dependency | Approved 2026-12-05 |
+| R4 | Meter-photo overlays | No automatic photo segmentation; the reviewer adds one box over the whole photo panel | Approved 2026-12-05 |
+| R5 | Approver identity | Persisted entries keep `reviewed_by == "Ali"`; a session approval is in memory and labelled "session user"; coding agents never write `reviewed: true` | Approved 2026-12-05 |
+| R6 | Tesseract installation and tests | Ali installs it (Homebrew) and the version is recorded in the README; tests that need the binary skip when it is absent; the clean-clone check documents the install | Approved 2026-12-05 |
+| R7 | Binding approval to the region set | Record a hash of `regions` at approval and reject a reviewed entry whose hash differs, so editing regions after approval needs a new approval | Approved 2026-12-05 |
 
 ### 21.3 Organizer questions (not blocking)
 
@@ -1672,3 +1741,5 @@ Layout detection (also decided here): a non-KE bill is the IESCO/LESCO new templ
 | 2026-12-05 | O2 resolved as a documented working assumption, labelled unconfirmed by the organizers: per-field exact match with the approved A1 and A2 defaults (§21.3, §18.4, §19 checklist). Superseded in part by the closure entry below, which removes the open organizer question | Ali |
 | 2026-12-05 | O2 closed completely: removed the 'O2 asked' conditions from the §19 checklist and the stage 8 gate (and from IMPLEMENTATION_PROMPT §4 and stage 8); reworded the A1 and §21.2 text that depended on an organizer answer. The per-field rule stays labelled an unconfirmed assumption. New §21.6 records implementation decisions I1 (subsidy sign), I2 (N3 credits and adjustments), I3 (L1 reconciliation) with known limitations | Ali |
 | 2026-12-05 | §7.3, §8.1 and §11 aligned with the implementation: `NormalizedBill` also holds `register_kind`, `late_tiers` and `flags`; `project` returns `Level1Bill` (`.to_dict()` for the dict) and `failed_bill` is named; boxes are half-open; `exceptions` is optional; `numeric_annotation_over_printed_value` is an allowed exception reason (exceptions only). The superseded O2 change-log wording was corrected | Ali |
+| 2026-12-05 | Version 1.3, decision 27: automatic local redaction with Tesseract OCR, regex PII rules and Pillow masking, approved by the user from a masked preview; the fail-closed gate is kept; no fallback to unredacted images. Updated §2.4, §2.5, §2.6, §3 (items 2, 4 to 7, 11, 12), §5.1 to §5.4, §6, §8 (new §8.5 to §8.7, extended reasons, CLI), §9.9, §15.4 to §15.6, §16.2, §18.2, §18.5, §19, §20 and §21.1 (decisions 3, 17, 18, 22, 25 superseded, 27). Pending decisions R1 to R7 added to §21.2. The detection limitations replace the upload limitation | Ali |
+| 2026-12-05 | Decisions R1 to R7 approved with their defaults. Implemented stage 1a: `pii_detect.py` (Tesseract OCR, coordinate-aware rules), proposed regions, corrections, region-set hash binding, and the `--init`, `--detect`, `--preview [--grid]` and `--approve` commands. Real OCR not yet run on this machine (Tesseract not installed) | Ali |

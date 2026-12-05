@@ -54,7 +54,12 @@ def entry(**fields: Any) -> dict[str, Any]:
         "regions": [{"box": [5, 5, 15, 10], "reason": "meter_photo_overlay"}],
         "exceptions": [],
     } | APPROVED
-    return base | fields
+    data = base | fields
+    if data["reviewed"] is True and "reviewed_regions_sha256" not in fields:
+        pairs = [(tuple(r.get("box") or ()), r.get("reason")) for r in data["regions"] or []]
+        exc = [(tuple(r.get("box") or ()), r.get("reason")) for r in data["exceptions"] or []]
+        data["reviewed_regions_sha256"] = redaction.hash_region_pairs(pairs, exc)
+    return data
 
 
 def config(**entries: dict[str, Any]) -> redaction.RedactionConfig:
