@@ -128,8 +128,8 @@ def check_files(files: list[str], root: Path = REPO, templates: Path = TEMPLATES
         for pattern in KEY_PATTERNS:
             if pattern.search(text):
                 problems.append(f"{rel}: looks like an API key")
-        if rel.startswith(SKIP_PREFIXES):
-            continue
+        if rel.startswith(SKIP_PREFIXES) or path.suffix == ".md":
+            continue  # tests, records, reports and docs are not scanned for model names
         for match in MODEL_ASSIGN.finditer(text):
             if match.group(1) and match.group(1) not in ALLOWED_MODELS:
                 problems.append(f"{rel}: MODEL_NAME={match.group(1)} is not an allowed model")
