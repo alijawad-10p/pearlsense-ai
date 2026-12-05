@@ -242,6 +242,67 @@ def test_k3_falls_back_to_arrears_when_previous_dues_are_not_printed() -> None:
     assert status(bill, "K3") == "pass"
 
 
+def k3(current: str, dues: str, payable: str) -> str:
+    bill = make_bill(
+        "KE", current_bill=current, payable_within_due_date=payable,
+        totals={"previous_dues": dues},
+    )  # fmt: skip
+    return status(bill, "K3")
+
+
+def test_k3_accepts_zero_or_the_balance_when_a_credit_exceeds_the_charges() -> None:
+    assert k3("500", "-1500", "0") == "pass"  # printed as nothing due
+    assert k3("500", "-1500", "-1000") == "pass"  # printed as the credit itself
+    assert k3("500", "-1500", "1000") == "flag"  # a credit is not a positive payable
+    assert k3("500", "-1500", "-1200") == "flag"  # neither zero nor the balance
+
+
+def test_k3_credit_rejection_boundaries_use_the_one_rupee_tolerance() -> None:
+    # Around zero (balance -1000): within PKR 1 of nothing due passes, beyond it flags.
+    for payable, expected in [("1", "pass"), ("-1", "pass"), ("1.01", "flag"), ("-1.01", "flag")]:
+        assert k3("500", "-1500", payable) == expected, payable
+    # Around the balance itself: within PKR 1 passes, beyond it flags.
+    for payable, expected in [("-999", "pass"), ("-1001", "pass"), ("-998.99", "flag")]:
+        assert k3("500", "-1500", payable) == expected, payable
+    assert k3("500", "-1500", "-1001.01") == "flag"
+
+
+def test_k3_accepts_zero_when_the_balance_is_exactly_zero() -> None:
+    assert k3("500", "-500", "0") == "pass"
+    assert k3("500", "-500", "1.00") == "pass"
+    assert k3("500", "-500", "1.01") == "flag"
+    assert k3("500", "-500", "250") == "flag"
+
+
+def test_k3_keeps_the_exact_sum_with_tolerance_for_a_positive_balance() -> None:
+    assert k3("500", "-100", "400") == "pass"
+    assert k3("500", "-100", "400.90") == "pass"
+    assert k3("500", "-100", "402") == "flag"
+    assert k3("500", "-100", "0") == "flag"  # a positive balance cannot print as zero due
+    assert k3("500", "-100", "-400") == "flag"
+
+
+def test_k3_credit_rules_apply_to_the_arrears_fallback() -> None:
+    def fallback(payable: str) -> str:
+        bill = make_bill(
+            "KE", current_bill="500", arrears="-1500", payable_within_due_date=payable
+        )  # no printed previous dues
+        return status(bill, "K3")
+
+    assert fallback("0") == "pass"
+    assert fallback("-1000") == "pass"
+    assert fallback("1000") == "flag"
+    assert fallback("-1200") == "flag"
+
+
+def test_k3_stays_not_applicable_when_an_input_is_missing_under_a_credit() -> None:
+    no_payable = make_bill("KE", current_bill="500", totals={"previous_dues": "-1500"})
+    no_bill = make_bill("KE", payable_within_due_date="0", totals={"previous_dues": "-1500"})
+    no_dues = make_bill("KE", current_bill="500", payable_within_due_date="0")
+    for bill in (no_payable, no_bill, no_dues):
+        assert status(bill, "K3") == "n/a"
+
+
 def test_k5_thirteen_bars_last_bar_and_fca_units() -> None:
     bars = [hist(name, units=str(i * 10)) for i, name in enumerate(KE_NAMES)]
     base: dict[str, Any] = {"units_consumed": "120", "fuel_adjustment": fuel(

@@ -314,9 +314,22 @@ def _k3(bill: ExtractedBill) -> CheckResult:
     within = bill.payable_within_due_date
     if bill.current_bill is None or dues is None or within is None:
         return _na("K3", "current bill, previous dues or payable within not printed")
-    return _compare(
-        "K3", bill.current_bill + dues, within, AMOUNT_TOL, "bill + dues vs payable within"
-    )
+    balance = bill.current_bill + dues
+    if balance <= 0:
+        # A credit that covers the bill leaves nothing to pay. A bill may print that as a payable
+        # of zero or as the credit itself (the literal sum); either is consistent.
+        floored = _compare(
+            "K3", Decimal(0), within, AMOUNT_TOL, "credit covers the bill, nothing due"
+        )
+        literal = _compare("K3", balance, within, AMOUNT_TOL, "bill + dues vs payable within")
+        if floored.status == "pass" or literal.status == "pass":
+            return floored if floored.status == "pass" else literal
+        return CheckResult(
+            "K3",
+            "flag",
+            f"credit balance {balance}: payable within {within} is neither 0 nor the balance",
+        )
+    return _compare("K3", balance, within, AMOUNT_TOL, "bill + dues vs payable within")
 
 
 def _k4(bill: ExtractedBill) -> CheckResult:
