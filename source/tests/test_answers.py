@@ -126,8 +126,31 @@ def test_q1_import_export_registers_count() -> None:
     assert ask("Q1", registers=regs).startswith("This is a net-metered")
 
 
-def test_q1_hidden_meter_area_is_named() -> None:
-    assert "hidden" in ask("Q1", notes=["area_redacted"])
+def test_q1_never_claims_a_hidden_meter_area() -> None:
+    # The area_redacted note does not say which area was masked, so the answer must not either.
+    text = ask("Q1", notes=["area_redacted"])
+    assert "hidden" not in text and "meter area" not in text
+    assert text.startswith("This appears to be a standard connection")
+
+
+def test_q1_import_only_registers_do_not_claim_an_export_register() -> None:
+    regs = [reg(label="Import Energy"), reg(label="Reactive Energy")]
+    text = ask("Q1", registers=regs)
+    assert text.startswith("This is a net-metered")  # the verdict is unchanged
+    assert "an import meter register is printed" in text
+    assert "export" not in text and "import and export" not in text
+
+
+def test_q1_registers_are_evidence_only_when_the_evidence_lists_them() -> None:
+    regs = [reg(label="Import Energy"), reg(label="Export Energy")]
+    beside = ask(
+        "Q1", registers=regs, customer_type="NM", net_metering_evidence=["net_metering_label"]
+    )
+    assert beside.startswith("This is a net-metered")
+    assert "customer type is printed as NM" in beside and "net-metering label" in beside
+    assert "registers" not in beside  # not asserted beside other evidence
+    listed = ask("Q1", registers=regs, net_metering_evidence=["import_export_registers"])
+    assert "import and export meter registers are printed" in listed
 
 
 # ------------------------------------------------------------------ Q2
@@ -145,6 +168,14 @@ def test_q2_lists_every_month_on_a_tie_and_names_unusable_months() -> None:
     assert "9 units, in October 2025 and November 2025 (a tie)" in text
     assert "No usable value is shown for December 2025" in text
     assert "which doesn't change this" in text
+
+
+def test_q2_missing_current_units_uses_the_missing_data_wording() -> None:
+    text = ask("Q2", history=rows(), units_consumed=None)
+    assert text.endswith(
+        "The bill doesn't show units for the current month (September 2026), so it can't be "
+        "compared with the highest month."
+    )
 
 
 def test_q2_without_any_usable_month() -> None:
@@ -320,6 +351,14 @@ def test_q8_distinguishes_printed_zero_blank_unreadable_and_partial() -> None:
     assert "paid: January 2026" in text and "past due dates aren't printed" in text
 
 
+def test_q8_a_legible_payment_beside_an_unreadable_bill_amount() -> None:
+    bills: list[str | None] = [*[None], *["500"] * 11]
+    text = ask("Q8", history=rows(bills=bills, pay={0: ("amount", "3600")}))
+    assert "the bill amount for September 2025 isn't legible" in text
+    assert "payment of PKR 3,600 shown can't be compared with it" in text
+    assert "payment is not legible" not in text  # the payment is legible; the bill is not
+
+
 def test_q8_blank_cells_alone_cannot_be_confirmed() -> None:
     text = ask("Q8", history=rows())
     assert text.startswith("I can't confirm that every bill was paid")
@@ -429,7 +468,21 @@ def test_q12_answers_both_meanings_and_explains_the_gap() -> None:
 
 def test_q12_flags_components_that_do_not_explain_the_gap() -> None:
     text = ask("Q12", history=rows(), current_bill="2000", payable_within_due_date="2500")
-    assert "no other printed components" in text and "don't fully explain" in text
+    assert "no printed component explains it" in text
+    assert "no other printed components" not in text and "don't fully explain" not in text
+    assert "an installment may recur" in text  # the rest of the answer is unchanged
+
+
+def test_q12_components_that_only_partly_explain_the_gap_keep_the_old_wording() -> None:
+    text = ask(
+        "Q12",
+        history=rows(),
+        current_bill="2000",
+        payable_within_due_date="2500",
+        arrears="100",
+    )
+    assert "the printed components are arrears PKR 100." in text
+    assert "These components don't fully explain the difference." in text
 
 
 def test_q12_unavailable_previous_month_still_answers_the_current_one() -> None:
@@ -480,3 +533,32 @@ def test_q8_a_missing_history_row_does_not_claim_the_bill_prints_no_payment() ->
     assert "there is no usable history row for December 2025" in text
     assert "no payment amount is printed for December 2025" not in text
     assert text.startswith("I can't confirm that every bill was paid")
+
+
+# ------------------------------------------------------------------ negative units (SPEC §10)
+
+_NEGATIVE = "printed as negative figures"
+_NM_NEGATIVE = "printed as negative figures on this net-metering bill"
+
+
+def _negative_rows() -> list[str | None]:
+    return ["-5", "10", "-20", "30", "40", "50", "60", "70", "80", "90", "100", "-8"]
+
+
+def test_negative_units_are_kept_as_printed_and_qualified_on_a_net_metering_bill() -> None:
+    kwargs = {"history": rows(_negative_rows()), "net_metering_evidence": ["net_metering_label"]}
+    q6 = ask("Q6", units_consumed=None, **kwargs)
+    assert "average monthly units over the 12 months before this one is 41.4 units" in q6
+    for qid in ("Q6", "Q7", "Q9", "Q10", "Q12"):
+        text = ask(qid, current_bill="2000", units_consumed="20", **kwargs)
+        assert _NM_NEGATIVE in text and "gross electricity consumption" in text, qid
+        assert "exceed" not in text and "exported" not in text, qid  # no cause is asserted
+
+
+def test_the_negative_qualification_is_absent_without_negative_units_and_not_nm_when_not_nm() -> (
+    None
+):
+    for qid in ("Q6", "Q7", "Q9", "Q10", "Q12"):
+        assert _NEGATIVE not in ask(qid, history=rows(), units_consumed="20", current_bill="2000")
+    text = ask("Q6", history=rows(_negative_rows()), units_consumed="20")
+    assert _NEGATIVE in text and "net-metering" not in text

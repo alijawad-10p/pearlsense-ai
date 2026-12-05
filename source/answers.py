@@ -8,7 +8,7 @@ it always comes from the template CSV.
 
 from __future__ import annotations
 
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from datetime import date
 from decimal import Decimal
 from itertools import pairwise
@@ -84,6 +84,20 @@ def _missing(what: str, consequence: str) -> str:
     return f"The bill doesn't show {what}, so {consequence}."
 
 
+def _negative_note(bill: ExtractedBill, norm: NormalizedBill, used: Iterable[Decimal]) -> str:
+    """A qualification when any units used in a figure are printed negative (SPEC §10 keeps them).
+
+    It does not say why they are negative, and it never changes a calculation.
+    """
+    if not any(v < 0 for v in used):
+        return ""
+    where = " on this net-metering bill" if _is_net_metered(bill, norm) else ""
+    return (
+        f" Some of the units used here are printed as negative figures{where}, so comparisons "
+        "derived from them should not be read as gross electricity consumption."
+    )
+
+
 # ------------------------------------------------------------------ Q1
 
 
@@ -101,14 +115,38 @@ _REGISTER_TEXT = {
 }
 
 
+def _is_net_metered(bill: ExtractedBill, norm: NormalizedBill) -> bool:
+    """Whether Q1 reaches the net-metered verdict (the classification, unchanged)."""
+    return (
+        any(e in _EVIDENCE_TEXT for e in bill.net_metering_evidence)
+        or bill.customer_type == "NM"
+        or norm.register_kind == "net_metering"
+    )
+
+
+def _register_evidence_text(bill: ExtractedBill) -> str:
+    """Describe only the import and export registers whose labels are actually printed."""
+    labels = [(r.label or "").lower() for r in bill.registers]
+    has_import = any("import" in label for label in labels)
+    has_export = any("export" in label for label in labels)
+    if has_import and has_export:
+        return _EVIDENCE_TEXT["import_export_registers"]
+    if has_import:
+        return "an import meter register is printed"
+    return "the meter registers are laid out as for a net-metered connection"
+
+
 def q1(bill: ExtractedBill, norm: NormalizedBill) -> str:
     found = {e for e in bill.net_metering_evidence if e in _EVIDENCE_TEXT}
     if bill.customer_type == "NM":
         found.add("customer_type_nm")
-    if norm.register_kind == "net_metering":
-        found.add("import_export_registers")
-    if found:
+    if _is_net_metered(bill, norm):
+        # Registers are named as evidence only when the bill's own evidence lists them, or when
+        # they are the only evidence there is; they are never added beside other evidence. Then
+        # only the register labels actually printed are described.
         parts = [_EVIDENCE_TEXT[e] for e in _EVIDENCE_TEXT if e in found]
+        if not found:
+            parts = [_register_evidence_text(bill)]
         benefit = bill.printed_totals.net_metering_benefit
         extra = (
             f" The printed net-metering benefit is {pkr(benefit)}." if benefit is not None else ""
@@ -117,14 +155,11 @@ def q1(bill: ExtractedBill, norm: NormalizedBill) -> str:
     absent = [_REGISTER_TEXT.get(norm.register_kind, "")]
     if bill.customer_type:
         absent.append(f"the customer type is printed as {bill.customer_type}, not NM")
-    text = (
+    return (
         "This appears to be a standard connection. The bill shows no net-metering label or "
         "benefit line, and no import and export register pair; "
         f"{listing([a for a in absent if a])}."
     )
-    if "area_redacted" in bill.notes:
-        text += " Part of the meter area was hidden in the image, so this rests on what is visible."
-    return text
 
 
 # ------------------------------------------------------------------ Q2
@@ -144,7 +179,14 @@ def q2(bill: ExtractedBill, norm: NormalizedBill) -> str:
     current = calc.current_units(bill, norm)
     month = calc.month_text(norm.current_month)
     if current is None:
-        return text + f" The bill doesn't show units for the current month ({month})."
+        return (
+            text
+            + " "
+            + _missing(
+                f"units for the current month ({month})",
+                "it can't be compared with the highest month",
+            )
+        )
     if current > value:
         return text + f" The current month, {month}, has {units(current)}, which would be higher."
     if current == value:
@@ -289,11 +331,19 @@ def q6(bill: ExtractedBill, norm: NormalizedBill) -> str:
     current = calc.current_units(bill, norm)
     month = calc.month_text(norm.current_month)
     if current is None:
-        return text + f" The bill doesn't show units for {month}, so no comparison is made."
-    return text + (
-        f" {month} has {units(current)}, which is "
-        f"{versus(current, average, computed_units, 'the average')}. "
-        "The current month is not part of the average."
+        return (
+            text
+            + f" The bill doesn't show units for {month}, so no comparison is made."
+            + _negative_note(bill, norm, values)
+        )
+    return (
+        text
+        + (
+            f" {month} has {units(current)}, which is "
+            f"{versus(current, average, computed_units, 'the average')}. "
+            "The current month is not part of the average."
+        )
+        + _negative_note(bill, norm, [*values, current])
     )
 
 
@@ -314,6 +364,11 @@ def q7(bill: ExtractedBill, norm: NormalizedBill) -> str:
     s_avg, w_avg = s_total / s_n, w_total / w_n
     usable_summer = [k for k in summer if calc.units_in(norm, k) is not None]
     usable_winter = [k for k in winter if calc.units_in(norm, k) is not None]
+    note = _negative_note(
+        bill,
+        norm,
+        [v for k in usable_summer + usable_winter if (v := calc.units_in(norm, k)) is not None],
+    )
     text = (
         f"Summer (June to August) months used: {months_text(usable_summer)}; total "
         f"{units(s_total)}, average {computed_units(s_avg)}. Winter (December to February) "
@@ -326,10 +381,11 @@ def q7(bill: ExtractedBill, norm: NormalizedBill) -> str:
             f" No usable value is shown for {months_text(absent)}, so the totals are not "
             "comparable and only the monthly averages are compared: "
         )
-        return text + f"summer has {_season_gap(s_avg, w_avg, 'per month', computed_units)}."
+        gap = _season_gap(s_avg, w_avg, "per month", computed_units)
+        return text + f"summer has {gap}." + note
     total = _season_gap(s_total, w_total, "in total")
     average = _season_gap(s_avg, w_avg, "per month on average", computed_units)
-    return text + f" Summer minus winter: summer has {total}, and {average}."
+    return text + f" Summer minus winter: summer has {total}, and {average}." + note
 
 
 def _season_gap(
@@ -342,6 +398,16 @@ def _season_gap(
 
 
 # ------------------------------------------------------------------ Q8
+
+
+def _payment_seen_without_bill(norm: NormalizedBill, key: str) -> bool:
+    usage = norm.months.get(key)
+    return (
+        usage is not None
+        and usage.payment_cell == "amount"
+        and usage.payment is not None
+        and usage.bill is None
+    )
 
 
 def _payment_phrases(
@@ -358,7 +424,18 @@ def _payment_phrases(
         elif state == "not_shown":
             phrases.append(f"no payment amount is printed for {months_text(keys)}")
         elif state == "unknown":
-            phrases.append(f"the payment is not legible for {months_text(keys)}")
+            # A printed payment beside an unreadable bill amount: the payment is legible, the
+            # bill amount is not, so it cannot be judged against the bill.
+            seen = [k for k in keys if _payment_seen_without_bill(norm, k)]
+            for key in seen:
+                phrases.append(
+                    f"the bill amount for {calc.month_text(key)} isn't legible, so the payment "
+                    f"of {pkr(norm.months[key].payment or Decimal(0))} shown can't be compared "
+                    "with it"
+                )
+            rest = [k for k in keys if k not in seen]
+            if rest:
+                phrases.append(f"the payment is not legible for {months_text(rest)}")
         elif state == "no_usable_row":
             phrases.append(f"there is no usable history row for {months_text(keys)}")
         else:
@@ -432,7 +509,7 @@ def q9(bill: ExtractedBill, norm: NormalizedBill) -> str:
         text += (
             " One of the three months has no usable units, so the trend covers the remaining pair."
         )
-    return text
+    return text + _negative_note(bill, norm, [v for _, v in points])
 
 
 # ------------------------------------------------------------------ Q10 to Q12
@@ -453,7 +530,7 @@ def q10(bill: ExtractedBill, norm: NormalizedBill) -> str:
         return (
             f"Estimate: about {computed_units(average)} for {next_month}. Method: the average of "
             f"the {len(recent)} recent months with usable units, because the same month last year "
-            f"({calc.month_text(same_key)}) isn't shown."
+            f"({calc.month_text(same_key)}) isn't shown." + _negative_note(bill, norm, recent)
         )
     text = (
         f"Estimate: about {units(ref)} for {next_month}. Method: the same month last year, "
@@ -466,7 +543,7 @@ def q10(bill: ExtractedBill, norm: NormalizedBill) -> str:
             f"{versus(average, ref, computed_units, 'that figure')}; "
             "the larger the gap, the less certain the estimate."
         )
-    return text
+    return text + _negative_note(bill, norm, [ref, *recent])
 
 
 def _carries_balances(bill: ExtractedBill, norm: NormalizedBill, keys: Sequence[str]) -> bool:
@@ -542,6 +619,7 @@ def q12(bill: ExtractedBill, norm: NormalizedBill) -> str:
             bill.arrears is not None and bill.arrears != 0
         ):
             text += _CARRIED_ONE
+        text += _negative_note(bill, norm, [usage.units])
         parts.append(text)
     else:
         parts.append(
@@ -572,13 +650,17 @@ def _gap_text_q12(bill: ExtractedBill) -> str:
     present = [(n, v) for n, v in named if v is not None and v != 0]
     gap = payable - current
     explained = sum((v for _, v in present), Decimal(0))
-    shown = listing([f"{n} {pkr(v)}" for n, v in present]) or "no other printed components"
-    base = (
+    lead = (
         f"The amount payable by the due date is {pkr(payable)}; the difference from the current "
-        f"bill is {pkr(gap)}, and the printed components are {shown}."
+        f"bill is {pkr(gap)}"
     )
-    if abs(explained - gap) > calc.PAYMENT_TOLERANCE:
-        base += " These components don't fully explain the difference."
+    if present:
+        shown = listing([f"{n} {pkr(v)}" for n, v in present])
+        base = f"{lead}, and the printed components are {shown}."
+        if abs(explained - gap) > calc.PAYMENT_TOLERANCE:
+            base += " These components don't fully explain the difference."
+    else:
+        base = f"{lead}, and no printed component explains it."
     return base + (
         " Arrears, installments and adjustments don't depend on consumption, so they are left "
         "out of the rough figure; an installment may recur, and the bill doesn't show how many "
