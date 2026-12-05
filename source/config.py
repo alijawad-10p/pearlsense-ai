@@ -62,7 +62,12 @@ class RedactionError(PearlSenseError):
 
 
 class ModelError(PearlSenseError):
-    """API failure after retries, exhausted quota or a safety block."""
+    """API failure after retries, exhausted quota or a safety block.
+
+    ``record_id`` is the interaction record of the failed attempt, when there was one.
+    """
+
+    record_id: str = ""
 
 
 class ExtractionError(PearlSenseError):

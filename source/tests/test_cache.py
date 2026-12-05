@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 
 import pytest
 
 import cache
-from cache import cache_key, canonical_json, sha256_hex
+from cache import CacheEntry, cache_key, canonical_json, read_entry, sha256_hex, write_entry
 from config import CACHE_DIR, SOURCE_DIR
 
 BASE: dict[str, Any] = {
@@ -52,3 +53,19 @@ def test_canonical_json_is_order_independent_and_compact() -> None:
 def test_sha256_hex_accepts_text_and_bytes() -> None:
     assert sha256_hex("abc") == sha256_hex(b"abc")
     assert sha256_hex("abc").startswith("ba7816bf")
+
+
+def test_entries_round_trip_and_bad_files_are_misses(tmp_path: Path) -> None:
+    key = "a" * 64
+    assert read_entry(key, tmp_path) is None
+    write_entry(CacheEntry(key, "rec-1", '{"x": "é"}'), tmp_path)
+    assert read_entry(key, tmp_path) == CacheEntry(key, "rec-1", '{"x": "é"}')
+    assert not list(tmp_path.glob("*.tmp"))
+    (tmp_path / f"{key}.json").write_text("[1]", encoding="utf-8")
+    assert read_entry(key, tmp_path) is None
+
+
+def test_entry_keys_must_be_hex_digests(tmp_path: Path) -> None:
+    assert read_entry("../escape", tmp_path) is None
+    with pytest.raises(ValueError, match="64 lowercase hex"):
+        write_entry(CacheEntry("x", "r", "t"), tmp_path)

@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import io
 import json
+from datetime import UTC, datetime, timedelta
+from email.utils import format_datetime
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -332,3 +334,106 @@ def test_load_prompt_parses_the_header_and_hashes_the_file(tmp_path: Path) -> No
     path.write_text("no header", encoding="utf-8")
     with pytest.raises(ModelError):
         load_prompt(path)
+
+
+def test_request_key_matches_generate_and_sends_nothing(tmp_path: Path) -> None:
+    models = FakeModels(response())
+    log = InteractionLog(tmp_path / "llm.jsonl", secrets=[KEY])
+    client = GeminiClient(settings(), log, SimpleNamespace(models=models))
+    schema = gemini_response_schema()
+    key = client.request_key(redacted(), PROMPT, schema, SHA)
+    assert models.calls == [] and not (tmp_path / "llm.jsonl").exists()
+    assert (
+        client.generate(redacted(), PROMPT, schema, kind="poc", original_sha256=SHA).cache_key
+        == key
+    )
+
+
+def test_a_failed_attempt_carries_its_record_id(tmp_path: Path) -> None:
+    models = FakeModels(error=genai_errors.ServerError(503, {"error": {"message": "busy"}}))
+    log_path = tmp_path / "llm.jsonl"
+    client = GeminiClient(settings(), InteractionLog(log_path), SimpleNamespace(models=models))
+    with pytest.raises(TransientModelError) as info:
+        client.generate(redacted(), PROMPT, gemini_response_schema(), kind="poc")
+    logged = json.loads(log_path.read_text(encoding="utf-8"))
+    assert info.value.record_id == logged["record_id"]
+
+
+def _api_error(header: str | None = None, body_delay: str | None = None) -> genai_errors.APIError:
+    error: dict[str, Any] = {"message": "busy"}
+    if body_delay is not None:
+        error["details"] = [
+            {"@type": "x.googleapis.com/google.rpc.RetryInfo", "retryDelay": body_delay}
+        ]
+    response = SimpleNamespace(headers={"Retry-After": header} if header else {})
+    return genai_errors.ServerError(503, {"error": error}, response)
+
+
+@pytest.mark.parametrize(
+    ("header", "body_delay", "expected"),
+    [
+        ("7", None, 7.0),
+        ("0.5", None, 0.5),
+        ("-3", None, 0.0),
+        (None, "34s", 34.0),
+        (None, "0.25s", 0.25),
+        ("9", "34s", 9.0),  # the header wins
+        ("garbage", "5s", 5.0),  # an unusable header falls through to the body
+        ("garbage", "soon", None),
+        (None, None, None),
+        ("nan", None, None),
+    ],
+)
+def test_retry_delay_reads_the_header_then_the_body(
+    header: str | None, body_delay: str | None, expected: float | None
+) -> None:
+    assert gemini_client.retry_delay(_api_error(header, body_delay)) == expected
+
+
+def test_retry_delay_accepts_an_http_date_and_odd_errors() -> None:
+    soon = format_datetime(datetime.now(UTC) + timedelta(seconds=30), usegmt=True)
+    delay = gemini_client.retry_delay(_api_error(soon))
+    assert delay is not None and 20 <= delay <= 31
+    assert gemini_client.retry_delay(ValueError("no response")) is None
+    assert gemini_client.retry_delay(genai_errors.ServerError(503, "text body")) is None
+
+
+def test_a_transient_error_carries_the_requested_delay(tmp_path: Path) -> None:
+    client = GeminiClient(
+        settings(),
+        InteractionLog(tmp_path / "llm.jsonl"),
+        SimpleNamespace(models=FakeModels(error=_api_error("11"))),
+    )
+    with pytest.raises(TransientModelError) as info:
+        client.generate(redacted(), PROMPT, gemini_response_schema(), kind="poc")
+    assert info.value.retry_after == 11.0 and info.value.http_status == 503
+
+
+@pytest.mark.parametrize(
+    ("code", "quota_id", "expected"),
+    [
+        (429, "GenerateRequestsPerDayPerProjectPerModel-FreeTier", True),
+        (429, "DailyRequestLimit", True),
+        (429, "GenerateRequestsPerMinutePerProjectPerModel", False),
+        (503, "GenerateRequestsPerDayPerProjectPerModel", False),
+    ],
+)
+def test_daily_quota_is_detected_only_from_structured_429_details(
+    code: int, quota_id: str, expected: bool
+) -> None:
+    details = [
+        {
+            "@type": "type.googleapis.com/google.rpc.QuotaFailure",
+            "violations": [{"quotaId": quota_id}],
+        }
+    ]
+    error = genai_errors.APIError(code, {"error": {"message": "per day", "details": details}})
+    assert gemini_client.is_daily_quota_exhausted(error) is expected
+
+
+def test_a_429_without_quota_details_or_with_odd_details_is_not_daily() -> None:
+    plain = genai_errors.APIError(429, {"error": {"message": "exceeded your daily quota"}})
+    odd = genai_errors.APIError(429, {"error": {"details": ["x", {"violations": 3}]}})
+    assert not gemini_client.is_daily_quota_exhausted(plain)
+    assert not gemini_client.is_daily_quota_exhausted(odd)
+    assert not gemini_client.is_daily_quota_exhausted(ValueError("no code"))

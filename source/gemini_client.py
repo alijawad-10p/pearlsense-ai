@@ -4,16 +4,19 @@ One call is one attempt. The wrapper accepts only a ``RedactedImage`` (anything 
 before any record is written or any request is made), sends one request with temperature 0 and
 a JSON response schema, writes exactly one interaction record whatever happens, and raises
 typed errors with sanitized messages. Retries, schema repair, caching and extraction logic
-belong to the extractor, which is not built yet. The API key is never logged or put in an error.
+belong to ``extractor.py``. The API key is never logged or put in an error.
 """
 
 from __future__ import annotations
 
+import math
 import re
 import subprocess
 import uuid
 from collections.abc import Sequence
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -36,11 +39,17 @@ _HEADER = re.compile(
 
 
 class TransientModelError(ModelError):
-    """A 429, 5xx or timeout: the caller may retry within the bounds of SPEC §9.6."""
+    """A 429, 5xx or timeout: the caller may retry within the bounds of SPEC §9.6.
 
-    def __init__(self, message: str, http_status: int | None = None) -> None:
+    ``retry_after`` is the delay in seconds the provider asked for, when it gave one.
+    """
+
+    def __init__(
+        self, message: str, http_status: int | None = None, retry_after: float | None = None
+    ) -> None:
         super().__init__(message)
         self.http_status = http_status
+        self.retry_after = retry_after
 
 
 class ModelsSdk(Protocol):
@@ -89,6 +98,70 @@ class ModelInfo:
     display_name: str
     input_token_limit: int | None
     output_token_limit: int | None
+
+
+def _seconds(value: object) -> float | None:
+    """Seconds from ``"34"``, ``"34s"``, ``"0.5s"`` or an HTTP date; ``None`` if unusable."""
+    text = str(value).strip().lower()
+    try:
+        seconds = float(text.removesuffix("s"))
+    except ValueError:
+        try:
+            when = parsedate_to_datetime(str(value).strip())
+        except (TypeError, ValueError):
+            return None
+        seconds = (when - datetime.now(when.tzinfo or UTC)).total_seconds()
+    return max(0.0, seconds) if math.isfinite(seconds) else None
+
+
+def retry_delay(exc: BaseException) -> float | None:
+    """The retry delay in seconds the provider asked for, or ``None``.
+
+    Reads the ``Retry-After`` response header, then the ``RetryInfo`` entry of the error body
+    (``retryDelay``). Nothing else in the error is read or kept.
+    """
+    headers: Any = getattr(getattr(exc, "response", None), "headers", None)
+    try:
+        # A plain dict is case-sensitive and httpx headers are not, so compare lower-cased names.
+        pairs = list(headers.items()) if headers is not None else []
+        header = next((v for k, v in pairs if str(k).lower() == "retry-after"), None)
+    except (AttributeError, TypeError):
+        header = None
+    if header is not None and (seconds := _seconds(header)) is not None:
+        return seconds
+    body = getattr(exc, "details", None)
+    error = body.get("error") if isinstance(body, dict) else None
+    entries = error.get("details") if isinstance(error, dict) else None
+    for entry in entries if isinstance(entries, list) else []:
+        if not (isinstance(entry, dict) and str(entry.get("@type", "")).endswith("RetryInfo")):
+            continue
+        if (seconds := _seconds(entry.get("retryDelay", ""))) is not None:
+            return seconds
+    return None
+
+
+def is_daily_quota_exhausted(exc: BaseException) -> bool:
+    """True for a 429 whose ``QuotaFailure`` details name a per-day quota.
+
+    Only the structured details are read (``quotaId`` or ``quotaMetric`` containing ``PerDay`` or
+    ``Daily``). A 429 without such details is treated as an ordinary transient error.
+    """
+    if getattr(exc, "code", None) != 429:
+        return False
+    body = getattr(exc, "details", None)
+    error = body.get("error") if isinstance(body, dict) else None
+    entries = error.get("details") if isinstance(error, dict) else None
+    for entry in entries if isinstance(entries, list) else []:
+        if not (isinstance(entry, dict) and str(entry.get("@type", "")).endswith("QuotaFailure")):
+            continue
+        violations = entry.get("violations")
+        for violation in violations if isinstance(violations, list) else []:
+            if not isinstance(violation, dict):
+                continue
+            text = f"{violation.get('quotaId', '')} {violation.get('quotaMetric', '')}".lower()
+            if "perday" in text or "daily" in text:
+                return True
+    return False
 
 
 def build_sdk_client(api_key: str, timeout_ms: int = REQUEST_TIMEOUT_MS) -> genai.Client:
@@ -163,9 +236,40 @@ class GeminiClient:
         status = status if isinstance(status, int) else None
         detail = self._clean(str(getattr(exc, "message", None) or type(exc).__name__))[:300]
         name = type(exc).__name__
+        if is_daily_quota_exhausted(exc):
+            return ModelError(f"{name}: daily quota exhausted"), "model_error", status
         if isinstance(exc, genai_errors.ServerError) or status == 429 or "Timeout" in name:
-            return TransientModelError(f"{name}: {detail}", status), "transient_error", status
+            error = TransientModelError(f"{name}: {detail}", status, retry_delay(exc))
+            return error, "transient_error", status
         return ModelError(f"{name}: {detail}"), "model_error", status
+
+    def _key(
+        self,
+        redacted: RedactedImage,
+        prepared: Preprocessed,
+        prompt: Prompt,
+        schema_hash: str,
+        original_sha256: str,
+    ) -> str:
+        return cache_key(
+            masked_image_sha256=prepared.sha256,
+            original_sha256=original_sha256,
+            redaction_entry_sha256=redacted.entry_sha256,
+            preprocess_version=imaging.PREPROCESS_VERSION,
+            max_side=self._settings.max_image_side,
+            model=self._settings.model_name,
+            prompt_sha256=prompt.sha256,
+            response_schema_sha256=schema_hash,
+        )
+
+    def request_key(
+        self, image: RedactedImage, prompt: Prompt, schema: dict[str, Any], original_sha256: str
+    ) -> str:
+        """The cache key (SPEC §9.7) that ``generate`` would use. Sends and logs nothing."""
+        redacted = require_redacted(image)
+        prepared = imaging.preprocess(redacted.image, self._settings.max_image_side)
+        schema_hash = sha256_hex(canonical_json(schema))
+        return self._key(redacted, prepared, prompt, schema_hash, original_sha256)
 
     def generate(
         self,
@@ -188,16 +292,7 @@ class GeminiClient:
         redacted = require_redacted(image)
         prepared = imaging.preprocess(redacted.image, self._settings.max_image_side)
         schema_hash = sha256_hex(canonical_json(schema))
-        key = cache_key(
-            masked_image_sha256=prepared.sha256,
-            original_sha256=original_sha256,
-            redaction_entry_sha256=redacted.entry_sha256,
-            preprocess_version=imaging.PREPROCESS_VERSION,
-            max_side=self._settings.max_image_side,
-            model=self._settings.model_name,
-            prompt_sha256=prompt.sha256,
-            response_schema_sha256=schema_hash,
-        )
+        key = self._key(redacted, prepared, prompt, schema_hash, original_sha256)
         commit, dirty = _git_state()
         record = InteractionRecord(
             kind=kind,
@@ -224,8 +319,12 @@ class GeminiClient:
             git_commit=commit,
             git_dirty=dirty,
         )
-        with self._log.attempt(record):
-            return self._send(record, prepared, prompt, schema, key)
+        try:
+            with self._log.attempt(record):
+                return self._send(record, prepared, prompt, schema, key)
+        except ModelError as exc:
+            exc.record_id = record.record_id
+            raise
 
     def _send(
         self,

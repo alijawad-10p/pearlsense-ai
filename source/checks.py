@@ -13,9 +13,11 @@ from dataclasses import dataclass
 from decimal import Decimal
 from typing import Literal
 
-from schemas import ExtractedBill, NormalizedBill
+from schemas import ExtractedBill, NormalizedBill, Provider
 
 Status = Literal["pass", "flag", "n/a"]
+
+_PROVIDER_PREFIXES: dict[str, Provider] = {"KESC_": "KE", "LESCO_": "LESCO", "IESCO_": "IESCO"}
 
 AMOUNT_TOL = Decimal(1)
 UNIT_TOL = Decimal(1)
@@ -364,6 +366,14 @@ def _scoped(
     if not applies:
         return [_na(i, "not applicable to this layout") for i in ids]
     return [fn(bill)]
+
+
+def expected_provider(bill_id: str) -> Provider | None:
+    """The provider the organizer's file name implies (SPEC §13.2), or ``None`` for other names."""
+    for prefix, provider in _PROVIDER_PREFIXES.items():
+        if bill_id.startswith(prefix):
+            return provider
+    return None
 
 
 def run_checks(bill: ExtractedBill, norm: NormalizedBill) -> list[CheckResult]:

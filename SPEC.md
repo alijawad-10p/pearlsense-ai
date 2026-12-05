@@ -732,12 +732,12 @@ stage: 4
 | Request | Bound | Notes |
 |---|---|---|
 | Primary extraction | 1 per bill | |
-| Transient retry | up to 2 more attempts of the same request | Only 429, 5xx or timeout; exponential backoff; honour any retry delay the API returns |
+| Transient retry | up to 2 more attempts of the same request | Only 429, 5xx or timeout. Wait the delay the API asks for (`Retry-After` header, else the `RetryInfo` `retryDelay` in the error body); otherwise exponential backoff (2 s, then 4 s). The provider's delay is honoured as given, with no cap of our own. Attempts stay bounded at 3. A 429 whose structured `QuotaFailure` details name a per-day quota is not retried (next bullet) |
 | Schema repair | at most 1 per bill | `schema_repair.md`; a second invalid response → `ExtractionError` |
 | Provider-mismatch re-extraction | at most 1 per bill | §13.2 |
 
 - A bill makes 1 logical request normally and at most 3, each with up to 3 attempts.
-- A daily quota exhausted or a safety block → `ModelError` immediately.
+- A daily quota exhausted or a safety block → `ModelError` immediately, without sleeping. A daily quota is recognised only from the structured `QuotaFailure` details of a 429 (a `quotaId` or `quotaMetric` naming a per-day quota); a 429 without them, or with a per-minute quota, is an ordinary transient error and follows the retry rule above.
 - **Every attempt is recorded** (§16.3): primary, retries, repairs and re-extractions, whatever the outcome. Records are linked by `bill_request_id` and `parent_record_id`, so each bill's full history can be reconstructed.
 
 ### 9.7 Cache
@@ -1750,3 +1750,6 @@ Layout detection (also decided here): a non-KE bill is the IESCO/LESCO new templ
 | 2026-12-05 | §9.10 fallback 1 applied: `gemini_response_schema()` is now compact (about 5.4 KB: no descriptions, titles, patterns or array limits) after the first real request was rejected with HTTP 400 "too many states" (a first attempt had failed with a transient 503). Local models, the `extraction-v1` prompt and its hash are unchanged | Ali |
 | 2026-12-05 | §7.1 `Label` pattern widened to `^[A-Za-z0-9\p{P} +]{1,60}$` after the first real response failed strict validation on a tax label containing one ASCII punctuation character outside the old allowlist. Any Unicode punctuation is now accepted; control characters, symbols such as `<`, `>`, `=` and `$`, odd blanks, empty text, non-ASCII letters and labels over 60 characters are still rejected. The Gemini schema, the `extraction-v1` prompt and all other validators are unchanged | Ali |
 | 2026-12-05 | KE bill identity corrected as a user-reviewed finding (§4.1, §4.2, new H6, §11 current-bill note, §18.3, O1): KESC_0004 is the net-metering bill (user-provided transcription of the masked preview: bill month Jun-26, Customer Type NM, Net Metering Benefit −114,640.13, current-month charges 45,570.25, not verified by an AI agent); the earlier KESC_0004 (standard) and KESC_0008 (net-metering) descriptions were unreliable. KESC_0008's description is reduced to the guide's own anchors, marked unverified. Filenames and bill IDs are unchanged; the extraction prompt, schemas and registry are unchanged. No AI agent inspected the image | Ali |
+| 2026-12-05 | Production pipeline added (§5.1, §9.4 to §9.7, §13.1, §13.2): `extractor.py` (cache with re-validation on read, bounded transient retries, one schema repair), `pipeline.py` (`process_bill`, `process_folder`, provider rule with one cache-bypassing re-extraction) and the first real `schema_repair-v1` prompt (recorded in `prompts/CHANGELOG.md`). `extraction-v1` and the compact provider schema are unchanged. Built and tested with mocked provider responses only. |
+| 2026-12-05 | §9.6 transient retries now honour the provider's requested delay (`Retry-After` header, then `RetryInfo.retryDelay`), with the 2 s and 4 s exponential backoff as the fallback. Attempts stay bounded at 3 per request. The provider's delay is honoured as given, with no cap of our own. |
+| 2026-12-05 | §9.6 final retry behaviour: provider delays are honoured without a cap of our own (3 attempts, 2 s and 4 s fallback when no usable delay), and an explicit daily-quota 429 (structured `QuotaFailure` details naming a per-day quota) raises `ModelError` at once instead of sleeping. Tested with synthetic errors only. |

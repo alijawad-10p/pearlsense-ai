@@ -29,6 +29,7 @@ from config import (
     Settings,
     load_settings,
 )
+from extractor import validation_errors as validation_errors
 from gemini_client import GeminiClient, Prompt, load_prompt
 from interaction_log import InteractionLog, InteractionRecord
 from schemas import ExtractedBill, gemini_response_schema
@@ -47,14 +48,6 @@ def gate(folder: Path, config_path: Path) -> tuple[redaction.RedactedImage, str]
     image, digest = imaging.load_image(matches[0])
     config = redaction.load_config(config_path)
     return redaction.redact(image, digest, BILL_ID, config), digest
-
-
-def validation_errors(exc: ValidationError) -> list[dict[str, str]]:
-    """Field path and error type only; never the offending input (SPEC §9.4)."""
-    return [
-        {"path": ".".join(str(part) for part in err["loc"]), "type": err["type"]}
-        for err in exc.errors(include_input=False, include_url=False, include_context=False)
-    ]
 
 
 def summarize(bill: ExtractedBill) -> str:

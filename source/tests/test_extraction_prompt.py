@@ -133,10 +133,9 @@ def test_the_schema_the_prompt_pairs_with_is_the_generated_one() -> None:
     assert len(PROMPT_PATH.read_text(encoding="utf-8")) < 20_000
 
 
-def test_the_other_prompts_are_still_unwritten_placeholders() -> None:
-    for name in ("freeform", "schema_repair"):
-        body = PROMPT_PATH.with_name(f"{name}.md").read_text(encoding="utf-8")
-        assert f"version: {name}-v0" in body
+def test_the_free_form_prompt_is_still_an_unwritten_placeholder() -> None:
+    body = PROMPT_PATH.with_name("freeform.md").read_text(encoding="utf-8")
+    assert "version: freeform-v0" in body
 
 
 def test_core_rule_5_follows_decision_a7(text: str) -> None:
