@@ -40,6 +40,7 @@ REQUIRED_FIELDS = {
     "error_class",
     "http_status",
     "error_message",
+    "quota_details",
     "finish_reason",
     "usage",
     "raw_response_text",

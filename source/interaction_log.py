@@ -76,6 +76,8 @@ class InteractionRecord:
     error_class: str = ""
     http_status: int | None = None
     error_message: str = ""
+    #: Sanitized 429 diagnostics (SPEC §16.3): quota IDs, metrics, dimensions, retry delay.
+    quota_details: dict[str, Any] = field(default_factory=dict)
     finish_reason: str | None = None
     usage: dict[str, int] = field(default_factory=dict)
     raw_response_text: str | None = None

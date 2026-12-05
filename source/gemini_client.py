@@ -164,6 +164,62 @@ def is_daily_quota_exhausted(exc: BaseException) -> bool:
     return False
 
 
+QUOTA_TEXT_CHARS = 120
+QUOTA_MAX_VIOLATIONS = 8
+QUOTA_MAX_DIMENSIONS = 10
+
+
+def _quota_text(value: Any) -> str | None:
+    """A short string, or ``None`` for anything that is not a string."""
+    return value[:QUOTA_TEXT_CHARS] if isinstance(value, str) else None
+
+
+def quota_diagnostics(exc: BaseException) -> dict[str, Any]:
+    """The diagnostic fields of a 429, and nothing else of the error.
+
+    Keeps only, for each ``QuotaFailure`` violation, ``quotaId``, ``quotaMetric`` and
+    ``quotaDimensions`` (string keys and values, truncated), plus the retry delay in seconds
+    (``Retry-After`` header, then ``RetryInfo``). The raw error body, message, headers and
+    every other detail are dropped. Returns ``{}`` for anything that is not a 429, and for a
+    429 with nothing to report. Used for the log only; it never changes how an error is handled.
+    """
+    if getattr(exc, "code", None) != 429:
+        return {}
+    violations: list[dict[str, Any]] = []
+    body = getattr(exc, "details", None)
+    error = body.get("error") if isinstance(body, dict) else None
+    entries = error.get("details") if isinstance(error, dict) else None
+    for entry in entries if isinstance(entries, list) else []:
+        if not (isinstance(entry, dict) and str(entry.get("@type", "")).endswith("QuotaFailure")):
+            continue
+        listed = entry.get("violations")
+        for violation in listed if isinstance(listed, list) else []:
+            if not isinstance(violation, dict) or len(violations) >= QUOTA_MAX_VIOLATIONS:
+                continue
+            kept: dict[str, Any] = {}
+            for name in ("quotaId", "quotaMetric"):
+                if (text := _quota_text(violation.get(name))) is not None:
+                    kept[name] = text
+            dimensions = violation.get("quotaDimensions")
+            if isinstance(dimensions, dict):
+                pairs = {
+                    key[:QUOTA_TEXT_CHARS]: text
+                    for key, value in list(dimensions.items())[:QUOTA_MAX_DIMENSIONS]
+                    if isinstance(key, str) and (text := _quota_text(value)) is not None
+                }
+                if pairs:
+                    kept["quotaDimensions"] = pairs
+            if kept:
+                violations.append(kept)
+    details: dict[str, Any] = {}
+    if violations:
+        details["violations"] = violations
+    delay = retry_delay(exc)
+    if delay is not None:
+        details["retry_delay_seconds"] = delay
+    return details
+
+
 def build_sdk_client(api_key: str, timeout_ms: int = REQUEST_TIMEOUT_MS) -> genai.Client:
     """The real SDK client. SDK-level retries are off (attempts=1) so every attempt is logged."""
     options = types.HttpOptions(
@@ -348,6 +404,10 @@ class GeminiClient:
             error, record.outcome, record.http_status = self._classify(exc)
             record.error_class = type(exc).__name__
             record.error_message = str(error)
+            try:
+                record.quota_details = quota_diagnostics(exc)
+            except Exception:  # diagnostics are best-effort and must never mask the real error
+                record.quota_details = {}
             raise error from None
 
         record.model_version_reported = response.model_version

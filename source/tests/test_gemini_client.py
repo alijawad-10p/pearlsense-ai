@@ -437,3 +437,141 @@ def test_a_429_without_quota_details_or_with_odd_details_is_not_daily() -> None:
     assert not gemini_client.is_daily_quota_exhausted(plain)
     assert not gemini_client.is_daily_quota_exhausted(odd)
     assert not gemini_client.is_daily_quota_exhausted(ValueError("no code"))
+
+
+# ----------------------------------------------------------- sanitized 429 diagnostics
+
+CANARY = "CANARY-EXTRACTED-VALUE-123"
+
+
+def quota_error(
+    violation: dict[str, Any], *, code: int = 429, retry: str | None = "17s"
+) -> genai_errors.APIError:
+    """A synthetic 429 body that also carries data the log must never keep."""
+    details: list[dict[str, Any]] = [
+        {"@type": "type.googleapis.com/google.rpc.QuotaFailure", "violations": [violation]},
+        {"@type": "type.googleapis.com/google.rpc.Help", "links": [{"url": CANARY}]},
+        {"@type": "type.googleapis.com/google.rpc.ErrorInfo", "reason": CANARY},
+    ]
+    if retry is not None:
+        details.append({"@type": "type.googleapis.com/google.rpc.RetryInfo", "retryDelay": retry})
+    body = {"error": {"message": f"quota text {CANARY}", "status": "RESOURCE_EXHAUSTED",
+                      "details": details}}  # fmt: skip
+    return genai_errors.APIError(code, body)
+
+
+DAILY = {
+    "quotaId": "GenerateRequestsPerDayPerProjectPerModel-FreeTier",
+    "quotaMetric": "generativelanguage.googleapis.com/generate_content_free_tier_requests",
+    "quotaDimensions": {"model": "gemini-3.8-flash", "location": "global"},
+    "description": CANARY,
+}
+
+
+def test_quota_diagnostics_keeps_only_the_four_named_fields() -> None:
+    found = gemini_client.quota_diagnostics(quota_error(DAILY))
+    assert found == {
+        "violations": [
+            {
+                "quotaId": DAILY["quotaId"],
+                "quotaMetric": DAILY["quotaMetric"],
+                "quotaDimensions": {"model": "gemini-3.8-flash", "location": "global"},
+            }
+        ],
+        "retry_delay_seconds": 17.0,
+    }
+    assert CANARY not in json.dumps(found)
+
+
+def test_quota_diagnostics_is_empty_without_a_429_or_without_details() -> None:
+    assert gemini_client.quota_diagnostics(quota_error(DAILY, code=503)) == {}
+    assert gemini_client.quota_diagnostics(ValueError("x")) == {}
+    assert gemini_client.quota_diagnostics(genai_errors.APIError(429, {"error": {}})) == {}
+    assert gemini_client.quota_diagnostics(genai_errors.APIError(429, "text body")) == {}
+    delay_only = gemini_client.quota_diagnostics(
+        genai_errors.APIError(429, {"error": {"details": [{
+            "@type": "type.googleapis.com/google.rpc.RetryInfo", "retryDelay": "3s"}]}})
+    )  # fmt: skip
+    assert delay_only == {"retry_delay_seconds": 3.0}
+
+
+def test_quota_diagnostics_drops_odd_and_oversized_values() -> None:
+    odd = {
+        "quotaId": 5,
+        "quotaMetric": "m" * 500,
+        "quotaDimensions": {"model": 7, "a" * 300: "v", 9: "x", "ok": "y" * 500},
+    }
+    (kept,) = gemini_client.quota_diagnostics(quota_error(odd, retry=None))["violations"]
+    assert "quotaId" not in kept and len(kept["quotaMetric"]) == gemini_client.QUOTA_TEXT_CHARS
+    dims = kept["quotaDimensions"]
+    assert set(dims) == {"a" * gemini_client.QUOTA_TEXT_CHARS, "ok"}
+    assert all(len(v) <= gemini_client.QUOTA_TEXT_CHARS for v in dims.values())
+    many = {**DAILY, "quotaDimensions": {f"k{i}": "v" for i in range(40)}}
+    dims = gemini_client.quota_diagnostics(quota_error(many))["violations"][0]["quotaDimensions"]
+    assert len(dims) == gemini_client.QUOTA_MAX_DIMENSIONS
+    assert gemini_client.quota_diagnostics(quota_error({"description": CANARY})) == {
+        "retry_delay_seconds": 17.0
+    }
+
+
+def test_a_daily_429_logs_the_diagnostics_and_keeps_its_classification(tmp_path: Path) -> None:
+    client, path = make(tmp_path, FakeModels(error=quota_error(DAILY)))
+    with pytest.raises(ModelError) as info:
+        client.generate(redacted(), PROMPT, gemini_response_schema(), kind="poc")
+    assert not isinstance(info.value, TransientModelError)  # classification unchanged
+    (record,) = records(path)
+    assert record["outcome"] == "model_error" and record["http_status"] == 429
+    assert record["error_message"] == "APIError: daily quota exhausted"
+    assert record["quota_details"]["violations"][0]["quotaId"] == DAILY["quotaId"]
+    assert record["quota_details"]["retry_delay_seconds"] == 17.0
+
+
+def test_a_minute_429_is_still_transient_and_logs_the_diagnostics(tmp_path: Path) -> None:
+    minute = {"quotaId": "GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}
+    client, path = make(tmp_path, FakeModels(error=quota_error(minute, retry="9s")))
+    with pytest.raises(TransientModelError) as info:
+        client.generate(redacted(), PROMPT, gemini_response_schema(), kind="poc")
+    assert info.value.retry_after == 9.0
+    (record,) = records(path)
+    assert record["outcome"] == "transient_error"
+    assert record["quota_details"] == {"violations": [minute], "retry_delay_seconds": 9.0}
+    assert CANARY not in json.dumps(record["quota_details"])
+
+
+def test_other_errors_and_successes_log_no_quota_details(tmp_path: Path) -> None:
+    client, path = make(tmp_path, FakeModels(error=quota_error(DAILY, code=503)))
+    with pytest.raises(ModelError):
+        client.generate(redacted(), PROMPT, gemini_response_schema(), kind="poc")
+    client, ok_path = make(tmp_path / "ok", FakeModels(result=response()))
+    client.generate(redacted(), PROMPT, gemini_response_schema(), kind="poc")
+    assert records(path)[0]["quota_details"] == {}
+    assert records(ok_path)[0]["quota_details"] == {}
+
+
+def test_the_logged_429_holds_no_raw_body_key_or_image_data(tmp_path: Path) -> None:
+    leaky = {**DAILY, "quotaDimensions": {"model": f"x {KEY}"}}
+    client, path = make(tmp_path, FakeModels(error=quota_error(leaky)))
+    with pytest.raises(ModelError):
+        client.generate(redacted(), PROMPT, gemini_response_schema(), kind="poc")
+    text = path.read_text(encoding="utf-8")
+    assert CANARY not in text and KEY not in text  # raw body and key never reach the log
+    assert "[REDACTED:secret]" in text  # a key-shaped dimension value is scrubbed by the log
+    assert "base64" not in text.lower() and "PNG" not in text
+
+
+def test_a_failing_diagnostics_helper_never_masks_the_original_error(tmp_path: Path) -> None:
+    def hostile_items() -> Any:
+        raise RuntimeError("headers exploded")
+
+    error = quota_error(DAILY)  # a daily 429 is classified without reading the headers
+    error.response = SimpleNamespace(headers=SimpleNamespace(items=hostile_items))
+    with pytest.raises(RuntimeError):  # the helper really does raise on this error
+        gemini_client.quota_diagnostics(error)
+    client, path = make(tmp_path, FakeModels(error=error))
+    with pytest.raises(ModelError) as info:
+        client.generate(redacted(), PROMPT, gemini_response_schema(), kind="poc")
+    assert not isinstance(info.value, (RuntimeError, TransientModelError))
+    assert str(info.value) == "APIError: daily quota exhausted"  # classification unchanged
+    (record,) = records(path)
+    assert record["quota_details"] == {}
+    assert record["outcome"] == "model_error" and record["http_status"] == 429
