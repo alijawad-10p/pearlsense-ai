@@ -90,3 +90,10 @@ Focused tests (`test_freeform.py`, `test_training_answers.py`, `test_prompts.py`
 ### Changed files in this follow-up
 
 - Modified: `source/answers.py`, `source/exporter.py`, `source/prompts/freeform.md`, `source/prompts/CHANGELOG.md`, `source/tests/test_freeform.py`, `source/tests/test_training_answers.py`, and this folder's `prompt.md` and `outcome.md` (appended sections only).
+
+## Addendum 2026-12-05: commit record
+
+- **Committed in `19c1f77`** ("feat: add free-form answer backend and freeform-v1 prompt"): `source/answers.py`, `source/exporter.py`, `source/gemini_client.py`, `source/prompts/freeform.md`, `source/prompts/CHANGELOG.md`, `source/tests/test_extraction_prompt.py`, `source/tests/test_freeform.py`, `source/tests/test_training_answers.py`, this folder's `prompt.md` and `outcome.md`, and the two Stage 17 rows of `source/trajectory/INDEX.md`.
+- **Review headers.** In this commit the "Review status:" line of this folder's `prompt.md` and `outcome.md` was changed from "not yet reviewed" to "reviewed by Ali on 2026-12-05", to match the INDEX. Nothing else in those files changed.
+- **Verification.** The staged tree was exported and checked before the commit: 861 tests passed and 42 were skipped there (the skips need git-ignored local resources; the full working tree ran all 903), `ruff check`, `ruff format --check`, strict `mypy` and the trajectory check clean.
+- The original text and the follow-up addendum above are unchanged. The INDEX `git_commit` column was set to this hash in the commit that records the references.

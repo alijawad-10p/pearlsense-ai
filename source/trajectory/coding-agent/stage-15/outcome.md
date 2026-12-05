@@ -53,3 +53,10 @@ Fifteen answers contain the SPEC §12.1 "doesn't show" wording: Q8 and Q12 for t
 
 - New: `source/training_answers.py`, `source/tests/test_training_answers.py`, `source/eval/training_answers.csv`.
 - New: this folder's `prompt.md` and `outcome.md`. Updated: `source/trajectory/INDEX.md` (two rows, pending review).
+
+## Addendum 2026-12-05: commit record
+
+- **Committed in `9c7a40d`** ("feat: add training answers generator and 60 training answers"): `source/training_answers.py`, `source/tests/test_training_answers.py`, `source/eval/training_answers.csv`, this folder's `prompt.md` and `outcome.md`, and the two Stage 15 rows of `source/trajectory/INDEX.md`.
+- **Stage 15 state as committed.** The commit holds the Stage 15 version of each file, not the later one. The CSV is the original (SHA-256 `716e05751e961c353d9a630977d52ba8cbee52345110ffea63958c80c26527ce`, the hash recorded above); Stage 16 regenerated it (`9ed7bf1`). The test file is the Stage 15 version; Stage 17 added its fresh-interpreter import test (`19c1f77`). `source/answers.py` is unchanged in this commit.
+- **Verification.** The staged tree was exported and checked before the commit: 836 tests passed and 42 were skipped there (the skips need git-ignored local resources; the full working tree ran all 878 at the time), `ruff check`, `ruff format --check`, strict `mypy` and the trajectory check clean.
+- The review state (reviewed by Ali, 2026-12-05) is unchanged. The original text above is unchanged. The INDEX `git_commit` column was set to this hash in the commit that records the references (see the INDEX).
