@@ -1,6 +1,6 @@
 # Trajectory index
 
-One row per record. All 16 records are `reviewed` by Ali (2026-12-05). New records start as `sanitized-pending-review` until Ali reviews them.
+One row per record. Every row is `reviewed` by Ali (reviewed_on column). New records start as `sanitized-pending-review` until Ali reviews them.
 
 | id | date | type | stage | file | source | prompt_versions | git_commit | status | reviewed_by | reviewed_on |
 |----|------|------|-------|------|--------|-----------------|------------|--------|-------------|-------------|
@@ -20,3 +20,7 @@ One row per record. All 16 records are `reviewed` by Ali (2026-12-05). New recor
 | ca-00-foundation-o | 2026-12-05 | implementation | 00 | coding-agent/stage-00/foundation.outcome.md | Claude Code session; outcome of stage 00 foundation, agent-written summary | n/a | none (no commits yet) | reviewed | Ali | 2026-12-05 |
 | ca-00-07p | 2026-12-05 | implementation | 00 | coding-agent/stage-00/setup-07-stage0-review-fixes.prompt.md | Claude Code session; prompt, task 7 (fix the stage 0 review findings), verbatim | n/a | none (no commits yet) | reviewed | Ali | 2026-12-05 |
 | ca-00-07o | 2026-12-05 | implementation | 00 | coding-agent/stage-00/setup-07-stage0-review-fixes.outcome.md | Claude Code session; outcome of task 7, agent-written summary | n/a | none (no commits yet) | reviewed | Ali | 2026-12-05 |
+| ca-02-p | 2026-12-05 | implementation | 02 | coding-agent/stage-02/prompt.md | Claude Code session; prompt, extraction contract (user label Stage 1; SPEC stage 2), verbatim | n/a | none (uncommitted) | reviewed | Ali | 2026-12-05 |
+| ca-02-o | 2026-12-05 | implementation | 02 | coding-agent/stage-02/outcome.md | Claude Code session; outcome of stage 2 (extraction contract) and its follow-up corrections, agent-written summary | n/a | none (uncommitted) | reviewed | Ali | 2026-12-05 |
+| ca-01-p | 2026-12-05 | implementation | 01 | coding-agent/stage-01/prompt.md | Claude Code session; prompt, redaction gate (SPEC stage 1a), verbatim | n/a | none (uncommitted) | reviewed | Ali | 2026-12-05 |
+| ca-01-o | 2026-12-05 | implementation | 01 | coding-agent/stage-01/outcome.md | Claude Code session; outcome of stage 1a (redaction gate), agent-written summary | n/a | none (uncommitted) | reviewed | Ali | 2026-12-05 |

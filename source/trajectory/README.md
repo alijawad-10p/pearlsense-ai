@@ -11,6 +11,7 @@ This folder holds the sanitized, human-reviewed record of AI-assisted developmen
 | `coding-agent/stage-NN/prompt.md` | The verbatim instructions given to the coding agent for that stage, with timestamps |
 | `coding-agent/stage-NN/sessions/` | Sanitized coding-agent session transcripts for that stage |
 | `coding-agent/stage-00/setup-NN-*` | Repository-setup prompts (verbatim) and outcome records (agent-written summaries, labelled as such) |
+| `coding-agent/stage-NN/outcome.md` | The agent's own summary of a stage's work, decisions, deviations and test results. It is labelled as agent-written and is not a verbatim record; the stage's `prompt.md` is the verbatim record. Stage 0 uses `foundation.outcome.md` and `setup-NN-*.outcome.md` |
 | `api/calls.jsonl` | Sanitized runtime Gemini interaction records (added in stage 4) |
 
 ## Record types
