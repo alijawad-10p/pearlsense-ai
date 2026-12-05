@@ -338,3 +338,187 @@ Important constraints:
 
 First inspect the current Git state and trajectory, then proceed. Report exact files changed, validation results and commit hash.
 ~~~~
+
+## Follow-up 7 (2026-12-05: SPEC stage 9b go-ahead with four decisions)
+
+Stage 9b is an internal gate of Stage 18 (follow-up 1, decision 8). Ali interrupted the first tool call this message started (a housekeeping commit and this record), so none of its actions ran; it was answered after the interruption with the read-only report asked for in follow-up 8. It is between the `~~~~` fences, unmodified.
+
+~~~~text
+Stage 9a is accepted as the implementation checkpoint. Proceed with Stage 9b.
+
+My decisions:
+
+1. Build a separate `GeminiClient(settings, log)` for free-form Q&A. Do not modify Extractor or expose its private client.
+2. Load settings lazily on explicit Extract or Ask actions. If configuration or the API key is missing, show a clear error state. No model calls on load or navigation.
+3. Default the batch directory to `Challenge - 001/test/bills` only if it exists. Otherwise leave it empty. Validate the selected directory before processing.
+4. Do not block implementation on unresolved colours. Preserve UNVERIFIED tokens. Do not invent brand colours or substitute framework defaults.
+
+Before implementation:
+- Inspect the current Git state and the Stage 9b dependencies.
+- Resolve the uncommitted Stage 9a hash-reference documentation edits separately. Do not mix them into the Stage 9b commit.
+- Create the Stage 9b trajectory prompt before implementation.
+
+Implementation:
+- Follow the existing Stage 9b plan and SPEC §15 exactly.
+- Build the Dashboard upload, local redaction review, approval and extraction flow first.
+- Then implement Overview and Bill Details.
+- Then Q&A with the 12 standard answers and free-form questions.
+- Finally implement Batch Results using the existing processing and exporter functions.
+- Keep the UI thin. No unnecessary abstraction layers or backend redesign.
+- Keep all model calls behind explicit user actions.
+- Preserve session state when navigating between pages.
+- Keep batch output isolated in a temporary directory. Never overwrite committed CSVs.
+- Escape all model-generated and user-provided content before rendering.
+- Do not expose original bill images or sensitive data in screenshots or logs.
+
+Work incrementally, but capture the complete implementation trajectory, including decisions, changed files, test results and deviations.
+
+Validation:
+- Add focused tests for each functional flow, using mocks/fakes.
+- Test redaction approval and approval withdrawal.
+- Test configuration errors and ensure no accidental model calls.
+- Test session persistence across navigation.
+- Test batch verification and downloads without modifying repository outputs.
+- Run the full test suite, Ruff, format check, strict mypy, ground-truth validation and trajectory checks.
+- Verify frozen prompts, evaluation data, output CSVs and stale files remain unchanged.
+
+Commit discipline:
+- Complete the trajectory record before staging.
+- Inspect the exact diff and stage explicit paths only.
+- Commit Stage 9b separately with a descriptive one-line message.
+- No push.
+- Do not start cosmetic redesign or invent missing design tokens.
+
+Proceed with implementation. Stop and report if a genuine SPEC ambiguity or architectural blocker prevents a safe implementation.
+~~~~
+
+## Follow-up 8 (2026-12-05: read-only status report and one-pass plan)
+
+The reply was a report only; no file was changed. It is between the `~~~~` fences, unmodified.
+
+~~~~text
+Inspect the current repository and report the implementation state, focusing on the Streamlit UI.
+
+Cover only:
+1. What UI components and workflows are already implemented.
+2. Which backend functions are available and how the UI currently uses them.
+3. What is incomplete or missing against the challenge requirements.
+4. Any integration issues, known bugs or blockers.
+5. The files that would need changes to complete the UI.
+
+Also propose a concise, consolidated implementation plan to finish the UI in one pass, reusing existing code and decisions.
+
+Do not modify files, run Gemini requests, inspect challenge images or previews, read `.env`, or stage, commit or push anything. Avoid re-reviewing settled architecture or unrelated backend code. Keep the report concise and evidence-based.
+~~~~
+
+## Follow-up 9 (2026-12-05: implement stage 9b in one pass)
+
+This is the prompt the stage 9b implementation followed. The stage 9a hash-reference edits it mentions are `INDEX.md` rows `ca-18-p` and `ca-18-o` (commit `8b24969`) and outcome Entry 8, both uncommitted. It is between the `~~~~` fences, unmodified.
+
+~~~~text
+Implement Stage 9b: complete the Streamlit UI in one pass, following the existing SPEC §15 and the agreed architecture.
+
+First, inspect the existing UI foundation and backend interfaces. Reuse existing functions and components. Do not revisit settled architecture or modify extraction, prompts, schemas, calculations, CSV contracts or redaction logic.
+
+**Implementation**
+- Add the small `ui_flow.py` module for session state and backend orchestration.
+- Complete all six UI areas: Dashboard/upload and redaction review, extraction progress, bill overview, six Bill Details tabs, Ask About This Bill, and Batch Results.
+- Implement the complete upload → detection → masked preview → correction → explicit approval → extraction workflow. Any region change must withdraw approval. Zero detected regions still require explicit approval.
+- Keep temporary uploads available until extraction completes, then clean them up. Generate safe internal bill IDs; never display them.
+- Use the existing `process_bill`, `process_folder`, standard answers, free-form answer and exporter functions. Do not duplicate backend logic.
+- Free-form questions must use validated bill data only, never the original image.
+- Batch processing must validate the templates, show progress and per-bill results, verify both CSVs, and provide downloads without overwriting or modifying the repository's existing output files.
+- Handle missing configuration, API-key errors, quota errors, extraction failures, validation failures and unavailable chart colours with clear UI states. Never silently bypass redaction or approval.
+- Keep the interface polished, responsive and consistent with the existing evidenced design tokens. Do not guess the remaining unverified brand tokens.
+- Show the model as “Configured on first request” until settings are loaded; then show the actual model.
+- Use existing components for late-payment information; do not add a new timeline component.
+- Do not add an original-image display toggle.
+
+**Tests and acceptance**
+- Add focused tests for session persistence, upload lifecycle, approval and approval withdrawal, extraction gating, configuration failures with zero model calls, free-form input boundaries, batch verification/downloads and output-file isolation.
+- Use synthetic images and fake extractors/clients only. No real Gemini requests during tests.
+- Add Streamlit AppTest coverage where practical.
+- Update `eval/ui/README.md` with the manual acceptance checks, including UI/CSV consistency, keyboard navigation, responsive widths and visual review.
+- Preserve existing functionality and all settled privacy constraints.
+
+**Trajectory and validation**
+- Preserve this actual implementation prompt verbatim in the Stage 9b trajectory. Record implementation decisions and results separately in the outcome. Include the outstanding Stage 9a hash-reference edits and this follow-up in the trajectory, without inventing historical details.
+- Run the full pytest suite, Ruff, format check, strict mypy, ground-truth validation and trajectory validation.
+- Verify frozen prompt/schema references and existing CSV files remain unchanged.
+
+Do not inspect, open or process challenge images or previews as part of development or testing. Do not read `.env`, make real model requests, stage, commit or push anything. Do not perform the Stage 9a housekeeping commit.
+
+Implement the complete UI now rather than stopping after a plan. At the end, report changed files, completed workflows, test results, remaining limitations and exact Git status.
+~~~~
+
+## Follow-up 10 (2026-12-05: read-only Stage 9b review)
+
+The reply was a report only; no file was changed. Its findings are summarised in `outcome.md` Entry 10. The prompt, unmodified:
+
+~~~~text
+Perform a read-only Stage 9b review covering both functional quality and visual UX.
+
+**1. Functional audit**
+Review session persistence, redaction approval integrity, upload cleanup, extraction gating, free-form privacy, batch verification, downloads and error handling. Identify only material defects.
+
+**2. Design and UX audit**
+Review the current implementation of all six screens. Assess visual hierarchy, navigation, information density, typography, spacing, colour usage, interaction clarity, empty states and responsive behaviour.
+
+The current design feels boring and unintuitive. Treat this as a product redesign opportunity, not a minor CSS polish. Propose a cohesive, premium, modern utility-bill intelligence dashboard that makes the main workflows immediately understandable and engaging.
+
+For each screen, describe the current UX problem and the concrete redesign. Prioritize changes that can be implemented with the existing Streamlit stack and minimal additional dependencies.
+
+**3. Trajectory**
+Inspect the two Stage 18 warnings and identify the exact review or correction required. Check the Stage 9a hash-reference records.
+
+Do not modify files, inspect challenge images or previews, read `.env`, make model requests, or stage/commit/push anything.
+
+Return actionable findings with file references, severity and a consolidated redesign plan. Do not implement yet.
+~~~~
+
+## Follow-up 11 (2026-12-05: implement the Stage 9b redesign and the review's functional fixes)
+
+The prompt the redesign followed, unmodified. The reviewed finding F7 rests on a premise the code contradicts; see `outcome.md` Entry 10.
+
+~~~~text
+Implement the Stage 9b UX redesign and the functional fixes from the review in one pass.
+
+The current UI is functional but visually boring and unintuitive. Make it feel like a polished, premium utility-bill intelligence product, not a default Streamlit application.
+
+**Design decisions**
+- Use a restrained neutral primary (`#212529` with white text) for now. Do not invent or claim a 10Pearls brand colour.
+- Retain the five verified Pulse colour tokens. Keep the other 14 UNVERIFIED.
+- Improve card boundaries to meet the 3:1 non-text contrast requirement.
+- Prioritize visual hierarchy, typography, spacing, clear actions and responsive layouts.
+- No new dependencies.
+
+**Redesign all six screens**
+1. Dashboard: clear value proposition, compact three-step workflow and prominent upload target. Keep privacy details accessible without letting them dominate.
+2. Redaction review: two-pane masked-preview and region-list workspace, clear masked-region status, and one prominent approval action. Preserve explicit approval for zero-region results and withdraw approval after every region change.
+3. Overview: prominent payable amount, due date, payment status, meaningful KPI hierarchy and useful insights.
+4. Bill details: improve the six tabs' hierarchy and presentation. Use simple CSS bars for charge shares where appropriate, without adding calculations.
+5. Ask: conversational `st.chat_message` / `st.chat_input` interface, suggested questions from existing question text, 500-character limit, and a clear text-only/no-image notice. Preserve validated-data-only free-form answering.
+6. Batch: live per-bill progress, clear success/failure states, verification checklist and download actions.
+
+**Fix the functional findings**
+- F1/F2: scope failures by operation/page so an Ask error cannot appear as an extraction or batch failure.
+- F3: show progress before each bill starts, with clear run-state feedback. Do not introduce background workers or unnecessary complexity.
+- F4: replace fixed five-column KPI layout with responsive grid styling.
+- F5: remove the default red primary-action appearance.
+- F6: avoid repeating the full detection-limitations text.
+- F7: add a focused test proving free-form question text is not stored in interaction logs.
+
+Also style sidebar navigation and improve empty, loading, blocked and error states.
+
+**Constraints**
+- Preserve existing backend contracts, extraction prompt, schema, redaction logic, CSV output and privacy controls.
+- No original-image display. No image or extracted-value transmission outside the approved existing pipeline.
+- No model requests during implementation or tests.
+- Use synthetic fixtures and fake clients only.
+- Keep the existing architecture and avoid unnecessary components or abstractions.
+
+**Validation**
+Run full pytest, Ruff, format check, strict mypy, ground-truth validation and trajectory validation. Add focused tests for all changed behavior. Update the manual UI checklist for browser screenshots, keyboard navigation and responsive widths.
+
+Do not inspect challenge images/previews, read `.env`, stage, commit or push. Do not mark Stage 18 trajectory rows reviewed on my behalf. Report changed files, test results, remaining manual checks and exact Git status.
+~~~~
