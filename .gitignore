@@ -31,3 +31,7 @@ __pycache__/
 .DS_Store
 .vscode/
 .idea/
+
+# Build output and publication leftovers
+/dist/
+*.stale

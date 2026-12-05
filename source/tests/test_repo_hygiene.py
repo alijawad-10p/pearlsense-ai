@@ -85,8 +85,8 @@ def test_private_paths_are_ignored(path: str) -> None:
 @pytest.mark.parametrize(
     "path",
     [
-        "SPEC.md",
-        "IMPLEMENTATION_PROMPT.md",
+        "source/docs/SPEC.md",
+        "source/docs/IMPLEMENTATION_PROMPT.md",
         "README.md",
         "source/.env.example",
         "source/app.py",

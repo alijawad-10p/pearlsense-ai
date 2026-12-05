@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Implementation guide</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+td,th{padding:9px 10px;border-bottom:1px solid #e4e2e4;text-align:left;vertical-align:top}
+th{font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:#6f6d78;font-weight:600}
+code{font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace;color:#211f26;background:#f9f8f9;padding:1px 5px;border-radius:4px}
+</style>
+</helmet>
+<div style="width: 1440px; box-sizing: border-box; padding: 56px 64px; background: #fdfcfd; font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif; color: #47454e; font-size: 14px; display: flex; flex-direction: column; gap: 36px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: #6f6d78">PearlSense AI · for Claude Code</div>
+<h1 style="margin: 0; font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif; font-weight: 800; font-size: 40px; letter-spacing: -0.025em; color: #211f26">Implementation guide.</h1>
+<div style="font-size: 15px">10Pearls Product UI layer: Amethyst brand surface, Sapphire actions, warm Mauve neutrals, flat cards with 1px borders. No gradients, no emoji, no left-border cards.</div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px">
+<section style="display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif; font-weight: 700; font-size: 20px; color: #211f26">Colour tokens</h2>
+<table style="border-collapse: collapse; width: 100%">
+<thead><tr><th></th><th>Token</th><th>Value</th><th>Use</th></tr></thead>
+<tbody>
+<sc-for list="{{colors}}" as="c" hint-placeholder-count="16">
+<tr><td style="width: 28px"><span style="{{c.sw}}"></span></td><td><code>{{c.n}}</code></td><td><code>{{c.v}}</code></td><td>{{c.u}}</td></tr>
+</sc-for>
+</tbody>
+</table>
+</section>
+
+<div style="display: flex; flex-direction: column; gap: 36px">
+<section style="display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif; font-weight: 700; font-size: 20px; color: #211f26">Type, radius, motion</h2>
+<table style="border-collapse: collapse; width: 100%">
+<tbody>
+<tr><td style="width: 34%">Headings</td><td>System stack, 700 (page 26px, section 18px); hero 800 40px, tracking -0.025em</td></tr>
+<tr><td>Body / UI</td><td>Same system stack 400/500/600: 15px body, 14px UI, 13px meta, 12px uppercase eyebrow +0.08em</td></tr>
+<tr><td>Numbers</td><td><code>font-variant-numeric: tabular-nums</code> on every amount</td></tr>
+<tr><td>Radius</td><td>6px chips/badges · 8px buttons/inputs · 12px cards · 999px pills</td></tr>
+<tr><td>Spacing</td><td>4 / 8 / 12 / 16 / 20 / 24 / 32 / 40 px</td></tr>
+<tr><td>Elevation</td><td>Flat, 1px <code>#dcdbdd</code> border. Hover only: <code>0 8px 24px rgba(33,31,38,.12)</code> + lift -2px</td></tr>
+<tr><td>Motion</td><td>160ms <code>cubic-bezier(.22,.61,.36,1)</code>; off under <code>prefers-reduced-motion</code></td></tr>
+<tr><td>Focus</td><td><code>box-shadow: 0 0 0 3px #dde1fd</code> on every control</td></tr>
+</tbody>
+</table>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif; font-weight: 700; font-size: 20px; color: #211f26">Contrast rules (checked)</h2>
+<table style="border-collapse: collapse; width: 100%">
+<tbody>
+<tr><td style="width: 34%">Button fill</td><td><code>#4f50d8</code> with white text, 5.9:1. Not <code>#6366f1</code> (4.4:1 fails AA)</td></tr>
+<tr><td>Teal</td><td><code>#2aa69a</code> dots only (2.9:1). Teal text <code>#166e65</code> on <code>#e8f7f5</code>, 5.5:1</td></tr>
+<tr><td>Muted text</td><td><code>#6f6d78</code> on cards only. On the <code>#eeedef</code> page use <code>#47454e</code></td></tr>
+<tr><td>On Amethyst</td><td><code>#fdfcfd</code> 15:1+, muted <code>#b5b2bc</code> 7.6:1, active icon <code>#99a5f9</code> 6.9:1</td></tr>
+</tbody>
+</table>
+</section>
+</div>
+</div>
+
+<section style="display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif; font-weight: 700; font-size: 20px; color: #211f26">Component states</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 14px; align-items: center">
+<span style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 8px; background: #4f50d8; color: #fdfcfd; font-weight: 600">Primary</span>
+<span style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 8px; background: #3d3eb0; color: #fdfcfd; font-weight: 600">Primary hover</span>
+<span style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 8px; background: #4f50d8; color: #fdfcfd; font-weight: 600; box-shadow: 0 0 0 3px #dde1fd">Primary focus</span>
+<span style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 8px; background: #e4e2e4; color: #6f6d78; font-weight: 600">Disabled</span>
+<span style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 8px; border: 1px solid #dcdbdd; color: #4f50d8; font-weight: 600">Secondary</span>
+<span style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 8px; border: 1px solid #dcdbdd; background: #eef0fe; color: #4f50d8; font-weight: 600">Secondary hover</span>
+<span style="padding: 4px 12px; border-radius: 999px; background: #eef0fe; color: #3d3eb0; font-size: 13px; font-weight: 600">KE</span>
+<span style="padding: 4px 12px; border-radius: 999px; background: #e8f7f5; color: #166e65; font-size: 13px; font-weight: 600">LESCO</span>
+<span style="padding: 4px 12px; border-radius: 999px; background: #fef7ec; color: #7a4e09; font-size: 13px; font-weight: 600">IESCO</span>
+<span style="padding: 4px 12px; border-radius: 999px; background: #e8f7f5; color: #166e65; font-size: 13px; font-weight: 600">Pass</span>
+<span style="padding: 4px 12px; border-radius: 999px; background: #fef7ec; color: #7a4e09; font-size: 13px; font-weight: 600">Review</span>
+<span style="padding: 4px 12px; border-radius: 999px; background: #ffeeee; color: #c42828; font-size: 13px; font-weight: 600">Error</span>
+<span style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-bottom: 3px solid #4f50d8; color: #211f26; font-weight: 600">Tab active</span>
+<span style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-bottom: 3px solid transparent; color: #47454e; font-weight: 600">Tab inactive</span>
+</div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif; font-weight: 700; font-size: 20px; color: #211f26">Streamlit mapping</h2>
+<table style="border-collapse: collapse; width: 100%">
+<thead><tr><th style="width: 22%">Design element</th><th style="width: 38%">Streamlit</th><th>Notes</th></tr></thead>
+<tbody>
+<sc-for list="{{map}}" as="m" hint-placeholder-count="12">
+<tr><td style="font-weight: 600; color: #211f26">{{m.e}}</td><td><code>{{m.s}}</code></td><td>{{m.n}}</td></tr>
+</sc-for>
+</tbody>
+</table>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif; font-weight: 700; font-size: 20px; color: #211f26">Do not change</h2>
+<div style="line-height: 1.6">Extraction, prompts, schemas, CSV contracts, redaction, explicit approval (including zero detected regions) and privacy wording. Bracketed text in the screens means keep the app's current wording or real data. Values marked Sample are illustrative only.</div>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2150}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const sw = (v, line) => 'display: block; width: 20px; height: 20px; border-radius: 6px; background: ' + v + (line ? '; border: 1px solid #dcdbdd' : '');
+    const c = (n, v, u, line) => ({ n, v, u, sw: sw(v, line) });
+    return {
+      colors: [
+        c('--ps-amethyst', '#201b4e', 'Sidebar, hero'),
+        c('--ps-amethyst-active', '#2b2c88', 'Active / hover nav item'),
+        c('--ps-on-amethyst', '#fdfcfd', 'Text on Amethyst', true),
+        c('--ps-on-amethyst-muted', '#b5b2bc', 'Muted text and icons on Amethyst'),
+        c('--ps-primary', '#4f50d8', 'Buttons, active tab, current bar'),
+        c('--ps-primary-hover', '#3d3eb0', 'Hover, chip text'),
+        c('--ps-primary-soft', '#eef0fe', 'Chip/tile background, secondary hover', true),
+        c('--ps-focus', '#dde1fd', '3px focus ring'),
+        c('--ps-chart-bar', '#bbc3fb', 'History bars'),
+        c('--ps-canvas', '#eeedef', 'Page background', true),
+        c('--ps-surface', '#fdfcfd', 'Cards, inputs', true),
+        c('--ps-border', '#dcdbdd', 'Card and input borders', true),
+        c('--ps-text', '#211f26', 'Headings, values'),
+        c('--ps-text-body', '#47454e', 'Body; secondary text on canvas'),
+        c('--ps-text-muted', '#6f6d78', 'Meta text on cards only'),
+        c('--ps-success', '#166e65', 'on #e8f7f5 · LESCO chip, Pass'),
+        c('--ps-warning', '#7a4e09', 'on #fef7ec · IESCO chip, Review'),
+        c('--ps-danger', '#c42828', 'on #ffeeee · errors')
+      ],
+      map: [
+        { e: 'Theme', s: '.streamlit/config.toml', n: 'primaryColor #4f50d8, backgroundColor #eeedef, secondaryBackgroundColor #fdfcfd, textColor #211f26; [server] maxUploadSize = 10' },
+        { e: 'Fonts', s: 'font-family in styles.css + config.toml', n: '-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif. No web fonts, works offline' },
+        { e: 'Sidebar', s: 'st.navigation + st.Page(icon=":material/...:")', n: 'Style [data-testid="stSidebar"] with Amethyst; one privacy link at bottom' },
+        { e: 'Status pill', s: 'components.status_pill()', n: 'One pill; warning tint when redaction is not fully reviewed' },
+        { e: 'Hero', s: 'st.container(key="ps-hero")', n: 'Target .st-key-ps-hero; buttons via st.button / st.page_link' },
+        { e: 'Drop zone', s: 'st.file_uploader', n: 'Style [data-testid="stFileUploaderDropzone"]; hover tint #eef0fe; text says 10 MB' },
+        { e: 'Sample cards', s: 'st.columns(3) + st.container(border=True)', n: 'Each opens the normal masked preview + approval flow' },
+        { e: 'Processing', s: 'st.status + st.toast("Bill decoded")', n: 'Steps: Masking, Extracting, Validating, Answering' },
+        { e: 'Sticky tabs', s: 'st.container(key="ps-tabs") > st.tabs', n: '.st-key-ps-tabs [role=tablist]{position:sticky;top:<header h>;z-index:10;background:#eeedef}' },
+        { e: 'KPI cards', s: 'components.kpi_card() via st.markdown', n: 'html.escape every value; icon tile per metric' },
+        { e: 'Chart', s: 'st.altair_chart', n: 'Bars #bbc3fb, current #4f50d8, tooltip month/units/amount' },
+        { e: 'Question chips', s: 'st.pills or st.button grid', n: '12 chips; click fills and runs the question' },
+        { e: 'Level 1 JSON', s: 'st.code(language="json") + st.download_button', n: 'Copy button is built into st.code' },
+        { e: 'Batch', s: 'st.progress + st.dataframe', n: 'Relative paths only; "N bills found · N reviewed"' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

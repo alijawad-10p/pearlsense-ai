@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Batch</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.btn-p:hover{background:#3d3eb0}
+.btn-o:hover{background:#eef0fe}
+button:focus-visible,select:focus-visible{outline:none;box-shadow:0 0 0 3px #dde1fd}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #eeedef; font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif; color: #47454e">
+<dc-import name="Sidebar" active="batch" hint-size="248px,900px"></dc-import>
+<main style="flex: 999 1 560px; min-width: 0; padding: 28px 40px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+<header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif; font-weight: 700; font-size: 26px; color: #211f26">Batch</h1>
+<div style="font-size: 14px; color: #47454e">Writes output/level1.csv and output/level2.csv.</div>
+</div>
+<span style="display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: #e8f7f5; color: #166e65; font-size: 13px; font-weight: 600">
+<span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 999px; background: #2aa69a"></span>Gemini · free tier · masking on</span>
+</header>
+
+<section style="background: #fdfcfd; border: 1px solid #dcdbdd; border-radius: 12px; padding: 24px; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px">
+<div style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 6px">
+<label for="folder" style="font-size: 13px; font-weight: 600; color: #211f26">Folder</label>
+<select id="folder" style="min-height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid #c8c7cb; background: #fdfcfd; font: 400 15px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif; color: #211f26">
+<option>[relative/path/to/test-bills]</option>
+</select>
+</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<span style="padding: 6px 12px; border-radius: 999px; background: #eef0fe; color: #3d3eb0; font-size: 13px; font-weight: 600">10 bills found</span>
+<span style="padding: 6px 12px; border-radius: 999px; background: #e8f7f5; color: #166e65; font-size: 13px; font-weight: 600">10 reviewed</span>
+</div>
+<button class="btn-p" type="button" style="min-height: 44px; padding: 0 22px; border-radius: 8px; border: 0; background: #4f50d8; color: #fdfcfd; font: 600 15px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif; cursor: pointer">Run batch</button>
+</section>
+
+<section style="background: #fdfcfd; border: 1px solid #dcdbdd; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; font-size: 14px"><span style="font-weight: 600; color: #211f26">Progress</span><span style="font-variant-numeric: tabular-nums">7 of 10</span></div>
+<div role="progressbar" aria-valuenow="70" aria-valuemin="0" aria-valuemax="100" aria-label="Batch progress" style="height: 8px; border-radius: 999px; background: #eeedef; overflow: hidden"><div style="width: 70%; height: 100%; background: #4f50d8; border-radius: 999px"></div></div>
+<div style="overflow-x: auto">
+<table style="width: 100%; border-collapse: collapse; font-size: 14px; min-width: 560px">
+<thead><tr style="text-align: left; color: #6f6d78; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em">
+<th style="padding: 10px 8px; border-bottom: 1px solid #dcdbdd; font-weight: 600">Bill ID</th><th style="padding: 10px 8px; border-bottom: 1px solid #dcdbdd; font-weight: 600">Provider</th><th style="padding: 10px 8px; border-bottom: 1px solid #dcdbdd; font-weight: 600">Status</th><th style="padding: 10px 8px; border-bottom: 1px solid #dcdbdd; font-weight: 600">Calls</th></tr></thead>
+<tbody>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="4">
+<tr><td style="padding: 12px 8px; border-bottom: 1px solid #e4e2e4; color: #211f26; font-weight: 500">{{r.id}}</td><td style="padding: 12px 8px; border-bottom: 1px solid #e4e2e4">{{r.p}}</td><td style="padding: 12px 8px; border-bottom: 1px solid #e4e2e4"><span style="{{r.badge}}">{{r.s}}</span></td><td style="padding: 12px 8px; border-bottom: 1px solid #e4e2e4; font-variant-numeric: tabular-nums">{{r.c}}</td></tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<button class="btn-o" type="button" style="min-height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #dcdbdd; background: #fdfcfd; color: #4f50d8; font: 600 14px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif; cursor: pointer">Download level1.csv</button>
+<button class="btn-o" type="button" style="min-height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #dcdbdd; background: #fdfcfd; color: #4f50d8; font: 600 14px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif; cursor: pointer">Download level2.csv</button>
+</div>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":780}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const b = (bg, fg) => 'padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: ' + bg + '; color: ' + fg;
+    return { rows: [
+      { id: '[bill_id]', p: 'KE', s: 'Done', c: '1', badge: b('#e8f7f5', '#166e65') },
+      { id: '[bill_id]', p: 'LESCO', s: 'Done', c: '2', badge: b('#e8f7f5', '#166e65') },
+      { id: '[bill_id]', p: 'IESCO', s: 'Flagged', c: '3', badge: b('#fef7ec', '#7a4e09') },
+      { id: '[bill_id]', p: 'KE', s: 'Running', c: '1', badge: b('#eef0fe', '#3d3eb0') }
+    ] };
+  }
+}
+</script>
+</body>
+</html>

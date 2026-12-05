@@ -1,0 +1,54 @@
+/* PearlSense AI design tokens
+   Source: 10Pearls Design System (Indigo), Product UI layer, owner-approved by Ali (2026-12-06).
+   Contrast-checked against WCAG AA; see README.md "Contrast rules". */
+:root {
+  /* Brand surface */
+  --ps-amethyst: #201b4e;            /* sidebar, hero */
+  --ps-amethyst-active: #2b2c88;     /* active / hover nav item */
+  --ps-on-amethyst: #fdfcfd;         /* text on amethyst */
+  --ps-on-amethyst-muted: #b5b2bc;   /* muted text + icons on amethyst (7.6:1) */
+  --ps-on-amethyst-accent: #99a5f9;  /* active nav icon, hero highlight word (6.9:1) */
+
+  /* Actions */
+  --ps-primary: #4f50d8;             /* buttons, active tab underline, current-month bar (white text 5.9:1) */
+  --ps-primary-hover: #3d3eb0;       /* hover; chip text on primary-soft */
+  --ps-primary-soft: #eef0fe;        /* icon tiles, KE chip, secondary hover, drop-zone hover */
+  --ps-primary-border-hover: #6366f1;/* drop zone / chip hover border only, never text */
+  --ps-focus: #dde1fd;               /* 3px focus ring */
+  --ps-chart-bar: #bbc3fb;           /* history bars */
+  --ps-chart-bar-hover: #7787f5;
+
+  /* Neutrals */
+  --ps-canvas: #eeedef;              /* page background */
+  --ps-surface: #fdfcfd;             /* cards, inputs */
+  --ps-surface-subtle: #f9f8f9;      /* skeletons, code chips */
+  --ps-border: #dcdbdd;              /* card + input borders */
+  --ps-border-subtle: #e4e2e4;       /* row dividers */
+  --ps-border-strong: #c8c7cb;       /* dashed drop zone, input outline */
+  --ps-text: #211f26;                /* headings, values */
+  --ps-text-body: #47454e;           /* body; ALL secondary text on --ps-canvas */
+  --ps-text-muted: #6f6d78;          /* meta text on --ps-surface only (4.96:1); fails on canvas */
+
+  /* Semantic (text on background) */
+  --ps-success: #166e65;  --ps-success-bg: #e8f7f5;  --ps-success-dot: #2aa69a; /* dot only, never text */
+  --ps-warning: #7a4e09;  --ps-warning-bg: #fef7ec;
+  --ps-danger:  #c42828;  --ps-danger-bg:  #ffeeee;
+
+  /* Provider chips */
+  --ps-chip-ke-bg: #eef0fe;    --ps-chip-ke: #3d3eb0;
+  --ps-chip-lesco-bg: #e8f7f5; --ps-chip-lesco: #166e65;
+  --ps-chip-iesco-bg: #fef7ec; --ps-chip-iesco: #7a4e09;
+
+  /* Type */
+  --ps-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --ps-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --ps-fs-hero: 40px; --ps-fs-page: 26px; --ps-fs-section: 18px;
+  --ps-fs-body: 15px; --ps-fs-ui: 14px; --ps-fs-meta: 13px; --ps-fs-eyebrow: 12px;
+
+  /* Shape, space, motion */
+  --ps-radius-chip: 6px; --ps-radius-control: 8px; --ps-radius-card: 12px; --ps-radius-pill: 999px;
+  --ps-shadow-hover: 0 8px 24px rgba(33, 31, 38, 0.12), 0 2px 6px rgba(33, 31, 38, 0.08);
+  --ps-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ps-duration: 160ms;
+  --ps-target: 44px; /* minimum touch target */
+}
