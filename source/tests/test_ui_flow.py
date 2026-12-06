@@ -10,6 +10,7 @@ import hashlib
 import io
 import json
 import tempfile
+from datetime import date
 from decimal import Decimal
 from pathlib import Path
 from types import SimpleNamespace
@@ -38,6 +39,7 @@ from config import (
 )
 from extractor import Extractor
 from pipeline import BillResult
+from redaction import Entry, RedactionConfig, Region
 from ui_flow import ApprovalRequired, Session, UiInputError
 
 IESCO = make_bill(provider="IESCO", units_consumed="120", current_bill="2500").model_dump_json()
@@ -156,6 +158,52 @@ def test_an_upload_is_decoded_proposed_and_leaves_no_temporary_file() -> None:
     assert upload.sha256 == hashlib.sha256(png()).hexdigest()
     assert leftovers() == before
     assert upload.bill_id not in repr(session)  # never displayed through the repr either
+
+
+def _known_registry(monkeypatch: pytest.MonkeyPatch, size: tuple[int, int] = (80, 60)) -> Region:
+    region = Region(box=(5, 5, 30, 20), reason="other")
+    entry = Entry(
+        original_sha256=hashlib.sha256(png()).hexdigest(),
+        width=size[0],
+        height=size[1],
+        reviewed=True,
+        reviewed_by=redaction.APPROVER,
+        reviewed_on=date.today().isoformat(),
+        reviewed_regions_sha256=redaction.region_set_sha256([region], []),
+        regions=[region],
+    )
+    config = RedactionConfig.model_validate({"KNOWN_0001": entry})
+    monkeypatch.setattr(redaction, "load_config", lambda: config)
+    return region
+
+
+def test_a_known_image_opens_with_its_approved_regions_but_needs_a_fresh_approval(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    region = _known_registry(monkeypatch)
+    monkeypatch.setattr(
+        pii_detect, "detect_image", lambda _i: pytest.fail("detection must not run here")
+    )
+    session = opened()
+    upload = session.upload
+    assert upload is not None and upload.entry.regions == [region]
+    assert not upload.approved and not ui_flow.can_extract(session)
+    ui_flow.approve(session)
+    assert ui_flow.can_extract(session)
+    ui_flow.add_region(session, (40, 30, 60, 50), "other")  # changing regions withdraws it
+    assert not ui_flow.can_extract(session) and len(session.upload.entry.regions) == 2  # type: ignore[union-attr]
+
+
+def test_an_image_with_a_different_size_or_hash_keeps_local_detection(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _known_registry(monkeypatch, size=(81, 60))
+    session = opened()  # same hash, different recorded size: not the same image
+    assert session.upload is not None and session.upload.entry.regions == []
+    _known_registry(monkeypatch)
+    other = Session()
+    ui_flow.start_upload(other, png(150), "other.png")  # unknown hash
+    assert other.upload is not None and other.upload.entry.regions == []
 
 
 def test_only_png_and_jpeg_are_accepted_and_a_corrupt_file_is_refused() -> None:

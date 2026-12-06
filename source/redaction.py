@@ -522,6 +522,13 @@ def _unreviewed(entry: Entry, regions: Sequence[Region]) -> Entry:
     )
 
 
+def reuse(entry: Entry) -> Entry:
+    """An approved entry's regions as an unreviewed entry: a fresh approval is still needed."""
+    if not entry.reviewed:
+        raise RedactionError("only an approved entry can be reused")
+    return _unreviewed(entry, entry.regions)
+
+
 def propose(original: Image.Image, original_sha256: str, existing: Entry | None = None) -> Entry:
     """Run local detection and return an unreviewed entry holding the proposed regions.
 

@@ -343,8 +343,26 @@ def reset_upload(session: Session) -> None:
     session.seen_file = None
 
 
+def _approved_regions(digest: str, image: Any) -> Entry | None:
+    """The reviewed regions of an image the registry already knows (same SHA-256 and size).
+
+    They are loaded as an unreviewed entry, so a fresh approval is still required. Any other
+    image, and any unreadable registry, gives None and local detection runs as usual.
+    """
+    try:
+        found = redaction.load_config().get(digest)
+    except RedactionError:
+        return None
+    if found is None:
+        return None
+    entry = found[1]
+    if not entry.reviewed or (entry.width, entry.height) != tuple(image.size):
+        return None
+    return redaction.reuse(entry)
+
+
 def start_upload(session: Session, data: bytes, filename: str) -> None:
-    """Decode the upload, run local detection and open the review.
+    """Decode the upload, load its approved regions or run local detection, and open the review.
 
     The temporary file exists only inside this call. On a detection failure the upload is not
     kept, ``session.blocked`` is set and ``RedactionError`` propagates (no fallback).
@@ -360,7 +378,7 @@ def start_upload(session: Session, data: bytes, filename: str) -> None:
         path.write_bytes(data)
         image, digest = imaging.load_image(path)
     try:
-        entry = redaction.propose(image, digest)
+        entry = _approved_regions(digest, image) or redaction.propose(image, digest)
     except RedactionError as exc:
         session.blocked = str(exc)
         raise
