@@ -2,7 +2,7 @@
 
 PearlSense AI is an entry for the 10Pearls App Challenge 001 (Utility Bill Decoder). It reads Pakistani electricity bills (K-Electric, LESCO, IESCO) from images, extracts non-identifying billing details, and answers questions about each bill.
 
-> **Status: complete for submission, demo pending.** The app, the batch command, the pipeline and the evaluation tools are built and tested. The authoritative design is [SPEC.md](docs/SPEC.md); a factual summary is in [eval/implementation-report.md](eval/implementation-report.md).
+> **Status: complete for submission.** The app, the batch command, the pipeline and the evaluation tools are built and tested. The authoritative design is [SPEC.md](docs/SPEC.md); a factual summary is in [eval/implementation-report.md](eval/implementation-report.md).
 
 ## Overview
 
@@ -250,4 +250,4 @@ for model calls, and the app's own log lines in the terminal that runs Streamlit
 
 ## Demo
 
-*Optional; to be completed.*
+[`demo/demo.mp4`](../demo/demo.mp4) (about 3 minutes). Recorded with Playwright; narrated with macOS text-to-speech.
