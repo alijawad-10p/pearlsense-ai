@@ -1,0 +1,6648 @@
+{
+  "run_id": "04473380-7ba5-4558-9889-02c49df326de",
+  "finished": "2026-12-06T00:17:14.511+00:00",
+  "mode": "cache replay",
+  "model": "gemini-3.5-flash-lite",
+  "prompts": [
+    {
+      "name": "extraction",
+      "version": "extraction-v1",
+      "sha256": "8fcefb3edacdd881389b8115bc21a08dbc25518e1da246617d4741edc5aa4c69"
+    },
+    {
+      "name": "schema_repair",
+      "version": "schema_repair-v1",
+      "sha256": "926ebe0855ca1fb0f2f5a4f082390ed30998a55697b89b7c581877e15ce33ec2"
+    }
+  ],
+  "response_schema_sha256": "a07e3449713f4f89f274cb49d62d75409aff1162c1f9c2d1dcd7dd1b5c768edb",
+  "git_commit": "c46438e",
+  "git_dirty": false,
+  "requests_made": 0,
+  "bills_evaluated": 5,
+  "ground_truth_sha256": {
+    "IESCO_0004": "941968796cd8962ed07aaf15ae898548b9a4bf8c6173377338130043f07c6117",
+    "KESC_0004": "26da2ad48372e2e675567132ce9e519b93f6ebacc63cec7a1733689250c2e4e2",
+    "KESC_0008": "b2eb592d6aa0adb2323aa897811e94f0afe29ca989926c1ad9ff2a979d2df993",
+    "LESCO_0005": "1ce96c54dcaae62b4f5e9c7496acef5f08bc289384b8118207d887da434626f4",
+    "LESCO_0006": "8d938fc43ceef03eb3008210ddeeaf70038eda8f5dfcbc244d2221083d2d5f03"
+  },
+  "bills": [
+    {
+      "bill_id": "IESCO_0004",
+      "cache_hit": true,
+      "interaction_record_id": "6a6dcf03-48e7-456d-9e41-3677d41247dd",
+      "original_record_id": "686805af-560c-4f79-b59c-fb539413bf17",
+      "bill_request_id": "c5371e80-7969-4436-bc7a-71dd719c75c4"
+    },
+    {
+      "bill_id": "KESC_0004",
+      "cache_hit": true,
+      "interaction_record_id": "ed867463-b9a5-4856-8412-1ece5bbe0f8e",
+      "original_record_id": "9eaf6a17-780a-4e5e-a85a-20066c1ca3c0",
+      "bill_request_id": "2ef306a8-689d-447c-8c06-ac3f053d0b92"
+    },
+    {
+      "bill_id": "KESC_0008",
+      "cache_hit": true,
+      "interaction_record_id": "98e20f8b-d681-4511-b3b9-bb2b94ea1dd9",
+      "original_record_id": "16ec0e04-8f1f-4fd5-9b69-7e992c340a89",
+      "bill_request_id": "9cd6781f-7f11-41ab-96c9-460a6fb5b83e"
+    },
+    {
+      "bill_id": "LESCO_0005",
+      "cache_hit": true,
+      "interaction_record_id": "f37396d2-d25b-4cd3-9a90-b2cb67c75336",
+      "original_record_id": "477ebf40-5f1f-4613-9a74-755f3923d8d6",
+      "bill_request_id": "62fc7877-4035-4cec-a14a-7ff0b4f77b9d"
+    },
+    {
+      "bill_id": "LESCO_0006",
+      "cache_hit": true,
+      "interaction_record_id": "2406bad2-e6fe-436f-95e8-c9c09738624d",
+      "original_record_id": "58f1b9fd-7291-4235-a7c4-a97991baf9d0",
+      "bill_request_id": "271d9f38-0fa7-48d0-b832-62d5e7012ba5"
+    }
+  ],
+  "scoring_sha256": "f51f71e01ee434c06068ee4661c939871cf1ea21231e30346f433cb0f9c611ca",
+  "scoring": {
+    "summary": {
+      "overall": {
+        "correct": 366,
+        "correct_null": 205,
+        "missed": 10,
+        "wrong": 10,
+        "invented": 25,
+        "slots": 616,
+        "accuracy": 0.9269,
+        "value_recall": 0.9482
+      },
+      "level1": {
+        "correct": 92,
+        "correct_null": 9,
+        "missed": 0,
+        "wrong": 3,
+        "invented": 0,
+        "slots": 104,
+        "accuracy": 0.9712,
+        "value_recall": 0.9684
+      },
+      "extension": {
+        "correct": 274,
+        "correct_null": 196,
+        "missed": 10,
+        "wrong": 7,
+        "invented": 25,
+        "slots": 512,
+        "accuracy": 0.918,
+        "value_recall": 0.9416
+      },
+      "by_utility": {
+        "IESCO": {
+          "correct": 88,
+          "correct_null": 22,
+          "missed": 1,
+          "wrong": 5,
+          "invented": 5,
+          "slots": 121,
+          "accuracy": 0.9091,
+          "value_recall": 0.9362
+        },
+        "KE": {
+          "correct": 140,
+          "correct_null": 85,
+          "missed": 4,
+          "wrong": 2,
+          "invented": 15,
+          "slots": 246,
+          "accuracy": 0.9146,
+          "value_recall": 0.9589
+        },
+        "LESCO": {
+          "correct": 138,
+          "correct_null": 98,
+          "missed": 5,
+          "wrong": 3,
+          "invented": 5,
+          "slots": 249,
+          "accuracy": 0.9478,
+          "value_recall": 0.9452
+        }
+      },
+      "by_group": {
+        "identity and dates": {
+          "correct": 40,
+          "correct_null": 6,
+          "missed": 0,
+          "wrong": 2,
+          "invented": 3,
+          "slots": 51,
+          "accuracy": 0.902,
+          "value_recall": 0.9524
+        },
+        "readings": {
+          "correct": 48,
+          "correct_null": 7,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 4,
+          "slots": 59,
+          "accuracy": 0.9322,
+          "value_recall": 1.0
+        },
+        "charges": {
+          "correct": 22,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 22,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "taxes": {
+          "correct": 10,
+          "correct_null": 3,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 13,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "totals and payables": {
+          "correct": 50,
+          "correct_null": 59,
+          "missed": 0,
+          "wrong": 1,
+          "invented": 4,
+          "slots": 114,
+          "accuracy": 0.9561,
+          "value_recall": 0.9804
+        },
+        "history": {
+          "correct": 170,
+          "correct_null": 102,
+          "missed": 2,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 274,
+          "accuracy": 0.9927,
+          "value_recall": 0.9884
+        },
+        "fuel adjustment": {
+          "correct": 10,
+          "correct_null": 9,
+          "missed": 0,
+          "wrong": 1,
+          "invented": 0,
+          "slots": 20,
+          "accuracy": 0.95,
+          "value_recall": 0.9091
+        },
+        "late tiers": {
+          "correct": 16,
+          "correct_null": 19,
+          "missed": 8,
+          "wrong": 6,
+          "invented": 14,
+          "slots": 63,
+          "accuracy": 0.5556,
+          "value_recall": 0.5333
+        }
+      },
+      "by_bill": {
+        "IESCO_0004": {
+          "correct": 88,
+          "correct_null": 22,
+          "missed": 1,
+          "wrong": 5,
+          "invented": 5,
+          "slots": 121,
+          "accuracy": 0.9091,
+          "value_recall": 0.9362
+        },
+        "KESC_0004": {
+          "correct": 75,
+          "correct_null": 44,
+          "missed": 0,
+          "wrong": 1,
+          "invented": 10,
+          "slots": 130,
+          "accuracy": 0.9154,
+          "value_recall": 0.9868
+        },
+        "KESC_0008": {
+          "correct": 65,
+          "correct_null": 41,
+          "missed": 4,
+          "wrong": 1,
+          "invented": 5,
+          "slots": 116,
+          "accuracy": 0.9138,
+          "value_recall": 0.9286
+        },
+        "LESCO_0005": {
+          "correct": 69,
+          "correct_null": 54,
+          "missed": 4,
+          "wrong": 1,
+          "invented": 2,
+          "slots": 130,
+          "accuracy": 0.9462,
+          "value_recall": 0.9324
+        },
+        "LESCO_0006": {
+          "correct": 69,
+          "correct_null": 44,
+          "missed": 1,
+          "wrong": 2,
+          "invented": 3,
+          "slots": 119,
+          "accuracy": 0.9496,
+          "value_recall": 0.9583
+        }
+      },
+      "by_path": {
+        "customer_type": {
+          "correct": 2,
+          "correct_null": 3,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 5,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "fuel_adjustment.rate": {
+          "correct": 2,
+          "correct_null": 3,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 5,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "fuel_adjustment.reference_month": {
+          "correct": 2,
+          "correct_null": 2,
+          "missed": 0,
+          "wrong": 1,
+          "invented": 0,
+          "slots": 5,
+          "accuracy": 0.8,
+          "value_recall": 0.6667
+        },
+        "fuel_adjustment.reference_units": {
+          "correct": 3,
+          "correct_null": 2,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 5,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "fuel_adjustment.source": {
+          "correct": 3,
+          "correct_null": 2,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 5,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "history[2025-04].bill": {
+          "correct": 0,
+          "correct_null": 1,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 1,
+          "accuracy": 1.0,
+          "value_recall": null
+        },
+        "history[2025-04].status": {
+          "correct": 0,
+          "correct_null": 1,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 1,
+          "accuracy": 1.0,
+          "value_recall": null
+        },
+        "history[2025-04].units": {
+          "correct": 1,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 1,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "history[2025-05].bill": {
+          "correct": 0,
+          "correct_null": 1,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 1,
+          "accuracy": 1.0,
+          "value_recall": null
+        },
+        "history[2025-05].status": {
+          "correct": 0,
+          "correct_null": 1,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 1,
+          "accuracy": 1.0,
+          "value_recall": null
+        },
+        "history[2025-05].units": {
+          "correct": 1,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 1,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "history[2025-06].bill": {
+          "correct": 0,
+          "correct_null": 2,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 2,
+          "accuracy": 1.0,
+          "value_recall": null
+        },
+        "history[2025-06].status": {
+          "correct": 0,
+          "correct_null": 2,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 2,
+          "accuracy": 1.0,
+          "value_recall": null
+        },
+        "history[2025-06].units": {
+          "correct": 2,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 2,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "history[2025-07].bill": {
+          "correct": 0,
+          "correct_null": 2,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 2,
+          "accuracy": 1.0,
+          "value_recall": null
+        },
+        "history[2025-07].payment": {
+          "correct": 0,
+          "correct_null": 1,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 1,
+          "accuracy": 1.0,
+          "value_recall": null
+        },
+        "history[2025-07].payment_cell": {
+          "correct": 0,
+          "correct_null": 0,
+          "missed": 1,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 1,
+          "accuracy": 0.0,
+          "value_recall": 0.0
+        },
+        "history[2025-07].status": {
+          "correct": 0,
+          "correct_null": 3,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 3,
+          "accuracy": 1.0,
+          "value_recall": null
+        },
+        "history[2025-07].units": {
+          "correct": 2,
+          "correct_null": 0,
+          "missed": 1,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 3,
+          "accuracy": 0.6667,
+          "value_recall": 0.6667
+        },
+        "history[2025-08].bill": {
+          "correct": 2,
+          "correct_null": 2,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 4,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "history[2025-08].payment": {
+          "correct": 1,
+          "correct_null": 1,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 2,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "history[2025-08].payment_cell": {
+          "correct": 2,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 2,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "history[2025-08].status": {
+          "correct": 0,
+          "correct_null": 4,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 4,
+          "accuracy": 1.0,
+          "value_recall": null
+        },
+        "history[2025-08].units": {
+          "correct": 4,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 4,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "history[2025-09].bill": {
+          "correct": 3,
+          "correct_null": 2,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 5,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "history[2025-09].payment": {
+          "correct": 2,
+          "correct_null": 1,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 3,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "history[2025-09].payment_cell": {
+          "correct": 3,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 3,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "history[2025-09].status": {
+          "correct": 0,
+          "correct_null": 5,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 5,
+          "accuracy": 1.0,
+          "value_recall": null
+        },
+        "history[2025-09].units": {
+          "correct": 5,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 5,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "history[2025-10].bill": {
+          "correct": 3,
+          "correct_null": 2,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 5,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "history[2025-10].payment": {
+          "correct": 1,
+          "correct_null": 2,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 3,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "history[2025-10].payment_cell": {
+          "correct": 3,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 3,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "history[2025-10].status": {
+          "correct": 0,
+          "correct_null": 5,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 5,
+          "accuracy": 1.0,
+          "value_recall": null
+        },
+        "history[2025-10].units": {
+          "correct": 5,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 5,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "history[2025-11].bill": {
+          "correct": 3,
+          "correct_null": 2,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 5,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "history[2025-11].payment": {
+          "correct": 2,
+          "correct_null": 1,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 3,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "history[2025-11].payment_cell": {
+          "correct": 3,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 3,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "history[2025-11].status": {
+          "correct": 0,
+          "correct_null": 5,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 5,
+          "accuracy": 1.0,
+          "value_recall": null
+        },
+        "history[2025-11].units": {
+          "correct": 5,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 5,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "history[2025-12].bill": {
+          "correct": 3,
+          "correct_null": 2,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 5,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "history[2025-12].payment": {
+          "correct": 1,
+          "correct_null": 2,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 3,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "history[2025-12].payment_cell": {
+          "correct": 3,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 3,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "history[2025-12].status": {
+          "correct": 0,
+          "correct_null": 5,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 5,
+          "accuracy": 1.0,
+          "value_recall": null
+        },
+        "history[2025-12].units": {
+          "correct": 5,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 5,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "history[2026-01].bill": {
+          "correct": 3,
+          "correct_null": 2,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 5,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "history[2026-01].payment": {
+          "correct": 2,
+          "correct_null": 1,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 3,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "history[2026-01].payment_cell": {
+          "correct": 3,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 3,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "history[2026-01].status": {
+          "correct": 1,
+          "correct_null": 4,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 5,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "history[2026-01].units": {
+          "correct": 5,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 5,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "history[2026-02].bill": {
+          "correct": 3,
+          "correct_null": 2,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 5,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "history[2026-02].payment": {
+          "correct": 1,
+          "correct_null": 2,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 3,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "history[2026-02].payment_cell": {
+          "correct": 3,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 3,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "history[2026-02].status": {
+          "correct": 0,
+          "correct_null": 5,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 5,
+          "accuracy": 1.0,
+          "value_recall": null
+        },
+        "history[2026-02].units": {
+          "correct": 5,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 5,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "history[2026-03].bill": {
+          "correct": 3,
+          "correct_null": 2,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 5,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "history[2026-03].payment": {
+          "correct": 2,
+          "correct_null": 1,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 3,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "history[2026-03].payment_cell": {
+          "correct": 3,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 3,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "history[2026-03].status": {
+          "correct": 1,
+          "correct_null": 4,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 5,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "history[2026-03].units": {
+          "correct": 5,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 5,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "history[2026-04].bill": {
+          "correct": 3,
+          "correct_null": 2,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 5,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "history[2026-04].payment": {
+          "correct": 1,
+          "correct_null": 2,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 3,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "history[2026-04].payment_cell": {
+          "correct": 3,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 3,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "history[2026-04].status": {
+          "correct": 1,
+          "correct_null": 4,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 5,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "history[2026-04].units": {
+          "correct": 5,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 5,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "history[2026-05].bill": {
+          "correct": 3,
+          "correct_null": 1,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 4,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "history[2026-05].payment": {
+          "correct": 2,
+          "correct_null": 1,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 3,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "history[2026-05].payment_cell": {
+          "correct": 3,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 3,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "history[2026-05].status": {
+          "correct": 1,
+          "correct_null": 3,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 4,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "history[2026-05].units": {
+          "correct": 4,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 4,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "history[2026-06].bill": {
+          "correct": 2,
+          "correct_null": 1,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 3,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "history[2026-06].payment": {
+          "correct": 1,
+          "correct_null": 2,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 3,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "history[2026-06].payment_cell": {
+          "correct": 3,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 3,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "history[2026-06].status": {
+          "correct": 0,
+          "correct_null": 4,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 4,
+          "accuracy": 1.0,
+          "value_recall": null
+        },
+        "history[2026-06].units": {
+          "correct": 4,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 4,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "history[2026-07].bill": {
+          "correct": 2,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 2,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "history[2026-07].payment": {
+          "correct": 1,
+          "correct_null": 1,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 2,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "history[2026-07].payment_cell": {
+          "correct": 2,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 2,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "history[2026-07].status": {
+          "correct": 0,
+          "correct_null": 2,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 2,
+          "accuracy": 1.0,
+          "value_recall": null
+        },
+        "history[2026-07].units": {
+          "correct": 2,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 2,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "history[2026-08].bill": {
+          "correct": 1,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 1,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "history[2026-08].payment": {
+          "correct": 1,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 1,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "history[2026-08].payment_cell": {
+          "correct": 1,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 1,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "history[2026-08].status": {
+          "correct": 0,
+          "correct_null": 1,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 1,
+          "accuracy": 1.0,
+          "value_recall": null
+        },
+        "history[2026-08].units": {
+          "correct": 1,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 1,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "late_tiers[after].date_from": {
+          "correct": 2,
+          "correct_null": 0,
+          "missed": 2,
+          "wrong": 1,
+          "invented": 0,
+          "slots": 5,
+          "accuracy": 0.4,
+          "value_recall": 0.4
+        },
+        "late_tiers[after].date_to": {
+          "correct": 0,
+          "correct_null": 5,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 5,
+          "accuracy": 1.0,
+          "value_recall": null
+        },
+        "late_tiers[after].payable": {
+          "correct": 3,
+          "correct_null": 1,
+          "missed": 1,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 5,
+          "accuracy": 0.8,
+          "value_recall": 0.75
+        },
+        "late_tiers[after].percent": {
+          "correct": 0,
+          "correct_null": 4,
+          "missed": 1,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 5,
+          "accuracy": 0.8,
+          "value_recall": 0.0
+        },
+        "late_tiers[after].surcharge": {
+          "correct": 2,
+          "correct_null": 1,
+          "missed": 2,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 5,
+          "accuracy": 0.6,
+          "value_recall": 0.5
+        },
+        "late_tiers[between].date_from": {
+          "correct": 2,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 1,
+          "slots": 3,
+          "accuracy": 0.6667,
+          "value_recall": 1.0
+        },
+        "late_tiers[between].date_to": {
+          "correct": 1,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 1,
+          "invented": 2,
+          "slots": 4,
+          "accuracy": 0.25,
+          "value_recall": 0.5
+        },
+        "late_tiers[between].payable": {
+          "correct": 2,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 2,
+          "slots": 4,
+          "accuracy": 0.5,
+          "value_recall": 1.0
+        },
+        "late_tiers[between].percent": {
+          "correct": 1,
+          "correct_null": 1,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 2,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "late_tiers[between].surcharge": {
+          "correct": 1,
+          "correct_null": 1,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 2,
+          "slots": 4,
+          "accuracy": 0.5,
+          "value_recall": 1.0
+        },
+        "late_tiers[until].date_from": {
+          "correct": 0,
+          "correct_null": 3,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 1,
+          "slots": 4,
+          "accuracy": 0.75,
+          "value_recall": null
+        },
+        "late_tiers[until].date_to": {
+          "correct": 1,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 2,
+          "invented": 2,
+          "slots": 5,
+          "accuracy": 0.2,
+          "value_recall": 0.3333
+        },
+        "late_tiers[until].payable": {
+          "correct": 0,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 2,
+          "invented": 3,
+          "slots": 5,
+          "accuracy": 0.0,
+          "value_recall": 0.0
+        },
+        "late_tiers[until].percent": {
+          "correct": 0,
+          "correct_null": 3,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 3,
+          "accuracy": 1.0,
+          "value_recall": null
+        },
+        "late_tiers[until].surcharge": {
+          "correct": 1,
+          "correct_null": 0,
+          "missed": 2,
+          "wrong": 0,
+          "invented": 1,
+          "slots": 4,
+          "accuracy": 0.25,
+          "value_recall": 0.3333
+        },
+        "level1.arrears": {
+          "correct": 4,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 4,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "level1.bill_month": {
+          "correct": 5,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 5,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "level1.charges[energy]": {
+          "correct": 7,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 7,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "level1.charges[fixed]": {
+          "correct": 2,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 2,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "level1.charges[fpa]": {
+          "correct": 2,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 2,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "level1.charges[quarterly_adjustment]": {
+          "correct": 3,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 3,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "level1.charges[subsidy]": {
+          "correct": 1,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 1,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "level1.charges[surcharge]": {
+          "correct": 2,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 2,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "level1.current_bill": {
+          "correct": 5,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 5,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "level1.current_reading": {
+          "correct": 3,
+          "correct_null": 2,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 5,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "level1.due_date": {
+          "correct": 5,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 5,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "level1.issue_date": {
+          "correct": 5,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 5,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "level1.payable_after_due_date": {
+          "correct": 3,
+          "correct_null": 1,
+          "missed": 0,
+          "wrong": 1,
+          "invented": 0,
+          "slots": 5,
+          "accuracy": 0.8,
+          "value_recall": 0.75
+        },
+        "level1.payable_within_due_date": {
+          "correct": 5,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 5,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "level1.previous_reading": {
+          "correct": 3,
+          "correct_null": 2,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 5,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "level1.provider": {
+          "correct": 5,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 5,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "level1.reading_date": {
+          "correct": 5,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 5,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "level1.sanctioned_load_kw": {
+          "correct": 5,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 5,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "level1.tariff": {
+          "correct": 3,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 2,
+          "invented": 0,
+          "slots": 5,
+          "accuracy": 0.6,
+          "value_recall": 0.6
+        },
+        "level1.taxes": {
+          "correct": 0,
+          "correct_null": 3,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 3,
+          "accuracy": 1.0,
+          "value_recall": null
+        },
+        "level1.taxes[electricity_duty]": {
+          "correct": 2,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 2,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "level1.taxes[gst]": {
+          "correct": 2,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 2,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "level1.taxes[municipal_tax]": {
+          "correct": 1,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 1,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "level1.total_charges": {
+          "correct": 5,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 5,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "level1.total_taxes": {
+          "correct": 5,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 5,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "level1.units_consumed": {
+          "correct": 4,
+          "correct_null": 1,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 5,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "net_metering_evidence": {
+          "correct": 0,
+          "correct_null": 3,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 3,
+          "accuracy": 1.0,
+          "value_recall": null
+        },
+        "net_metering_evidence[credit_cr_amount]": {
+          "correct": 1,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 1,
+          "slots": 2,
+          "accuracy": 0.5,
+          "value_recall": 1.0
+        },
+        "net_metering_evidence[customer_type_nm]": {
+          "correct": 1,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 1,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "net_metering_evidence[import_export_registers]": {
+          "correct": 0,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 1,
+          "slots": 1,
+          "accuracy": 0.0,
+          "value_recall": null
+        },
+        "net_metering_evidence[negative_history_units]": {
+          "correct": 1,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 1,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "net_metering_evidence[net_metering_benefit_line]": {
+          "correct": 1,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 1,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "net_metering_evidence[net_metering_label]": {
+          "correct": 1,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 1,
+          "slots": 2,
+          "accuracy": 0.5,
+          "value_recall": 1.0
+        },
+        "payment_history[2026-01].billed": {
+          "correct": 1,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 1,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "payment_history[2026-01].paid_on": {
+          "correct": 1,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 1,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "payment_history[2026-01].payment": {
+          "correct": 1,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 1,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "payment_history[2026-02].billed": {
+          "correct": 1,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 1,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "payment_history[2026-02].paid_on": {
+          "correct": 1,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 1,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "payment_history[2026-02].payment": {
+          "correct": 1,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 1,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "payment_history[2026-03].billed": {
+          "correct": 2,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 2,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "payment_history[2026-03].paid_on": {
+          "correct": 2,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 2,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "payment_history[2026-03].payment": {
+          "correct": 2,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 2,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "payment_history[2026-04].billed": {
+          "correct": 1,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 1,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "payment_history[2026-04].paid_on": {
+          "correct": 1,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 1,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "payment_history[2026-04].payment": {
+          "correct": 1,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 1,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "payment_history[2026-05].billed": {
+          "correct": 1,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 1,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "payment_history[2026-05].paid_on": {
+          "correct": 1,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 1,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "payment_history[2026-05].payment": {
+          "correct": 1,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 1,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "printed_totals.adjustments": {
+          "correct": 1,
+          "correct_null": 4,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 5,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "printed_totals.govt_charges_total": {
+          "correct": 0,
+          "correct_null": 5,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 5,
+          "accuracy": 1.0,
+          "value_recall": null
+        },
+        "printed_totals.grand_total": {
+          "correct": 3,
+          "correct_null": 2,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 5,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "printed_totals.installment": {
+          "correct": 1,
+          "correct_null": 4,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 5,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "printed_totals.lesco_charges_total": {
+          "correct": 0,
+          "correct_null": 5,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 5,
+          "accuracy": 1.0,
+          "value_recall": null
+        },
+        "printed_totals.lock_open_credit": {
+          "correct": 1,
+          "correct_null": 4,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 5,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "printed_totals.net_electricity_charges": {
+          "correct": 3,
+          "correct_null": 1,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 1,
+          "slots": 5,
+          "accuracy": 0.8,
+          "value_recall": 1.0
+        },
+        "printed_totals.net_metering_benefit": {
+          "correct": 1,
+          "correct_null": 4,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 5,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "printed_totals.net_pct": {
+          "correct": 3,
+          "correct_null": 2,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 5,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "printed_totals.opening_balance": {
+          "correct": 2,
+          "correct_null": 3,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 5,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "printed_totals.outstanding_balance": {
+          "correct": 1,
+          "correct_null": 3,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 1,
+          "slots": 5,
+          "accuracy": 0.8,
+          "value_recall": 1.0
+        },
+        "printed_totals.payments_adjustment": {
+          "correct": 1,
+          "correct_null": 4,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 5,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "printed_totals.previous_dues": {
+          "correct": 2,
+          "correct_null": 1,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 2,
+          "slots": 5,
+          "accuracy": 0.6,
+          "value_recall": 1.0
+        },
+        "printed_totals.subsidies": {
+          "correct": 1,
+          "correct_null": 4,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 5,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "printed_totals.taxes_combined": {
+          "correct": 3,
+          "correct_null": 2,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 5,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "printed_totals.taxes_pct": {
+          "correct": 3,
+          "correct_null": 2,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 5,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "printed_totals.total_electricity_charges": {
+          "correct": 5,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 5,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "printed_totals.total_fpa": {
+          "correct": 1,
+          "correct_null": 4,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 5,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "printed_totals.we_credit": {
+          "correct": 1,
+          "correct_null": 4,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 5,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "registers[0].current": {
+          "correct": 5,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 5,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "registers[0].multiplier": {
+          "correct": 3,
+          "correct_null": 1,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 1,
+          "slots": 5,
+          "accuracy": 0.8,
+          "value_recall": 1.0
+        },
+        "registers[0].previous": {
+          "correct": 5,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 5,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "registers[0].units": {
+          "correct": 5,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 5,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "registers[1].current": {
+          "correct": 2,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 2,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "registers[1].multiplier": {
+          "correct": 1,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 1,
+          "slots": 2,
+          "accuracy": 0.5,
+          "value_recall": 1.0
+        },
+        "registers[1].previous": {
+          "correct": 2,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 2,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "registers[1].units": {
+          "correct": 2,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 2,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "registers[2].current": {
+          "correct": 2,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 2,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "registers[2].multiplier": {
+          "correct": 1,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 1,
+          "slots": 2,
+          "accuracy": 0.5,
+          "value_recall": 1.0
+        },
+        "registers[2].previous": {
+          "correct": 2,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 2,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "registers[2].units": {
+          "correct": 2,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 2,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "registers[3].current": {
+          "correct": 2,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 2,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "registers[3].multiplier": {
+          "correct": 1,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 1,
+          "slots": 2,
+          "accuracy": 0.5,
+          "value_recall": 1.0
+        },
+        "registers[3].previous": {
+          "correct": 2,
+          "correct_null": 0,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 2,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        },
+        "registers[3].units": {
+          "correct": 1,
+          "correct_null": 1,
+          "missed": 0,
+          "wrong": 0,
+          "invented": 0,
+          "slots": 2,
+          "accuracy": 1.0,
+          "value_recall": 1.0
+        }
+      }
+    },
+    "slots": [
+      {
+        "bill_id": "IESCO_0004",
+        "path": "level1.provider",
+        "group": "identity and dates",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "level1.tariff",
+        "group": "identity and dates",
+        "level": "level1",
+        "outcome": "wrong"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "level1.sanctioned_load_kw",
+        "group": "identity and dates",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "level1.bill_month",
+        "group": "identity and dates",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "level1.reading_date",
+        "group": "identity and dates",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "level1.issue_date",
+        "group": "identity and dates",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "level1.due_date",
+        "group": "identity and dates",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "level1.previous_reading",
+        "group": "readings",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "level1.current_reading",
+        "group": "readings",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "level1.units_consumed",
+        "group": "readings",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "level1.total_charges",
+        "group": "charges",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "level1.total_taxes",
+        "group": "taxes",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "level1.current_bill",
+        "group": "totals and payables",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "level1.arrears",
+        "group": "totals and payables",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "level1.payable_within_due_date",
+        "group": "totals and payables",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "level1.payable_after_due_date",
+        "group": "totals and payables",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "level1.charges[energy]",
+        "group": "charges",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "level1.charges[subsidy]",
+        "group": "charges",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "level1.taxes",
+        "group": "taxes",
+        "level": "level1",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "customer_type",
+        "group": "identity and dates",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "registers[0].previous",
+        "group": "readings",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "registers[0].current",
+        "group": "readings",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "registers[0].units",
+        "group": "readings",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "registers[0].multiplier",
+        "group": "readings",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "history[2025-09].units",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "history[2025-09].bill",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "history[2025-09].payment_cell",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "history[2025-09].payment",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "history[2025-09].status",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "history[2025-10].units",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "history[2025-10].bill",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "history[2025-10].payment_cell",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "history[2025-10].payment",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "history[2025-10].status",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "history[2025-11].units",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "history[2025-11].bill",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "history[2025-11].payment_cell",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "history[2025-11].payment",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "history[2025-11].status",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "history[2025-12].units",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "history[2025-12].bill",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "history[2025-12].payment_cell",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "history[2025-12].payment",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "history[2025-12].status",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "history[2026-01].units",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "history[2026-01].bill",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "history[2026-01].payment_cell",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "history[2026-01].payment",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "history[2026-01].status",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "history[2026-02].units",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "history[2026-02].bill",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "history[2026-02].payment_cell",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "history[2026-02].payment",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "history[2026-02].status",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "history[2026-03].units",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "history[2026-03].bill",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "history[2026-03].payment_cell",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "history[2026-03].payment",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "history[2026-03].status",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "history[2026-04].units",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "history[2026-04].bill",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "history[2026-04].payment_cell",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "history[2026-04].payment",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "history[2026-04].status",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "history[2026-05].units",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "history[2026-05].bill",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "history[2026-05].payment_cell",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "history[2026-05].payment",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "history[2026-05].status",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "history[2026-06].units",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "history[2026-06].payment_cell",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "history[2026-06].payment",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "history[2026-06].status",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "history[2026-07].units",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "history[2026-07].bill",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "history[2026-07].payment_cell",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "history[2026-07].payment",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "history[2026-07].status",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "history[2026-08].units",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "history[2026-08].bill",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "history[2026-08].payment_cell",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "history[2026-08].payment",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "history[2026-08].status",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "fuel_adjustment.reference_month",
+        "group": "fuel adjustment",
+        "level": "extension",
+        "outcome": "wrong"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "fuel_adjustment.reference_units",
+        "group": "fuel adjustment",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "fuel_adjustment.rate",
+        "group": "fuel adjustment",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "fuel_adjustment.source",
+        "group": "fuel adjustment",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "late_tiers[after].date_from",
+        "group": "late tiers",
+        "level": "extension",
+        "outcome": "wrong"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "late_tiers[after].date_to",
+        "group": "late tiers",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "late_tiers[after].surcharge",
+        "group": "late tiers",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "late_tiers[after].percent",
+        "group": "late tiers",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "late_tiers[after].payable",
+        "group": "late tiers",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "late_tiers[between].date_from",
+        "group": "late tiers",
+        "level": "extension",
+        "outcome": "invented"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "late_tiers[between].date_to",
+        "group": "late tiers",
+        "level": "extension",
+        "outcome": "invented"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "late_tiers[between].surcharge",
+        "group": "late tiers",
+        "level": "extension",
+        "outcome": "invented"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "late_tiers[between].payable",
+        "group": "late tiers",
+        "level": "extension",
+        "outcome": "invented"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "late_tiers[until].date_from",
+        "group": "late tiers",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "late_tiers[until].date_to",
+        "group": "late tiers",
+        "level": "extension",
+        "outcome": "wrong"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "late_tiers[until].surcharge",
+        "group": "late tiers",
+        "level": "extension",
+        "outcome": "missed"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "late_tiers[until].percent",
+        "group": "late tiers",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "late_tiers[until].payable",
+        "group": "late tiers",
+        "level": "extension",
+        "outcome": "wrong"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "printed_totals.total_electricity_charges",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "printed_totals.subsidies",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "printed_totals.net_electricity_charges",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "printed_totals.taxes_combined",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "printed_totals.net_pct",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "printed_totals.taxes_pct",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "printed_totals.installment",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "printed_totals.adjustments",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "printed_totals.we_credit",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "printed_totals.lock_open_credit",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "printed_totals.total_fpa",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "printed_totals.grand_total",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "printed_totals.opening_balance",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "printed_totals.payments_adjustment",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "printed_totals.previous_dues",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "invented"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "printed_totals.net_metering_benefit",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "printed_totals.outstanding_balance",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "printed_totals.lesco_charges_total",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "printed_totals.govt_charges_total",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "net_metering_evidence",
+        "group": "identity and dates",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "level1.provider",
+        "group": "identity and dates",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "level1.tariff",
+        "group": "identity and dates",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "level1.sanctioned_load_kw",
+        "group": "identity and dates",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "level1.bill_month",
+        "group": "identity and dates",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "level1.reading_date",
+        "group": "identity and dates",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "level1.issue_date",
+        "group": "identity and dates",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "level1.due_date",
+        "group": "identity and dates",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "level1.previous_reading",
+        "group": "readings",
+        "level": "level1",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "level1.current_reading",
+        "group": "readings",
+        "level": "level1",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "level1.units_consumed",
+        "group": "readings",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "level1.total_charges",
+        "group": "charges",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "level1.total_taxes",
+        "group": "taxes",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "level1.current_bill",
+        "group": "totals and payables",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "level1.arrears",
+        "group": "totals and payables",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "level1.payable_within_due_date",
+        "group": "totals and payables",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "level1.payable_after_due_date",
+        "group": "totals and payables",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "level1.charges[fixed]",
+        "group": "charges",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "level1.charges[energy]",
+        "group": "charges",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "level1.charges[energy]",
+        "group": "charges",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "level1.charges[quarterly_adjustment]",
+        "group": "charges",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "level1.charges[quarterly_adjustment]",
+        "group": "charges",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "level1.charges[fpa]",
+        "group": "charges",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "level1.charges[surcharge]",
+        "group": "charges",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "level1.taxes[electricity_duty]",
+        "group": "taxes",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "level1.taxes[gst]",
+        "group": "taxes",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "customer_type",
+        "group": "identity and dates",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "registers[0].previous",
+        "group": "readings",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "registers[0].current",
+        "group": "readings",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "registers[0].units",
+        "group": "readings",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "registers[0].multiplier",
+        "group": "readings",
+        "level": "extension",
+        "outcome": "invented"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "registers[1].previous",
+        "group": "readings",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "registers[1].current",
+        "group": "readings",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "registers[1].units",
+        "group": "readings",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "registers[1].multiplier",
+        "group": "readings",
+        "level": "extension",
+        "outcome": "invented"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "registers[2].previous",
+        "group": "readings",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "registers[2].current",
+        "group": "readings",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "registers[2].units",
+        "group": "readings",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "registers[2].multiplier",
+        "group": "readings",
+        "level": "extension",
+        "outcome": "invented"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "registers[3].previous",
+        "group": "readings",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "registers[3].current",
+        "group": "readings",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "registers[3].units",
+        "group": "readings",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "registers[3].multiplier",
+        "group": "readings",
+        "level": "extension",
+        "outcome": "invented"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "history[2025-06].units",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "history[2025-06].bill",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "history[2025-06].status",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "history[2025-07].units",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "history[2025-07].bill",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "history[2025-07].status",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "history[2025-08].units",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "history[2025-08].bill",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "history[2025-08].status",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "history[2025-09].units",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "history[2025-09].bill",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "history[2025-09].status",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "history[2025-10].units",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "history[2025-10].bill",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "history[2025-10].status",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "history[2025-11].units",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "history[2025-11].bill",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "history[2025-11].status",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "history[2025-12].units",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "history[2025-12].bill",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "history[2025-12].status",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "history[2026-01].units",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "history[2026-01].bill",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "history[2026-01].status",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "history[2026-02].units",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "history[2026-02].bill",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "history[2026-02].status",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "history[2026-03].units",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "history[2026-03].bill",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "history[2026-03].status",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "history[2026-04].units",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "history[2026-04].bill",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "history[2026-04].status",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "history[2026-05].units",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "history[2026-05].bill",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "history[2026-05].status",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "history[2026-06].units",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "history[2026-06].bill",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "history[2026-06].status",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "payment_history[2026-03].billed",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "payment_history[2026-03].paid_on",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "payment_history[2026-03].payment",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "payment_history[2026-04].billed",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "payment_history[2026-04].paid_on",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "payment_history[2026-04].payment",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "payment_history[2026-05].billed",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "payment_history[2026-05].paid_on",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "payment_history[2026-05].payment",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "fuel_adjustment.reference_month",
+        "group": "fuel adjustment",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "fuel_adjustment.reference_units",
+        "group": "fuel adjustment",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "fuel_adjustment.rate",
+        "group": "fuel adjustment",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "fuel_adjustment.source",
+        "group": "fuel adjustment",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "late_tiers[after].date_from",
+        "group": "late tiers",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "late_tiers[after].date_to",
+        "group": "late tiers",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "late_tiers[after].surcharge",
+        "group": "late tiers",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "late_tiers[after].percent",
+        "group": "late tiers",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "late_tiers[after].payable",
+        "group": "late tiers",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "late_tiers[between].date_from",
+        "group": "late tiers",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "late_tiers[between].date_to",
+        "group": "late tiers",
+        "level": "extension",
+        "outcome": "wrong"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "late_tiers[between].surcharge",
+        "group": "late tiers",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "late_tiers[between].percent",
+        "group": "late tiers",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "late_tiers[between].payable",
+        "group": "late tiers",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "late_tiers[until].date_to",
+        "group": "late tiers",
+        "level": "extension",
+        "outcome": "invented"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "late_tiers[until].payable",
+        "group": "late tiers",
+        "level": "extension",
+        "outcome": "invented"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "printed_totals.total_electricity_charges",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "printed_totals.subsidies",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "printed_totals.net_electricity_charges",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "invented"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "printed_totals.taxes_combined",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "printed_totals.net_pct",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "printed_totals.taxes_pct",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "printed_totals.installment",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "printed_totals.adjustments",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "printed_totals.we_credit",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "printed_totals.lock_open_credit",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "printed_totals.total_fpa",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "printed_totals.grand_total",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "printed_totals.opening_balance",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "printed_totals.payments_adjustment",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "printed_totals.previous_dues",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "printed_totals.net_metering_benefit",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "printed_totals.outstanding_balance",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "printed_totals.lesco_charges_total",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "printed_totals.govt_charges_total",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "net_metering_evidence[customer_type_nm]",
+        "group": "identity and dates",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "net_metering_evidence[net_metering_benefit_line]",
+        "group": "identity and dates",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "net_metering_evidence[credit_cr_amount]",
+        "group": "identity and dates",
+        "level": "extension",
+        "outcome": "invented"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "net_metering_evidence[import_export_registers]",
+        "group": "identity and dates",
+        "level": "extension",
+        "outcome": "invented"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "net_metering_evidence[net_metering_label]",
+        "group": "identity and dates",
+        "level": "extension",
+        "outcome": "invented"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "level1.provider",
+        "group": "identity and dates",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "level1.tariff",
+        "group": "identity and dates",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "level1.sanctioned_load_kw",
+        "group": "identity and dates",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "level1.bill_month",
+        "group": "identity and dates",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "level1.reading_date",
+        "group": "identity and dates",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "level1.issue_date",
+        "group": "identity and dates",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "level1.due_date",
+        "group": "identity and dates",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "level1.previous_reading",
+        "group": "readings",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "level1.current_reading",
+        "group": "readings",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "level1.units_consumed",
+        "group": "readings",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "level1.total_charges",
+        "group": "charges",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "level1.total_taxes",
+        "group": "taxes",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "level1.current_bill",
+        "group": "totals and payables",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "level1.arrears",
+        "group": "totals and payables",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "level1.payable_within_due_date",
+        "group": "totals and payables",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "level1.payable_after_due_date",
+        "group": "totals and payables",
+        "level": "level1",
+        "outcome": "wrong"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "level1.charges[fixed]",
+        "group": "charges",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "level1.charges[energy]",
+        "group": "charges",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "level1.charges[energy]",
+        "group": "charges",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "level1.charges[quarterly_adjustment]",
+        "group": "charges",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "level1.charges[fpa]",
+        "group": "charges",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "level1.charges[surcharge]",
+        "group": "charges",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "level1.taxes[electricity_duty]",
+        "group": "taxes",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "level1.taxes[gst]",
+        "group": "taxes",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "level1.taxes[municipal_tax]",
+        "group": "taxes",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "customer_type",
+        "group": "identity and dates",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "registers[0].previous",
+        "group": "readings",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "registers[0].current",
+        "group": "readings",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "registers[0].units",
+        "group": "readings",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "registers[0].multiplier",
+        "group": "readings",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "history[2025-04].units",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "history[2025-04].bill",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "history[2025-04].status",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "history[2025-05].units",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "history[2025-05].bill",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "history[2025-05].status",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "history[2025-06].units",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "history[2025-06].bill",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "history[2025-06].status",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "history[2025-07].units",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "history[2025-07].bill",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "history[2025-07].status",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "history[2025-08].units",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "history[2025-08].bill",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "history[2025-08].status",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "history[2025-09].units",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "history[2025-09].bill",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "history[2025-09].status",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "history[2025-10].units",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "history[2025-10].bill",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "history[2025-10].status",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "history[2025-11].units",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "history[2025-11].bill",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "history[2025-11].status",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "history[2025-12].units",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "history[2025-12].bill",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "history[2025-12].status",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "history[2026-01].units",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "history[2026-01].bill",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "history[2026-01].status",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "history[2026-02].units",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "history[2026-02].bill",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "history[2026-02].status",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "history[2026-03].units",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "history[2026-03].bill",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "history[2026-03].status",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "history[2026-04].units",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "history[2026-04].bill",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "history[2026-04].status",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "payment_history[2026-01].billed",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "payment_history[2026-01].paid_on",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "payment_history[2026-01].payment",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "payment_history[2026-02].billed",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "payment_history[2026-02].paid_on",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "payment_history[2026-02].payment",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "payment_history[2026-03].billed",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "payment_history[2026-03].paid_on",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "payment_history[2026-03].payment",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "fuel_adjustment.reference_month",
+        "group": "fuel adjustment",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "fuel_adjustment.reference_units",
+        "group": "fuel adjustment",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "fuel_adjustment.rate",
+        "group": "fuel adjustment",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "fuel_adjustment.source",
+        "group": "fuel adjustment",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "late_tiers[after].date_from",
+        "group": "late tiers",
+        "level": "extension",
+        "outcome": "missed"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "late_tiers[after].date_to",
+        "group": "late tiers",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "late_tiers[after].surcharge",
+        "group": "late tiers",
+        "level": "extension",
+        "outcome": "missed"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "late_tiers[after].percent",
+        "group": "late tiers",
+        "level": "extension",
+        "outcome": "missed"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "late_tiers[after].payable",
+        "group": "late tiers",
+        "level": "extension",
+        "outcome": "missed"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "late_tiers[between].date_from",
+        "group": "late tiers",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "late_tiers[between].date_to",
+        "group": "late tiers",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "late_tiers[between].surcharge",
+        "group": "late tiers",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "late_tiers[between].percent",
+        "group": "late tiers",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "late_tiers[between].payable",
+        "group": "late tiers",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "late_tiers[until].date_from",
+        "group": "late tiers",
+        "level": "extension",
+        "outcome": "invented"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "late_tiers[until].date_to",
+        "group": "late tiers",
+        "level": "extension",
+        "outcome": "invented"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "late_tiers[until].surcharge",
+        "group": "late tiers",
+        "level": "extension",
+        "outcome": "invented"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "late_tiers[until].payable",
+        "group": "late tiers",
+        "level": "extension",
+        "outcome": "invented"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "printed_totals.total_electricity_charges",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "printed_totals.subsidies",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "printed_totals.net_electricity_charges",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "printed_totals.taxes_combined",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "printed_totals.net_pct",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "printed_totals.taxes_pct",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "printed_totals.installment",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "printed_totals.adjustments",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "printed_totals.we_credit",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "printed_totals.lock_open_credit",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "printed_totals.total_fpa",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "printed_totals.grand_total",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "printed_totals.opening_balance",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "printed_totals.payments_adjustment",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "printed_totals.previous_dues",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "printed_totals.net_metering_benefit",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "printed_totals.outstanding_balance",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "invented"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "printed_totals.lesco_charges_total",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "printed_totals.govt_charges_total",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "net_metering_evidence",
+        "group": "identity and dates",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "level1.provider",
+        "group": "identity and dates",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "level1.tariff",
+        "group": "identity and dates",
+        "level": "level1",
+        "outcome": "wrong"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "level1.sanctioned_load_kw",
+        "group": "identity and dates",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "level1.bill_month",
+        "group": "identity and dates",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "level1.reading_date",
+        "group": "identity and dates",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "level1.issue_date",
+        "group": "identity and dates",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "level1.due_date",
+        "group": "identity and dates",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "level1.previous_reading",
+        "group": "readings",
+        "level": "level1",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "level1.current_reading",
+        "group": "readings",
+        "level": "level1",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "level1.units_consumed",
+        "group": "readings",
+        "level": "level1",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "level1.total_charges",
+        "group": "charges",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "level1.total_taxes",
+        "group": "taxes",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "level1.current_bill",
+        "group": "totals and payables",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "level1.arrears",
+        "group": "totals and payables",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "level1.payable_within_due_date",
+        "group": "totals and payables",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "level1.payable_after_due_date",
+        "group": "totals and payables",
+        "level": "level1",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "level1.charges[energy]",
+        "group": "charges",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "level1.taxes",
+        "group": "taxes",
+        "level": "level1",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "customer_type",
+        "group": "identity and dates",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "registers[0].previous",
+        "group": "readings",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "registers[0].current",
+        "group": "readings",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "registers[0].units",
+        "group": "readings",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "registers[0].multiplier",
+        "group": "readings",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "registers[1].previous",
+        "group": "readings",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "registers[1].current",
+        "group": "readings",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "registers[1].units",
+        "group": "readings",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "registers[1].multiplier",
+        "group": "readings",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "registers[2].previous",
+        "group": "readings",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "registers[2].current",
+        "group": "readings",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "registers[2].units",
+        "group": "readings",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "registers[2].multiplier",
+        "group": "readings",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "registers[3].previous",
+        "group": "readings",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "registers[3].current",
+        "group": "readings",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "registers[3].units",
+        "group": "readings",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "registers[3].multiplier",
+        "group": "readings",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "history[2025-07].units",
+        "group": "history",
+        "level": "extension",
+        "outcome": "missed"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "history[2025-07].payment_cell",
+        "group": "history",
+        "level": "extension",
+        "outcome": "missed"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "history[2025-07].payment",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "history[2025-07].status",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "history[2025-08].units",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "history[2025-08].bill",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "history[2025-08].payment_cell",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "history[2025-08].payment",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "history[2025-08].status",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "history[2025-09].units",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "history[2025-09].bill",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "history[2025-09].payment_cell",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "history[2025-09].payment",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "history[2025-09].status",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "history[2025-10].units",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "history[2025-10].bill",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "history[2025-10].payment_cell",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "history[2025-10].payment",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "history[2025-10].status",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "history[2025-11].units",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "history[2025-11].bill",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "history[2025-11].payment_cell",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "history[2025-11].payment",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "history[2025-11].status",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "history[2025-12].units",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "history[2025-12].bill",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "history[2025-12].payment_cell",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "history[2025-12].payment",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "history[2025-12].status",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "history[2026-01].units",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "history[2026-01].bill",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "history[2026-01].payment_cell",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "history[2026-01].payment",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "history[2026-01].status",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "history[2026-02].units",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "history[2026-02].bill",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "history[2026-02].payment_cell",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "history[2026-02].payment",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "history[2026-02].status",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "history[2026-03].units",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "history[2026-03].bill",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "history[2026-03].payment_cell",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "history[2026-03].payment",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "history[2026-03].status",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "history[2026-04].units",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "history[2026-04].bill",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "history[2026-04].payment_cell",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "history[2026-04].payment",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "history[2026-04].status",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "history[2026-05].units",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "history[2026-05].bill",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "history[2026-05].payment_cell",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "history[2026-05].payment",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "history[2026-05].status",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "history[2026-06].units",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "history[2026-06].bill",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "history[2026-06].payment_cell",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "history[2026-06].payment",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "history[2026-06].status",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "fuel_adjustment.reference_month",
+        "group": "fuel adjustment",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "fuel_adjustment.reference_units",
+        "group": "fuel adjustment",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "fuel_adjustment.rate",
+        "group": "fuel adjustment",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "fuel_adjustment.source",
+        "group": "fuel adjustment",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "late_tiers[after].date_from",
+        "group": "late tiers",
+        "level": "extension",
+        "outcome": "missed"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "late_tiers[after].date_to",
+        "group": "late tiers",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "late_tiers[after].surcharge",
+        "group": "late tiers",
+        "level": "extension",
+        "outcome": "missed"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "late_tiers[after].percent",
+        "group": "late tiers",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "late_tiers[after].payable",
+        "group": "late tiers",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "late_tiers[until].date_from",
+        "group": "late tiers",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "late_tiers[until].date_to",
+        "group": "late tiers",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "late_tiers[until].surcharge",
+        "group": "late tiers",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "late_tiers[until].percent",
+        "group": "late tiers",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "late_tiers[until].payable",
+        "group": "late tiers",
+        "level": "extension",
+        "outcome": "invented"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "printed_totals.total_electricity_charges",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "printed_totals.subsidies",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "printed_totals.net_electricity_charges",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "printed_totals.taxes_combined",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "printed_totals.net_pct",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "printed_totals.taxes_pct",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "printed_totals.installment",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "printed_totals.adjustments",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "printed_totals.we_credit",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "printed_totals.lock_open_credit",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "printed_totals.total_fpa",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "printed_totals.grand_total",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "printed_totals.opening_balance",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "printed_totals.payments_adjustment",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "printed_totals.previous_dues",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "invented"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "printed_totals.net_metering_benefit",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "printed_totals.outstanding_balance",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "printed_totals.lesco_charges_total",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "printed_totals.govt_charges_total",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "net_metering_evidence[credit_cr_amount]",
+        "group": "identity and dates",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "net_metering_evidence[negative_history_units]",
+        "group": "identity and dates",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "net_metering_evidence[net_metering_label]",
+        "group": "identity and dates",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "level1.provider",
+        "group": "identity and dates",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "level1.tariff",
+        "group": "identity and dates",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "level1.sanctioned_load_kw",
+        "group": "identity and dates",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "level1.bill_month",
+        "group": "identity and dates",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "level1.reading_date",
+        "group": "identity and dates",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "level1.issue_date",
+        "group": "identity and dates",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "level1.due_date",
+        "group": "identity and dates",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "level1.previous_reading",
+        "group": "readings",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "level1.current_reading",
+        "group": "readings",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "level1.units_consumed",
+        "group": "readings",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "level1.total_charges",
+        "group": "charges",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "level1.total_taxes",
+        "group": "taxes",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "level1.current_bill",
+        "group": "totals and payables",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "level1.payable_within_due_date",
+        "group": "totals and payables",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "level1.payable_after_due_date",
+        "group": "totals and payables",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "level1.charges[energy]",
+        "group": "charges",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "level1.taxes",
+        "group": "taxes",
+        "level": "level1",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "customer_type",
+        "group": "identity and dates",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "registers[0].previous",
+        "group": "readings",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "registers[0].current",
+        "group": "readings",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "registers[0].units",
+        "group": "readings",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "registers[0].multiplier",
+        "group": "readings",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "history[2025-08].units",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "history[2025-08].bill",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "history[2025-08].payment_cell",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "history[2025-08].payment",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "history[2025-08].status",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "history[2025-09].units",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "history[2025-09].bill",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "history[2025-09].payment_cell",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "history[2025-09].payment",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "history[2025-09].status",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "history[2025-10].units",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "history[2025-10].bill",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "history[2025-10].payment_cell",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "history[2025-10].payment",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "history[2025-10].status",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "history[2025-11].units",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "history[2025-11].bill",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "history[2025-11].payment_cell",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "history[2025-11].payment",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "history[2025-11].status",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "history[2025-12].units",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "history[2025-12].bill",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "history[2025-12].payment_cell",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "history[2025-12].payment",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "history[2025-12].status",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "history[2026-01].units",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "history[2026-01].bill",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "history[2026-01].payment_cell",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "history[2026-01].payment",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "history[2026-01].status",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "history[2026-02].units",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "history[2026-02].bill",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "history[2026-02].payment_cell",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "history[2026-02].payment",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "history[2026-02].status",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "history[2026-03].units",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "history[2026-03].bill",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "history[2026-03].payment_cell",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "history[2026-03].payment",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "history[2026-03].status",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "history[2026-04].units",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "history[2026-04].bill",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "history[2026-04].payment_cell",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "history[2026-04].payment",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "history[2026-04].status",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "history[2026-05].units",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "history[2026-05].bill",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "history[2026-05].payment_cell",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "history[2026-05].payment",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "history[2026-05].status",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "history[2026-06].units",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "history[2026-06].bill",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "history[2026-06].payment_cell",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "history[2026-06].payment",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "history[2026-06].status",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "history[2026-07].units",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "history[2026-07].bill",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "history[2026-07].payment_cell",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "history[2026-07].payment",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "history[2026-07].status",
+        "group": "history",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "fuel_adjustment.reference_month",
+        "group": "fuel adjustment",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "fuel_adjustment.reference_units",
+        "group": "fuel adjustment",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "fuel_adjustment.rate",
+        "group": "fuel adjustment",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "fuel_adjustment.source",
+        "group": "fuel adjustment",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "late_tiers[after].date_from",
+        "group": "late tiers",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "late_tiers[after].date_to",
+        "group": "late tiers",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "late_tiers[after].surcharge",
+        "group": "late tiers",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "late_tiers[after].percent",
+        "group": "late tiers",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "late_tiers[after].payable",
+        "group": "late tiers",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "late_tiers[between].date_to",
+        "group": "late tiers",
+        "level": "extension",
+        "outcome": "invented"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "late_tiers[between].surcharge",
+        "group": "late tiers",
+        "level": "extension",
+        "outcome": "invented"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "late_tiers[between].payable",
+        "group": "late tiers",
+        "level": "extension",
+        "outcome": "invented"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "late_tiers[until].date_from",
+        "group": "late tiers",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "late_tiers[until].date_to",
+        "group": "late tiers",
+        "level": "extension",
+        "outcome": "wrong"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "late_tiers[until].surcharge",
+        "group": "late tiers",
+        "level": "extension",
+        "outcome": "missed"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "late_tiers[until].percent",
+        "group": "late tiers",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "late_tiers[until].payable",
+        "group": "late tiers",
+        "level": "extension",
+        "outcome": "wrong"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "printed_totals.total_electricity_charges",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "printed_totals.subsidies",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "printed_totals.net_electricity_charges",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "printed_totals.taxes_combined",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "printed_totals.net_pct",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "printed_totals.taxes_pct",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "printed_totals.installment",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "printed_totals.adjustments",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "printed_totals.we_credit",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "printed_totals.lock_open_credit",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "printed_totals.total_fpa",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "printed_totals.grand_total",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "printed_totals.opening_balance",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "printed_totals.payments_adjustment",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "printed_totals.previous_dues",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "printed_totals.net_metering_benefit",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "printed_totals.outstanding_balance",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "printed_totals.lesco_charges_total",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "printed_totals.govt_charges_total",
+        "group": "totals and payables",
+        "level": "extension",
+        "outcome": "correct_null"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "net_metering_evidence",
+        "group": "identity and dates",
+        "level": "extension",
+        "outcome": "correct_null"
+      }
+    ],
+    "not_correct": [
+      {
+        "bill_id": "IESCO_0004",
+        "path": "level1.tariff",
+        "outcome": "wrong"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "fuel_adjustment.reference_month",
+        "outcome": "wrong"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "late_tiers[after].date_from",
+        "outcome": "wrong"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "late_tiers[between].date_from",
+        "outcome": "invented"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "late_tiers[between].date_to",
+        "outcome": "invented"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "late_tiers[between].surcharge",
+        "outcome": "invented"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "late_tiers[between].payable",
+        "outcome": "invented"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "late_tiers[until].date_to",
+        "outcome": "wrong"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "late_tiers[until].surcharge",
+        "outcome": "missed"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "late_tiers[until].payable",
+        "outcome": "wrong"
+      },
+      {
+        "bill_id": "IESCO_0004",
+        "path": "printed_totals.previous_dues",
+        "outcome": "invented"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "registers[0].multiplier",
+        "outcome": "invented"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "registers[1].multiplier",
+        "outcome": "invented"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "registers[2].multiplier",
+        "outcome": "invented"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "registers[3].multiplier",
+        "outcome": "invented"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "late_tiers[between].date_to",
+        "outcome": "wrong"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "late_tiers[until].date_to",
+        "outcome": "invented"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "late_tiers[until].payable",
+        "outcome": "invented"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "printed_totals.net_electricity_charges",
+        "outcome": "invented"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "net_metering_evidence[credit_cr_amount]",
+        "outcome": "invented"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "net_metering_evidence[import_export_registers]",
+        "outcome": "invented"
+      },
+      {
+        "bill_id": "KESC_0004",
+        "path": "net_metering_evidence[net_metering_label]",
+        "outcome": "invented"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "level1.payable_after_due_date",
+        "outcome": "wrong"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "late_tiers[after].date_from",
+        "outcome": "missed"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "late_tiers[after].surcharge",
+        "outcome": "missed"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "late_tiers[after].percent",
+        "outcome": "missed"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "late_tiers[after].payable",
+        "outcome": "missed"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "late_tiers[until].date_from",
+        "outcome": "invented"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "late_tiers[until].date_to",
+        "outcome": "invented"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "late_tiers[until].surcharge",
+        "outcome": "invented"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "late_tiers[until].payable",
+        "outcome": "invented"
+      },
+      {
+        "bill_id": "KESC_0008",
+        "path": "printed_totals.outstanding_balance",
+        "outcome": "invented"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "level1.tariff",
+        "outcome": "wrong"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "history[2025-07].units",
+        "outcome": "missed"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "history[2025-07].payment_cell",
+        "outcome": "missed"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "late_tiers[after].date_from",
+        "outcome": "missed"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "late_tiers[after].surcharge",
+        "outcome": "missed"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "late_tiers[until].payable",
+        "outcome": "invented"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "printed_totals.previous_dues",
+        "outcome": "invented"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "late_tiers[between].date_to",
+        "outcome": "invented"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "late_tiers[between].surcharge",
+        "outcome": "invented"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "late_tiers[between].payable",
+        "outcome": "invented"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "late_tiers[until].date_to",
+        "outcome": "wrong"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "late_tiers[until].surcharge",
+        "outcome": "missed"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "late_tiers[until].payable",
+        "outcome": "wrong"
+      }
+    ],
+    "exclusions": [
+      {
+        "bill_id": "IESCO_0004",
+        "path": "history[2026-06].bill",
+        "reason": "the printed bill amount is uncertain at low resolution, so the ground truth is null"
+      },
+      {
+        "bill_id": "LESCO_0005",
+        "path": "history[2025-07].bill",
+        "reason": "the minus sign is uncertain (the row is overprinted on the table header), so the ground truth is null"
+      },
+      {
+        "bill_id": "LESCO_0006",
+        "path": "level1.arrears",
+        "reason": "the printed value is ambiguous, so the ground truth is null"
+      }
+    ]
+  }
+}
