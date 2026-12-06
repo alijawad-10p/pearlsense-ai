@@ -569,7 +569,20 @@ h2.ps-section-title {
 }
 [class*="st-key-pane-drop"] { background: none; border: 0; padding: 0; }
 [class*="st-key-pane-empty"] { padding: var(--ps-space-10); display: flex; flex-direction: column; align-items: center; gap: var(--ps-space-3); text-align: center; }
-[class*="st-key-pane-privacy"] { display: flex; flex-direction: column; gap: var(--ps-space-3); align-self: flex-start; }
+[class*="st-key-pane-privacy"] { display: flex; flex-direction: column; gap: var(--ps-space-3); align-self: stretch; }
+[class*="st-key-pane-privacy"] [data-testid="stPageLink"] { margin-top: 12px; }
+[data-testid="stColumn"]:has([class*="st-key-pane-privacy"]) > [data-testid="stVerticalBlock"] { height: 100%; }
+[class*="st-key-pane-privacy"] { flex: 1; }
+[class*="st-key-pane-privacy"] [data-testid="stPageLink"] a { padding-left: 0; padding-right: 0; }
+[data-testid="stColumn"]:has([class*="st-key-pane-drop"]) { align-self: stretch; }
+[data-testid="stColumn"]:has([class*="st-key-pane-drop"]) > [data-testid="stVerticalBlock"] { height: 100%; }
+[data-testid="stLayoutWrapper"]:has(> [class*="st-key-pane-drop"]), [data-testid="stLayoutWrapper"]:has(> [class*="st-key-pane-privacy"]) { flex: 1; display: flex; flex-direction: column; }
+[class*="st-key-pane-drop"] { flex: 1; display: flex; flex-direction: column; }
+[class*="st-key-pane-drop"] > [data-testid="stElementContainer"], [class*="st-key-pane-drop"] [data-testid="stFileUploader"],
+[class*="st-key-pane-drop"] [data-testid="stFileUploader"] > div { flex: 1; display: flex; flex-direction: column; }
+[class*="st-key-pane-drop"] [data-testid="stFileUploaderDropzone"] { flex: 1; }
+[class*="st-key-pane-drop"] [data-testid="stFileUploaderDropzone"] { align-items: center; }
+.ps-limits { margin: 0; padding-left: var(--ps-space-5); line-height: var(--ps-leading-body); font-size: var(--ps-size-14); }
 [class*="st-key-pane-sample"]:hover { transform: translateY(-2px); box-shadow: var(--ps-shadow-hover); }
 [data-testid="stExpander"], [data-testid="stChatMessage"] {
   background: var(--ps-surface); border: var(--ps-border-width) solid var(--ps-border);

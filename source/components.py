@@ -69,6 +69,9 @@ PRIVACY_CARD_BULLETS = (
     "submitted content to improve its products and human reviewers may read it.",
     "If detection is unavailable, the image is blocked and never sent.",
 )
+PRIVACY_UPLOAD_WARNING = (
+    "Don't upload bills containing personal information you are not willing to review."
+)
 PRIVACY_COMPACT = "Images are masked on this computer before anything is sent."
 DETECTION_SHORT = "Detection is best-effort. Check the preview and mask anything it missed."
 TEXT_ONLY_NOTICE = "Your question and the validated bill values are sent as text. No image is sent."
@@ -686,6 +689,12 @@ def privacy_notice() -> str:
         '<div class="ps-card ps-privacy"><p class="ps-privacy-title">Privacy</p>'
         f"<p>{_e(PRIVACY_NOTICE)}</p></div>"
     )
+
+
+def limits_list() -> str:
+    """The privacy page's "Limits": the approved bullets and the upload warning, no card."""
+    items = (*PRIVACY_CARD_BULLETS, PRIVACY_UPLOAD_WARNING)
+    return '<ul class="ps-limits">' + "".join(f"<li>{_e(b)}</li>" for b in items) + "</ul>"
 
 
 def privacy_strip() -> str:

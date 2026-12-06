@@ -746,15 +746,18 @@ def test_the_batch_page_reports_found_and_reviewed_before_running(
     assert "Folder not found" in text(at)
 
 
-def test_the_privacy_page_and_the_dashboard_say_the_same_privacy_statement(
+def test_the_privacy_page_has_one_limits_section_and_no_duplicate_card(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     summary = ui._e(ui.PRIVACY_CARD_SUMMARY)
-    pages = {name: text(page(name)) for name in ("decode", "privacy")}
-    for body in pages.values():
-        assert body.count("Private by design.") == 1 and body.count(summary) == 1
-    assert ui.PRIVACY_NOTICE.replace("'", "&#x27;") in pages["privacy"]
-    assert all(ui._e(b) in pages["privacy"] for b in ui.PRIVACY_CARD_BULLETS)
+    decode, privacy = text(page("decode")), text(page("privacy"))
+    assert decode.count("Private by design.") == 1 and decode.count(summary) == 1
+    assert "Private by design." not in privacy and "<details" not in privacy
+    assert "Limits" in privacy and "ps-limits" in privacy
+    assert all(ui._e(b) in privacy for b in ui.PRIVACY_CARD_BULLETS)
+    assert ui._e(ui.PRIVACY_UPLOAD_WARNING) in privacy
+    assert ui.PRIVACY_NOTICE.replace("'", "&#x27;") not in privacy
+    assert "Stays on this computer" in privacy and "Sent to Gemini" in privacy
 
 
 def test_batch_results_tint_the_kpi_tiles_only_when_there_is_something_to_look_at() -> None:

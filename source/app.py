@@ -970,7 +970,7 @@ _FIXED_FOLDERS_HELP = (
 
 def batch() -> None:
     ses = session()
-    _head("Batch", "Generate both CSV files for a folder.")
+    _head("Batch", "Builds both submission CSVs from the challenge test bills.")
     bills = st.text_input(
         "Bills folder",
         value=ui_flow.default_bills_dir(),
@@ -995,8 +995,13 @@ def batch() -> None:
         elif bills.strip():
             ui.render(ui.chip("Folder not found", "amber"))
         lock = _batch_lock(ses)
-        run = st.button("Generate CSVs", key="generate_csvs", type="primary", disabled=bool(lock))
-    ui.render(ui.caption("Writes output/level1.csv and output/level2.csv."))
+        run = st.button(
+            "Generate CSVs",
+            key="generate_csvs",
+            type="primary",
+            disabled=bool(lock),
+            help="Writes output/level1.csv and output/level2.csv.",
+        )
     if lock:
         ui.render(ui.hint(lock))
     note, bar, listing = st.empty(), st.empty(), st.empty()
@@ -1013,7 +1018,7 @@ def batch() -> None:
             _empty_card(
                 "batch",
                 "No batch run yet",
-                "Builds both CSVs from the challenge test bills.",
+                "Click Generate CSVs to start.",
                 "table_view",
                 "amber",
                 upload=False,
@@ -1231,8 +1236,8 @@ def privacy() -> None:
             ]
         )
     )
-    ui.render(ui.privacy_card())
-    ui.render(ui.privacy_notice())
+    ui.render(ui.section("Limits"))
+    ui.render(ui.limits_list())
 
 
 # ------------------------------------------------------------------ shell
