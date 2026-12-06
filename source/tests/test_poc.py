@@ -15,7 +15,7 @@ from pydantic import ValidationError
 import imaging
 import poc
 import redaction
-from config import Settings
+from config import CHALLENGE_DIR, Settings
 from gemini_client import GeminiClient
 from interaction_log import InteractionLog
 from schemas import ExtractedBill
@@ -169,5 +169,5 @@ def test_summary_and_error_helpers_hold_no_values() -> None:
 
 
 def test_the_runner_defaults_point_at_the_documented_training_folder() -> None:
-    assert poc.BILLS_DIR.parts[-3:] == ("challenge", "train", "bills")
+    assert poc.BILLS_DIR == CHALLENGE_DIR / "train" / "bills"
     assert poc.BILL_ID == "KESC_0004"
