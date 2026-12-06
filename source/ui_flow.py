@@ -805,6 +805,40 @@ def run_batch(
     return outcome
 
 
+_FLAG_SENTENCES = {
+    "sum of charges": "Charges sum to {l}; printed total {r}",
+    "sum of taxes": "Taxes sum to {l}; printed total {r}",
+    "register units": "Meter readings give {l} units; printed units {r}",
+    "payable after vs highest tier": "Amount after the due date is {l}; highest tier amount {r}",
+    "bill + dues vs payable within": "Bill plus dues is {l}; printed payable {r}",
+    "bill + dues vs grand total": "Bill plus dues is {l}; printed grand total {r}",
+    "total - subsidies vs net": "Total less subsidies is {l}; printed net {r}",
+    "net + taxes vs current bill": "Net plus taxes is {l}; printed bill {r}",
+    "bill + FPA vs within": "Bill plus fuel adjustment is {l}; printed payable {r}",
+    "last bar vs units": "Last history bar is {l} units; printed units {r}",
+}
+_FLAG_PART = re.compile(r"^(?P<what>.+): (?P<l>\S+) != (?P<r>\S+)$")
+
+
+def flag_sentence(detail: str) -> str:
+    """A flagged check's compared values as plain sentences; other shapes are shown as they are."""
+    out = []
+    for part in detail.split("; "):
+        found = _FLAG_PART.match(part)
+        if found is None:
+            out.append(part[:1].upper() + part[1:])
+            continue
+        what, left, right = found["what"], found["l"], found["r"]
+        template = _FLAG_SENTENCES.get(what, "Calculated {l}; printed {r}")
+        sentence = template.format(l=left, r=right)
+        out.append(
+            sentence
+            if what in _FLAG_SENTENCES
+            else f"{what[:1].upper()}{what[1:]}: {sentence.lower()}"
+        )
+    return ". ".join(out) + "."
+
+
 CHECK_NAMES = {
     "C1": "Late-payment tier surcharges",
     "C2": "Amount after the due date",

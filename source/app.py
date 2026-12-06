@@ -863,7 +863,7 @@ def _checks_tab(result: BillResult) -> None:
     ran = [
         (
             name(c),
-            "Matches" if c.status == "pass" else "Doesn't match",
+            "Matches" if c.status == "pass" else ui_flow.flag_sentence(c.detail),
             c.status == "pass",
             f"{c.id}: {c.detail}",
         )
@@ -871,7 +871,15 @@ def _checks_tab(result: BillResult) -> None:
         if c.status != "n/a"
     ]
     skipped = [c for c in result.checks if c.status == "n/a"]
-    ui.render(ui.section("Checks", "Each check compares the bill with itself."))
+    ui.render(
+        ui.section(
+            "Checks",
+            (
+                "Checks compare the figures printed on this bill with each other. A flag means two "
+                "figures disagree; values are never changed."
+            ),
+        )
+    )
     if ran:
         ui.render(ui.checklist(ran, fail_label="Flag", fail_kind="warning"))
     if skipped:

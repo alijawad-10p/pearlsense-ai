@@ -351,6 +351,7 @@ h2.ps-section-title {
 .ps-run-done, .ps-check-ok, .ps-queue-ok { color: var(--ps-success); }
 .ps-run-active, .ps-queue-running { color: var(--ps-primary); font-weight: 700; }
 .ps-run-failed, .ps-check-fail, .ps-queue-failed { color: var(--ps-danger); font-weight: 700; }
+.ps-check-warn .ps-check-icon { color: var(--ps-warning); }
 .ps-queue-review { color: var(--ps-warning); }
 .ps-check-label, .ps-queue-name { font-size: var(--ps-size-14); font-weight: 700; margin: 0; flex: 1 1 auto; color: inherit; }
 .ps-check-detail, .ps-queue-detail { font-size: var(--ps-size-12); margin: 0; color: var(--ps-text-muted); }

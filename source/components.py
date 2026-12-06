@@ -647,14 +647,15 @@ def checklist(
     The optional tooltip carries the raw text behind a plain-language row.
     """
     rows = []
+    cls, icon = ("warn", "warning") if fail_kind == "warning" else ("fail", "close")
     for item in items:
         label, detail, ok = item[0], item[1], item[2]
         tip = f' title="{_e(item[3])}"' if len(item) == 4 and item[3] else ""
         state = badge("Pass", "success") if ok else badge(fail_label, fail_kind)
         rows.append(
-            f'<li class="ps-check ps-check-{"ok" if ok else "fail"}"{tip}>'
+            f'<li class="ps-check ps-check-{"ok" if ok else cls}"{tip}>'
             '<span class="ps-check-icon" aria-hidden="true">'
-            f"{ps_icon('check' if ok else 'close')}</span>"
+            f"{ps_icon('check' if ok else icon)}</span>"
             f'<div><p class="ps-check-label">{_e(label)}</p>'
             f'<p class="ps-check-detail">{_e(detail)}</p></div>'
             f'<span class="ps-check-state">{state}</span></li>'
