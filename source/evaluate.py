@@ -130,11 +130,6 @@ EXCLUSIONS: tuple[Exclusion, ...] = (
         "the minus sign is uncertain (the row is overprinted on the table header), so the "
         "ground truth is null",
     ),
-    Exclusion(
-        "LESCO_0006",
-        "level1.arrears",
-        "the printed value is ambiguous, so the ground truth is null",
-    ),
 )
 
 

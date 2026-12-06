@@ -22,7 +22,7 @@
   "taxes": [],
   "total_taxes": "1723.51",
   "current_bill": "5501",
-  "arrears": null,
+  "arrears": "39411",
   "payable_within_due_date": "44912",
   "payable_after_due_date": "45263",
   "printed_totals": {

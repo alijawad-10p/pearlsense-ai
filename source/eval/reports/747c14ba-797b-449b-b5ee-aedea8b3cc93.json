@@ -1,6 +1,6 @@
 {
-  "run_id": "04473380-7ba5-4558-9889-02c49df326de",
-  "finished": "2026-12-06T00:17:14.511+00:00",
+  "run_id": "747c14ba-797b-449b-b5ee-aedea8b3cc93",
+  "finished": "2026-12-06T00:47:46.732+00:00",
   "mode": "cache replay",
   "model": "gemini-3.5-flash-lite",
   "prompts": [
@@ -16,8 +16,8 @@
     }
   ],
   "response_schema_sha256": "a07e3449713f4f89f274cb49d62d75409aff1162c1f9c2d1dcd7dd1b5c768edb",
-  "git_commit": "c46438e",
-  "git_dirty": false,
+  "git_commit": "fe249e9",
+  "git_dirty": true,
   "requests_made": 0,
   "bills_evaluated": 5,
   "ground_truth_sha256": {
@@ -25,67 +25,67 @@
     "KESC_0004": "26da2ad48372e2e675567132ce9e519b93f6ebacc63cec7a1733689250c2e4e2",
     "KESC_0008": "b2eb592d6aa0adb2323aa897811e94f0afe29ca989926c1ad9ff2a979d2df993",
     "LESCO_0005": "1ce96c54dcaae62b4f5e9c7496acef5f08bc289384b8118207d887da434626f4",
-    "LESCO_0006": "8d938fc43ceef03eb3008210ddeeaf70038eda8f5dfcbc244d2221083d2d5f03"
+    "LESCO_0006": "03d8ff82212b391db7d7cda3734c96e54d4a52d79ea674aa79a12c59128e1e1b"
   },
   "bills": [
     {
       "bill_id": "IESCO_0004",
       "cache_hit": true,
-      "interaction_record_id": "6a6dcf03-48e7-456d-9e41-3677d41247dd",
+      "interaction_record_id": "85386b02-c149-473d-9ac2-dbba81a69c4f",
       "original_record_id": "686805af-560c-4f79-b59c-fb539413bf17",
-      "bill_request_id": "c5371e80-7969-4436-bc7a-71dd719c75c4"
+      "bill_request_id": "4d756304-e92e-4dcf-a2fe-f733722fff44"
     },
     {
       "bill_id": "KESC_0004",
       "cache_hit": true,
-      "interaction_record_id": "ed867463-b9a5-4856-8412-1ece5bbe0f8e",
+      "interaction_record_id": "5d53c8ba-0773-415e-89b2-0264bcb6d57a",
       "original_record_id": "9eaf6a17-780a-4e5e-a85a-20066c1ca3c0",
-      "bill_request_id": "2ef306a8-689d-447c-8c06-ac3f053d0b92"
+      "bill_request_id": "dc67842a-799d-4715-8858-0584640cc546"
     },
     {
       "bill_id": "KESC_0008",
       "cache_hit": true,
-      "interaction_record_id": "98e20f8b-d681-4511-b3b9-bb2b94ea1dd9",
+      "interaction_record_id": "f1284d24-4057-4d5a-b63d-d5d9028e0687",
       "original_record_id": "16ec0e04-8f1f-4fd5-9b69-7e992c340a89",
-      "bill_request_id": "9cd6781f-7f11-41ab-96c9-460a6fb5b83e"
+      "bill_request_id": "b197e9ec-22e0-4e1c-920d-e72ff33b5989"
     },
     {
       "bill_id": "LESCO_0005",
       "cache_hit": true,
-      "interaction_record_id": "f37396d2-d25b-4cd3-9a90-b2cb67c75336",
+      "interaction_record_id": "aa953832-8882-490c-96d8-4ca4e47677de",
       "original_record_id": "477ebf40-5f1f-4613-9a74-755f3923d8d6",
-      "bill_request_id": "62fc7877-4035-4cec-a14a-7ff0b4f77b9d"
+      "bill_request_id": "e724c3a0-fced-4170-8551-7a6855e65a36"
     },
     {
       "bill_id": "LESCO_0006",
       "cache_hit": true,
-      "interaction_record_id": "2406bad2-e6fe-436f-95e8-c9c09738624d",
+      "interaction_record_id": "bc65512b-97e0-4da3-86e0-1a7d4afdb4e1",
       "original_record_id": "58f1b9fd-7291-4235-a7c4-a97991baf9d0",
-      "bill_request_id": "271d9f38-0fa7-48d0-b832-62d5e7012ba5"
+      "bill_request_id": "2ecaf3fd-3c44-4af6-8129-b2e223344c89"
     }
   ],
-  "scoring_sha256": "f51f71e01ee434c06068ee4661c939871cf1ea21231e30346f433cb0f9c611ca",
+  "scoring_sha256": "f528ca469cb170f925eba11955f849df836b7a38971e1bd35dab29dbc117a521",
   "scoring": {
     "summary": {
       "overall": {
-        "correct": 366,
+        "correct": 367,
         "correct_null": 205,
         "missed": 10,
         "wrong": 10,
         "invented": 25,
-        "slots": 616,
-        "accuracy": 0.9269,
-        "value_recall": 0.9482
+        "slots": 617,
+        "accuracy": 0.9271,
+        "value_recall": 0.9483
       },
       "level1": {
-        "correct": 92,
+        "correct": 93,
         "correct_null": 9,
         "missed": 0,
         "wrong": 3,
         "invented": 0,
-        "slots": 104,
-        "accuracy": 0.9712,
-        "value_recall": 0.9684
+        "slots": 105,
+        "accuracy": 0.9714,
+        "value_recall": 0.9688
       },
       "extension": {
         "correct": 274,
@@ -119,14 +119,14 @@
           "value_recall": 0.9589
         },
         "LESCO": {
-          "correct": 138,
+          "correct": 139,
           "correct_null": 98,
           "missed": 5,
           "wrong": 3,
           "invented": 5,
-          "slots": 249,
-          "accuracy": 0.9478,
-          "value_recall": 0.9452
+          "slots": 250,
+          "accuracy": 0.948,
+          "value_recall": 0.9456
         }
       },
       "by_group": {
@@ -171,14 +171,14 @@
           "value_recall": 1.0
         },
         "totals and payables": {
-          "correct": 50,
+          "correct": 51,
           "correct_null": 59,
           "missed": 0,
           "wrong": 1,
           "invented": 4,
-          "slots": 114,
-          "accuracy": 0.9561,
-          "value_recall": 0.9804
+          "slots": 115,
+          "accuracy": 0.9565,
+          "value_recall": 0.9808
         },
         "history": {
           "correct": 170,
@@ -253,14 +253,14 @@
           "value_recall": 0.9324
         },
         "LESCO_0006": {
-          "correct": 69,
+          "correct": 70,
           "correct_null": 44,
           "missed": 1,
           "wrong": 2,
           "invented": 3,
-          "slots": 119,
-          "accuracy": 0.9496,
-          "value_recall": 0.9583
+          "slots": 120,
+          "accuracy": 0.95,
+          "value_recall": 0.9589
         }
       },
       "by_path": {
@@ -1255,12 +1255,12 @@
           "value_recall": 0.3333
         },
         "level1.arrears": {
-          "correct": 4,
+          "correct": 5,
           "correct_null": 0,
           "missed": 0,
           "wrong": 0,
           "invented": 0,
-          "slots": 4,
+          "slots": 5,
           "accuracy": 1.0,
           "value_recall": 1.0
         },
@@ -5659,6 +5659,13 @@
       },
       {
         "bill_id": "LESCO_0006",
+        "path": "level1.arrears",
+        "group": "totals and payables",
+        "level": "level1",
+        "outcome": "correct"
+      },
+      {
+        "bill_id": "LESCO_0006",
         "path": "level1.payable_within_due_date",
         "group": "totals and payables",
         "level": "level1",
@@ -6637,11 +6644,6 @@
         "bill_id": "LESCO_0005",
         "path": "history[2025-07].bill",
         "reason": "the minus sign is uncertain (the row is overprinted on the table header), so the ground truth is null"
-      },
-      {
-        "bill_id": "LESCO_0006",
-        "path": "level1.arrears",
-        "reason": "the printed value is ambiguous, so the ground truth is null"
       }
     ]
   }

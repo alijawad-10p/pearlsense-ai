@@ -263,7 +263,7 @@ def test_an_exclusion_removes_exactly_its_slot_and_a_stale_one_raises() -> None:
 def test_the_documented_exclusions_are_null_slots_of_the_committed_ground_truth() -> None:
     directory = Path(__file__).parent / "ground_truth" / "train"
     truth, _ = evaluate.load_ground_truth(directory)
-    assert {e.bill_id for e in EXCLUSIONS} == {"IESCO_0004", "LESCO_0005", "LESCO_0006"}
+    assert {e.bill_id for e in EXCLUSIONS} == {"IESCO_0004", "LESCO_0005"}
     for e in EXCLUSIONS:
         same = [
             s for s in score_bill(e.bill_id, truth[e.bill_id], truth[e.bill_id]) if s.path == e.path
