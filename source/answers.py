@@ -282,6 +282,8 @@ def _tier_span(tier: LateTier) -> str:
         return f"from {day(tier.date_from)} to {day(tier.date_to)}"
     if tier.window == "after" and tier.date_from:
         return f"after {day(tier.date_from)}"
+    if tier.window != "until" and tier.date_to and not tier.date_from:
+        return f"up to {day(tier.date_to)}"
     return "the date isn't legible on the bill"
 
 
@@ -321,6 +323,15 @@ def q4(bill: ExtractedBill, norm: NormalizedBill) -> str:
     tiers = [t for t in norm.late_tiers if t.surcharge is not None or t.payable is not None]
     if not tiers:
         return "The bill shows no late payment surcharge."
+    payables = [t.payable for t in tiers if t.payable is not None]
+    base = within if within is not None else (min(payables) if payables else None)
+    if base is not None and (base <= 0 or (payables and all(p <= 0 for p in payables))):
+        if base < 0:
+            return (
+                f"This bill is in credit by {pkr(abs(base))}; there is nothing to pay, so no "
+                "late surcharge applies."
+            )
+        return "No late payment surcharge applies, because the payable amounts are not above 0."
     if due is None or within is None:
         # Without the due date and the amount due by it, the tiers can only be listed as printed.
         shown = [

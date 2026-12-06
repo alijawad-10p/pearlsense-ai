@@ -131,13 +131,13 @@ Model `gemini-3.5-flash-lite`, final run of 2026-12-06. Full report: [eval/repor
 | Bill | Level 1 correct | Level 2 exact match |
 |---|---|---|
 | IESCO_0004 | 94.7% (18 of 19) | 8 of 12 |
-| KESC_0004 | 100% (25 of 25) | 9 of 12 |
+| KESC_0004 | 100% (25 of 25) | 10 of 12 |
 | KESC_0008 | 96.0% (24 of 25) | 11 of 12 |
-| LESCO_0005 | 94.4% (17 of 18) | 6 of 12 |
-| LESCO_0006 | 100% (17 of 17) | 8 of 12 |
-| **All** | **97.1% (101 of 104)** | **70.0% (42 of 60)** |
+| LESCO_0005 | 94.4% (17 of 18) | 8 of 12 |
+| LESCO_0006 | 100% (17 of 17) | 9 of 12 |
+| **All** | **97.1% (101 of 104)** | **76.7% (46 of 60)** |
 
-Level 1 counts a field as correct when it matches exactly or is correctly null. Level 2 is a strict exact-string match against the reference answers built from that ground truth, so a different wording or an extra clause counts as a miss even when the figures agree. The extension fields (history, late tiers, fuel adjustment and the other internal fields) score 91.8% (274 correct, 196 correctly null, 10 missed, 7 wrong, 25 invented of 512); overall 92.7%.
+Level 1 counts a field as correct when it matches exactly or is correctly null. Level 2 is a strict exact-string match against the expected answers, which are generated from the owner-prepared ground truth with the current answer code; the remaining mismatches reflect extraction differences (see Known limitations), so a different wording or an extra clause counts as a miss even when the figures agree. The extension fields (history, late tiers, fuel adjustment and the other internal fields) score 91.8% (274 correct, 196 correctly null, 10 missed, 7 wrong, 25 invented of 512); overall 92.7%.
 
 **Test bills (10, batch run)**: 10 read, 0 failed, both files verified. Check flags per bill:
 
@@ -226,7 +226,8 @@ Decisions are listed in SPEC §21.1; the planning discussion, with the alternati
 - **Credit and net-metering bills.** A credit balance is shown as "Nothing to pay" or "PKR N credit" in the UI and stays signed in the CSV and JSON; net-metering bills may have no single units figure, and aggregate readings are left null when several registers are printed (A2).
 - **OCR limits.** Detection can miss meter numbers, photos, handwriting and stamps, and rules can mask billing figures; review is the control.
 - **Free-tier quota.** A daily limit stops a run; the app locks and shows the reset time, finished bills stay cached, and the run resumes from the cache.
-- **Level 2 strictness.** The 70.0% exact match is a strict string comparison; extra or reworded clauses count as misses.
+- **Level 2 strictness.** The 76.7% exact match is a strict string comparison; extra or reworded clauses count as misses.
+- **Extraction misses on the training bills (9 answers).** Compared with the ground truth, the model sometimes misreads history rows (IESCO_0004 June 2026 bill amount, LESCO_0005 July 2025 units, which changes Q2, Q6, Q7, Q8 and Q11), late tiers (IESCO_0004 tier split, KESC_0008 "after" tier labelled as "until", KESC_0004 tier end date) and the fuel adjustment reference month (IESCO_0004). The answers follow the extraction, so these show up as Level 2 mismatches; the prompt is frozen and not tuned on them.
 - **IESCO_0002: the August 2025 history row was not extracted** (it is printed over the table header), so only 11 of 12 history months are used and check C7 flags the bill. Q2, Q5 and the other history answers use 11 months. The extraction prompt is frozen and not changed for a test-bill result (SPEC §18.3).
 
 ## Troubleshooting

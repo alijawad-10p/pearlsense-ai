@@ -658,3 +658,28 @@ def test_q4_tier_without_a_printed_surcharge_has_no_differs_note() -> None:
     )
     line = answers._later_line(tier, Decimal("7621"))
     assert line is not None and "surcharge PKR 636" in line and "differs" not in line
+
+
+def test_q4_zero_payable_means_no_late_surcharge() -> None:
+    tiers = [tier("after", date_from="2026-10-21", payable="0")]
+    text = ask("Q4", late_tiers=tiers, due_date="2026-10-05", payable_within_due_date="0")
+    assert text == "No late payment surcharge applies, because the payable amounts are not above 0."
+    only_tiers = ask("Q4", late_tiers=tiers, due_date="2026-10-05", payable_within_due_date=None)
+    assert "not above 0" in only_tiers
+
+
+def test_q4_negative_payable_is_a_credit_with_nothing_to_pay() -> None:
+    tiers = [tier("until", date_to="2026-10-08", surcharge="0", payable="0")]
+    text = ask("Q4", late_tiers=tiers, due_date="2026-10-05", payable_within_due_date="-54770")
+    assert text == (
+        "This bill is in credit by PKR 54,770; there is nothing to pay, so no late surcharge "
+        "applies."
+    )
+    assert "-" not in text
+
+
+def test_q4_a_tier_with_only_an_end_date_reads_up_to_that_date() -> None:
+    tiers = [tier("between", date_to="2026-10-14", surcharge="176", payable="1176")]
+    text = ask("Q4", late_tiers=tiers, **DUE)
+    assert "up to 14 October 2026: pay PKR 1,176 (surcharge PKR 176)" in text
+    assert "legible" not in text
