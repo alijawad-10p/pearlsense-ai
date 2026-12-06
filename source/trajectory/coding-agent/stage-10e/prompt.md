@@ -59,3 +59,37 @@ G. Implementation report
     10. Remaining steps before submission, in order.
 
 Report in chat: per-item status, C4 finding, level2 diff summary, package check output, screenshot paths, validation results, paths of commit-plan.md and implementation-report.md.
+
+## Messages before this prompt (model switch; backfilled)
+
+Backfilled 2026-12-06 from the session's own record of the owner's messages; no per-message timestamps are available. The first two came with screenshots (the daily-limit lock and the AI Studio rate-limit page), which are not included. Order as received; the exact interleaving with the assistant's replies is not recorded.
+
+### Message 1
+
+~~~~text
+for testing I am getting this maybe temporary we can change the model to test and see if it is working
+~~~~
+
+### Message 2
+
+~~~~text
+please switch and rerun so I can test
+~~~~
+
+### Message 3
+
+~~~~text
+no I dont want you to run extraction i wanna test it from UI only by switching
+~~~~
+
+### Message 4
+
+~~~~text
+lets go with Gemini 3.5 Flash Lite
+~~~~
+
+### Message 5
+
+~~~~text
+we used Gemini 3.8 Flash but now I wanna switch to Gemini 3.5 Flash Lite
+~~~~
