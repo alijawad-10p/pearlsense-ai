@@ -44,3 +44,9 @@ added, order and dependencies are stated. No unaccounted file remains.
 
 - UI text only: the first stepper step shows "Upload" instead of "Decode", in the step list and in the 390 px line "Step 1 of 6 · Upload". The internal stage name stays `Decode` (`components.STEPS`, `ui_flow`, `app`); a `STEP_LABELS` map in `components.py` supplies the display text.
 - Tests updated: the compact-line assertion and the step-order test in `tests/test_components.py`. The component, page and UI-flow test files pass; no other checks were run.
+
+## Resolved (added at owner review, 2026-12-06)
+
+- The final run with `gemini-3.5-flash-lite` was done and committed (`d9079d0`); `output/` is no longer from the earlier model.
+- Tests, lint and the formatting check were run in later steps and pass, and the package check passes.
+- The cache replay of `level1.csv` was repeated after the final run: the file is byte-identical across regenerations.

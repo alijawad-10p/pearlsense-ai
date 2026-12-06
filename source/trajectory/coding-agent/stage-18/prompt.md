@@ -128,12 +128,12 @@ Do not modify UI implementation files or populate the theme tokens yet. Update t
 Nothing should be staged or committed. Return the complete palette, token mapping, font findings and contrast results for my review.
 ~~~~
 
-## Follow-up 4 (2026-12-05): brand evidence from pulse.10pearls.com (data not yet attached)
+## Follow-up 4 (2026-12-05): brand evidence from the Pulse design-system site (host redacted at owner review) (data not yet attached)
 
 The message refers to extracted JSON that was not in it ("I'll provide the JSON in the next message if needed"). It is between the `~~~~` fences, unmodified.
 
 ~~~~text
-The browser inspection output from `https://pulse.10pearls.com/v2/home` is available. Treat Pulse as a valid 10Pearls design-system reference, even though it is a subdomain.
+The browser inspection output from the Pulse design-system site (host redacted at owner review) is available. Treat Pulse as a valid 10Pearls design-system reference, even though it is a subdomain.
 
 Please review the extracted CSS variables and computed styles below (I'll provide the JSON in the next message if needed).
 
@@ -160,7 +160,7 @@ Supplies the data follow-up 4 referred to, which Ali says came from his own brow
 You're right. The inspection JSON is in my ChatGPT conversation. Here is the extracted data.
 
 **Page inspected**
-- URL: `https://pulse.10pearls.com/v2/home`
+- URL: the Pulse design-system site (host redacted at owner review)
 - Timestamp: `2026-12-05T16:41:50.163Z`
 
 **Root CSS custom properties**

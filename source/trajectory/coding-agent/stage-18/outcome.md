@@ -55,7 +55,7 @@ Use only SPEC tokens (no site fetch); system sans-serif, no web font; real Gemin
 
 The follow-up (see `prompt.md`, follow-up 2) authorizes fetching https://10pearls.com/ into a scratch directory outside the repository. **The live site could not be retrieved, so no colour, font or stylesheet value was obtained and none is recorded.** No implementation file, token, `brand-reference.md` or `theme.py` was changed in this entry; every colour token remains `UNVERIFIED`.
 
-Attempts, all on 2026-12-05 (scratch folder `/private/tmp/claude-502/s/304018901624/scratchpad/site`, outside the repository, holding no downloaded file):
+Attempts, all on 2026-12-05 (scratch folder a scratch folder outside the repository, holding no downloaded file):
 
 | # | Method | Result |
 |---|---|---|
@@ -65,7 +65,7 @@ Attempts, all on 2026-12-05 (scratch folder `/private/tmp/claude-502/s/304018901
 | 4 | `http://10pearls.com/` (port 80) | no response (curl exit code 000 after the 15 s limit) |
 | 5 | The `web-fetch` subagent (a separate fetch path) | "Socket is closed", twice |
 
-Diagnostics: other sites load from the same machine (`https://www.google.com`, `https://example.com`, `archive.org` returned HTTP 200), so general network access works. `dig +short 10pearls.com` returns `100.64.1.4`, an address in the carrier-grade NAT range 100.64.0.0/10 that is not a public web address. That suggests a local network or DNS filter is intercepting this one host, but the cause was not confirmed. I did not try to bypass it (no alternative DNS, proxy or VPN).
+Diagnostics: other sites load from the same machine (`https://www.google.com`, `https://example.com`, `archive.org` returned HTTP 200), so general network access works. a DNS lookup of 10pearls.com returns a non-public address, not a public web address. That suggests a local network or DNS filter is intercepting this one host, but the cause was not confirmed. I did not try to bypass it (no alternative DNS, proxy or VPN).
 
 Not done, and why: no Wayback or other third-party copy was used, because that would not be the live site and §15.1 requires the live CSS with a source URL and date. The CSS custom properties, component styles, fonts and their sources, the 18-token mapping and the contrast results of the follow-up could not be produced.
 
@@ -83,13 +83,13 @@ Ways forward put to Ali: (a) enable a browser integration for this session (for 
 
 ## Entry 5, 2026-12-05: Pulse reference (follow-up 4): waiting for the extracted data
 
-Follow-up 4 names https://pulse.10pearls.com/v2/home as a valid reference and asks for a token mapping from extracted CSS variables and computed styles, but **the extraction itself was not attached** (the message says the JSON would follow). A search of the Documents, Downloads, Desktop and scratch folders for a saved copy found none. No value was mapped, no contrast was computed and no implementation file changed; all colour tokens remain `UNVERIFIED`. The mapping, the framework-default versus brand distinction, the `#2621F6` versus `#3B82F6` decision, the contrast results and any theme update will be recorded in an addendum once the data is supplied.
+Follow-up 4 names the Pulse design-system site (host redacted at owner review) as a valid reference and asks for a token mapping from extracted CSS variables and computed styles, but **the extraction itself was not attached** (the message says the JSON would follow). A search of the Documents, Downloads, Desktop and scratch folders for a saved copy found none. No value was mapped, no contrast was computed and no implementation file changed; all colour tokens remain `UNVERIFIED`. The mapping, the framework-default versus brand distinction, the `#2621F6` versus `#3B82F6` decision, the contrast results and any theme update will be recorded in an addendum once the data is supplied.
 
 ## Entry 6, 2026-12-05: Pulse evidence, token mapping and contrast (follow-ups 4 and 5)
 
 Addendum; entries 1 to 5 are unchanged. Entry 2's statements that all 18 colour tokens are unset and that the header-only/no-colour shell is visually default describe the state before this entry.
 
-**Evidence.** Ali supplied, in follow-up 5, the `:root` custom properties and the computed style of five elements from https://pulse.10pearls.com/v2/home (timestamp `2026-12-05T16:41:50.163Z`), taken in his own browser. Ali directed that Pulse be treated as a valid 10Pearls design-system reference. I did not open the site; the stylesheet URLs were not captured; the data is second-hand. The page carries Bootstrap (`--bs-*`) and PrimeReact (`--surface-*`, `--primary-*`, `--blue-*`) variables. The full table of values, sources and reasoning is in `eval/ui/brand-reference.md`.
+**Evidence.** Ali supplied, in follow-up 5, the `:root` custom properties and the computed style of five elements from the Pulse design-system site (host redacted at owner review) (timestamp `2026-12-05T16:41:50.163Z`), taken in his own browser. Ali directed that Pulse be treated as a valid 10Pearls design-system reference. I did not open the site; the stylesheet URLs were not captured; the data is second-hand. The page carries Bootstrap (`--bs-*`) and PrimeReact (`--surface-*`, `--primary-*`, `--blue-*`) variables. The full table of values, sources and reasoning is in `eval/ui/brand-reference.md`.
 
 **Mapped (5 tokens set, 4 of them new):**
 

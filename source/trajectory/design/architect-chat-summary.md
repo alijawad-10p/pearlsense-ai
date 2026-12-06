@@ -19,7 +19,7 @@ Written 2026-12-06 from the repository record (SPEC §21 decisions, change log, 
 | Design system | The 10Pearls Design System (Indigo), Product UI layer, built only with Streamlit, custom CSS and Python components (stage 09d, decision 20). | An owner-made palette; tokens taken from the Pulse site; the neutral first 9a theme. | The organization's default design system is the real brand source. |
 | IA simplification | Three pages: Decode a bill, Results (Overview, Questions, Level 1 JSON, Checks, History) and Batch; Privacy is a hidden page; old addresses redirect (stage 10d). | Separate Dashboard, Bill details and Ask pages (decision 26). | Ask and Bill details overlapped; one flow is clearer. |
 | Error UX | A title and one sentence per failure; details in the local log and the README troubleshooting; buttons locked while a daily limit or rejected key applies (stage 10d). | Show technical details in the UI. | Users need what happened and when to retry, not stack traces; locking prevents repeated failing requests. |
-| Packaging | A ZIP submission built by `scripts/package_submission.py` from the two CSVs and git-tracked source only; docs moved to `source/docs/` (stage 10e). | A public GitHub repository. | Keeps the code private; the guard checks headers, IDs, keys, model names and hard-coded answers before upload. |
+| Packaging | A ZIP submission built by `scripts/package_submission.py` from the two CSVs and git-tracked source only; docs moved to `source/docs/` (stage 10e). | Submitting a link to a GitHub repository only. | The ZIP is the submission artifact; the guard checks headers, IDs, keys, model names and hard-coded answers before upload. The GitHub repository was made public later, after a release audit. |
 | Validation | Strict Pydantic models, at most one schema repair, Decimal end to end. | Trust the model JSON; floats. | Exact money values; bad output fails visibly, never silently. |
 | Level 2 answers | Deterministic code over the validated bill, not the model. | An LLM answers each question. | Reproducible and auditable, no extra calls or quota, no invented numbers. |
 | Arithmetic checks | Checks flag differences and never overwrite values. | Auto-correct from totals. | Corrections could hide extraction errors; flags keep a human in the loop. |
@@ -30,5 +30,5 @@ Written 2026-12-06 from the repository record (SPEC §21 decisions, change log, 
 
 ## Owner notes
 
-_Placeholder for the owner's notes: corrections, and anything from the planning chat worth keeping._
+Reviewed by Ali on 2026-12-06. The decisions above match the planning discussion; the GitHub repo was made public after a release audit, and the ZIP remains the submission artifact.
 

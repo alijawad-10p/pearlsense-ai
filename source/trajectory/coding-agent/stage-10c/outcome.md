@@ -25,7 +25,7 @@ no challenge image was inspected and no model request was made.
 
 ## Screenshots (synthetic)
 
-`/private/tmp/claude-502/s/304018901624/scratchpad/ui/shots10c/`: `batch_1440.png`, `batch_390.png`, `batch_open_1440.png`,
+A scratch folder outside the repository (not committed): `batch_1440.png`, `batch_390.png`, `batch_open_1440.png`,
 `batch_open_390.png`, `results_1440.png`, `results_390.png`.
 
 ## Validation
