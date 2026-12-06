@@ -21,6 +21,7 @@ import imaging
 import redaction
 from cache import canonical_json, sha256_hex
 from config import (
+    CHALLENGE_DIR,
     DEFAULT_MAX_IMAGE_SIDE,
     LLM_LOG_PATH,
     REDACTION_CONFIG_PATH,
@@ -35,7 +36,7 @@ from interaction_log import InteractionLog, InteractionRecord
 from schemas import ExtractedBill, gemini_response_schema
 
 BILL_ID = "KESC_0004"
-BILLS_DIR = SOURCE_DIR / "data" / "challenge" / "train" / "bills"
+BILLS_DIR = CHALLENGE_DIR / "train" / "bills"
 PROMPT_PATH = SOURCE_DIR / "prompts" / "extraction.md"
 PROMPT_VERSION = "extraction-v1"
 

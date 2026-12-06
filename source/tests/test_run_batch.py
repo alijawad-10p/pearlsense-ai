@@ -197,5 +197,5 @@ def test_exit_code_rules() -> None:
 
 
 def test_defaults_use_the_documented_folders() -> None:
-    assert run_batch.DEFAULT_BILLS.parts[-4:] == ("data", "challenge", "test", "bills")
+    assert run_batch.DEFAULT_BILLS.parts[-3:] == ("Challenge - 001", "test", "bills")
     assert run_batch.RUNS_DIR.parts[-2:] == ("logs", "runs") and len(QUESTIONS) == 12

@@ -1,6 +1,6 @@
 """Batch runner (SPEC §14): bills folder in, ``level1.csv`` and ``level2.csv`` out.
 
-    python run_batch.py --bills data/challenge/test/bills --templates data/templates --out ../output
+    python run_batch.py   # defaults: the challenge test bills, data/templates, ../output
 
 Every bill goes through ``pipeline.process_folder`` (redaction gate included); this module only
 reads the templates, writes and verifies the CSVs and writes a local run report. A failed bill
@@ -25,11 +25,11 @@ from typing import Any
 import exporter
 from cache import canonical_json, sha256_hex
 from config import (
+    CHALLENGE_DIR,
     ERROR_LOG_PATH,
     LOG_DIR,
     REDACTION_CONFIG_PATH,
     REPO_ROOT,
-    SOURCE_DIR,
     TEMPLATES_DIR,
     PearlSenseError,
     Settings,
@@ -44,7 +44,7 @@ from redaction import load_config
 from schemas import gemini_response_schema
 
 EXIT_OK, EXIT_FAILED, EXIT_REVIEW = 0, 1, 2
-DEFAULT_BILLS = SOURCE_DIR / "data" / "challenge" / "test" / "bills"
+DEFAULT_BILLS = CHALLENGE_DIR / "test" / "bills"
 RUNS_DIR = LOG_DIR / "runs"
 
 

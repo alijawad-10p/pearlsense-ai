@@ -1,4 +1,4 @@
-"""The submission packaging checks (scripts/package_submission.py): each failure is caught."""
+"""The packaging checks (source/scripts/package_submission.py): each failure is caught."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from types import ModuleType
 
 import pytest
 
-SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "package_submission.py"
+SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "package_submission.py"
 
 
 @pytest.fixture(scope="module")

@@ -68,11 +68,11 @@ Files:
 
 Message: `feat: add submission packaging script with output, secret and model checks`
 
-Purpose: scripts/package_submission.py and its tests. Its --check reads config.py, .env.example and the README, so it passes only after commits 1 and 4.
+Purpose: source/scripts/package_submission.py and its tests. Its --check reads config.py, .env.example and the README, so it passes only after commits 1 and 4.
 
 Files:
 
-- `scripts/package_submission.py` (?? (new))
+- `source/scripts/package_submission.py` (?? (new))
 - `source/tests/test_package_submission.py` (?? (new))
 
 ### Commit 4
@@ -139,7 +139,7 @@ Files:
 | `.gitignore` | M | 4 |
 | `IMPLEMENTATION_PROMPT.md` | D | 4 |
 | `SPEC.md` | D | 4 |
-| `scripts/package_submission.py` | ?? (new) | 3 |
+| `source/scripts/package_submission.py` | ?? (new) | 3 |
 | `source/.env.example` | M | 1 |
 | `source/.streamlit/config.toml` | M | 2 |
 | `source/README.md` | M | 4 |

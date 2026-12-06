@@ -21,6 +21,8 @@ LOG_DIR = SOURCE_DIR / "logs"
 LLM_LOG_PATH = LOG_DIR / "llm_calls.jsonl"
 ERROR_LOG_PATH = LOG_DIR / "errors.log"  # local stack traces (SPEC §13.4), git-ignored
 TRAJECTORY_DIR = SOURCE_DIR / "trajectory"
+#: The organizer bundle, unzipped at the repository root (git-ignored).
+CHALLENGE_DIR = REPO_ROOT / "Challenge - 001"
 TEMPLATES_DIR = SOURCE_DIR / "data" / "templates"
 REDACTION_CONFIG_PATH = SOURCE_DIR / "data" / "redaction.json"
 GROUND_TRUTH_TRAIN_DIR = SOURCE_DIR / "tests" / "ground_truth" / "train"

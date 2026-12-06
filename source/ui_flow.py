@@ -41,6 +41,7 @@ from answers import (
     plain_text,
 )
 from config import (
+    CHALLENGE_DIR,
     REPO_ROOT,
     TEMPLATES_DIR,
     ConfigError,
@@ -63,8 +64,8 @@ if TYPE_CHECKING:
     from gemini_client import GeminiClient
 
 SESSION_KEY = "ps_session"
-DEFAULT_BATCH_BILLS = REPO_ROOT / "Challenge - 001" / "test" / "bills"
-SAMPLE_DIR = REPO_ROOT / "Challenge - 001" / "train" / "bills"
+DEFAULT_BATCH_BILLS = CHALLENGE_DIR / "test" / "bills"
+SAMPLE_DIR = CHALLENGE_DIR / "train" / "bills"
 MAX_UPLOAD_BYTES = (
     10 * 1024 * 1024
 )  # also set as server.maxUploadSize (MB) in .streamlit/config.toml

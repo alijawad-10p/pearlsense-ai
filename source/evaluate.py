@@ -47,6 +47,7 @@ from cache import canonical_json, sha256_hex
 from checks import expected_provider
 from config import (
     CACHE_DIR,
+    CHALLENGE_DIR,
     DEFAULT_MODEL,
     REDACTION_CONFIG_PATH,
     REPO_ROOT,
@@ -70,7 +71,7 @@ from schemas import ExtractedBill, gemini_response_schema
 
 PINNED_MODEL = DEFAULT_MODEL
 DEFAULT_GT = SOURCE_DIR / "tests" / "ground_truth" / "train"
-DEFAULT_BILLS = SOURCE_DIR / "data" / "challenge" / "train" / "bills"
+DEFAULT_BILLS = CHALLENGE_DIR / "train" / "bills"
 DEFAULT_OUT = SOURCE_DIR / "eval" / "reports"
 
 Outcome = Literal["correct", "correct_null", "missed", "wrong", "invented"]

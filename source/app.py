@@ -996,6 +996,7 @@ def batch() -> None:
             ui.render(ui.chip("Folder not found", "amber"))
         lock = _batch_lock(ses)
         run = st.button("Generate CSVs", key="generate_csvs", type="primary", disabled=bool(lock))
+    ui.render(ui.caption("Writes output/level1.csv and output/level2.csv."))
     if lock:
         ui.render(ui.hint(lock))
     note, bar, listing = st.empty(), st.empty(), st.empty()
@@ -1012,7 +1013,7 @@ def batch() -> None:
             _empty_card(
                 "batch",
                 "No batch run yet",
-                "Choose the folders, then generate the CSVs.",
+                "Builds both CSVs from the challenge test bills.",
                 "table_view",
                 "amber",
                 upload=False,

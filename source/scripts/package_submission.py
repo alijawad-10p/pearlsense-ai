@@ -1,6 +1,7 @@
 """Build and check ``dist/submission.zip`` (output CSVs, tracked source files, optional demo).
 
-``python scripts/package_submission.py --check`` runs every check and writes nothing.
+``python source/scripts/package_submission.py --check`` (from the repository root) runs every
+check and writes nothing.
 Without ``--check`` the zip is written only when every check passes. Standard library only.
 """
 
@@ -16,7 +17,7 @@ import sys
 import zipfile
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parent.parent
+REPO = Path(__file__).resolve().parent.parent.parent  # source/scripts/ -> repository root
 SOURCE = REPO / "source"
 OUTPUT = REPO / "output"
 DEMO = REPO / "demo"
@@ -48,7 +49,7 @@ KEY_PATTERNS = (
 MODEL_ASSIGN = re.compile(r"(?m)^\s*MODEL_NAME\s*=\s*(\S*)")
 MODEL_NAME = re.compile(r"\bgemini-\d[\w.\-]*")
 TEXT_SUFFIXES = {".py", ".md", ".txt", ".toml", ".css", ".json", ".csv", ".example", ".cfg", ""}
-SKIP_PREFIXES = ("source/tests/", "source/trajectory/", "source/eval/")
+SKIP_PREFIXES = ("source/tests/", "source/trajectory/", "source/eval/", "source/scripts/")
 
 
 def _read_csv(path: Path) -> tuple[list[str], list[dict[str, str]]]:
