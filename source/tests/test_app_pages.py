@@ -294,13 +294,7 @@ def test_the_checks_tab_lists_the_checks_that_ran_as_a_checklist(tmp_path: Path)
     assert any(e.label.startswith("Not applicable (") for e in at.expander)
 
 
-def test_flagged_checks_read_as_plain_sentences_with_an_amber_warning_icon() -> None:
-    assert ui_flow.flag_sentence("sum of charges: 100 != 90") == (
-        "Charges sum to 100; printed total 90."
-    )
-    assert ui_flow.flag_sentence("date order: 2026-02-01 <= 2026-01-01") == (
-        "Date order: 2026-02-01 <= 2026-01-01."
-    )
+def test_flagged_checks_use_an_amber_warning_icon() -> None:
     html = ui.checklist([("A", "x", False)], fail_label="Flag", fail_kind="warning")
     assert "ps-check-warn" in html and ">warning<" in html and ">close<" not in html
 

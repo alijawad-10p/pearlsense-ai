@@ -16,6 +16,7 @@ from typing import Any
 import streamlit as st
 
 import calculations as calc
+import check_text
 import components as ui
 import errors
 import redaction
@@ -863,9 +864,9 @@ def _checks_tab(result: BillResult) -> None:
     ran = [
         (
             name(c),
-            "Matches" if c.status == "pass" else ui_flow.flag_sentence(c.detail),
+            check_text.describe(c.id, c.status, c.detail, result.extracted),
             c.status == "pass",
-            f"{c.id}: {c.detail}",
+            f"Check {c.id}",
         )
         for c in result.checks
         if c.status != "n/a"
@@ -885,7 +886,10 @@ def _checks_tab(result: BillResult) -> None:
     if skipped:
         with st.expander(f"Not applicable ({len(skipped)})"):
             rows = [
-                [ui.tip(name(c), f"{c.id}: {c.detail}"), "Doesn't apply to this bill"]
+                [
+                    ui.tip(name(c), f"Check {c.id}"),
+                    check_text.describe(c.id, c.status, c.detail, result.extracted),
+                ]
                 for c in skipped
             ]
             ui.render(ui.data_table(["Check", "Result"], rows))
