@@ -105,7 +105,10 @@ def test_status_is_never_colour_only() -> None:
 
 def test_stepper_has_the_six_spec_steps_in_order() -> None:
     html = ui.stepper()
-    positions = [html.index(f'<span class="ps-step-label">{name}</span>') for name in ui.STEPS]
+    positions = [
+        html.index(f'<span class="ps-step-label">{ui.STEP_LABELS.get(name, name)}</span>')
+        for name in ui.STEPS
+    ]
     assert ui.STEPS == ("Decode", "Redact", "Review", "Extract", "Validate", "Answer")
     assert positions == sorted(positions) and html.count("<li ") == 6
 
@@ -119,7 +122,8 @@ def test_stepper_states_are_written_as_text_with_the_real_redact_count() -> None
     assert html.count("ps-step-joined") == 1  # only the Redact connector joins two done steps
     assert ">check<" in html  # a done step shows a check, not its number
     assert "Step 3 of 6 · Review" in html and 'value="2"' in html and 'max="6"' in html
-    assert "Step 1 of 6 · Decode" in ui.stepper()
+    assert "Step 1 of 6 · Upload" in ui.stepper()
+    assert 'ps-step-label">Upload<' in ui.stepper() and 'ps-step-label">Decode<' not in ui.stepper()
     done = ui.stepper(dict.fromkeys(ui.STEPS, "done"))
     assert "Step 6 of 6 · Answer" in done and 'value="6"' in done
     with pytest.raises(ui.ComponentError):

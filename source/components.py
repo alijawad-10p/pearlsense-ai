@@ -31,6 +31,8 @@ TINTS: tuple[str, ...] = ("blue", "teal", "amber")
 TILE_TINTS: tuple[str, ...] = (*TINTS, "success", "warning", "danger")
 
 STEPS: tuple[str, ...] = ("Decode", "Redact", "Review", "Extract", "Validate", "Answer")
+#: What the page shows for a step; the internal stage names above are unchanged.
+STEP_LABELS: dict[str, str] = {"Decode": "Upload"}
 NAV_DESTINATIONS: tuple[str, ...] = (
     "Dashboard",
     "Bill details",
@@ -395,7 +397,7 @@ def stepper(
         items.append(
             f'<li class="ps-step ps-step-{state}{joined}"{current}>'
             f'<span class="ps-step-index">{mark}</span>'
-            f'<span class="ps-step-label">{_e(name)}</span>'
+            f'<span class="ps-step-label">{_e(STEP_LABELS.get(name, name))}</span>'
             f'<span class="ps-step-state">{_e(word)}</span></li>'
         )
         previous = state
@@ -404,7 +406,7 @@ def stepper(
     stopped = " · Stopped" if states.get(STEPS[here - 1]) == "failed" else ""
     compact = (
         f'<div class="ps-stepper-compact"><p class="ps-stepper-line">Step {here} of {len(STEPS)}'
-        f" · {_e(STEPS[here - 1])}"
+        f" · {_e(STEP_LABELS.get(STEPS[here - 1], STEPS[here - 1]))}"
         f"{stopped}</p>"
         f'<progress class="ps-stepbar" max="{len(STEPS)}" value="{done}" '
         f'aria-label="Steps done">{done} of {len(STEPS)}</progress></div>'
