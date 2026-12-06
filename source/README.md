@@ -217,7 +217,7 @@ Decisions are listed in SPEC §21.1; the planning discussion, with the alternati
 - Gemini free tier, allowed models only; final model `gemini-3.5-flash-lite`. One model for all CSVs.
 - A cache keyed on image, prompt, schema and model hashes.
 - Streamlit with the 10Pearls design system; three pages (Decode a bill, Results, Batch).
-- A3 (model acceptance threshold): measured Level 1 accuracy on the training bills is 97.1%, so the model is accepted as is. O2 (how Level 1 is scored) is treated as per-field exact match, a working assumption **unconfirmed by the organizers**. Defaults A1, A2, A4, A6 and A7 (owner approval of 2026-12-05 recorded in SPEC §21.2) are marked in code with `# DECISION <ID>`. Implementation decisions I1 to I3 (subsidy sign, N3 and L1 check conventions) are in SPEC §21.6.
+- A3 (model acceptance): accepted by Ali on 2026-12-06 (SPEC §21.2); `gemini-3.5-flash-lite` is the final model, based on 97.1% Level 1 accuracy on the training bills. O2 (how Level 1 is scored) is treated as per-field exact match, a working assumption **unconfirmed by the organizers**. Defaults A1, A2, A4, A6 and A7 (owner approval of 2026-12-05 recorded in SPEC §21.2) are marked in code with `# DECISION <ID>`. Implementation decisions I1 to I3 (subsidy sign, N3 and L1 check conventions) are in SPEC §21.6.
 
 ### Known limitations
 

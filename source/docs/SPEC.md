@@ -1688,7 +1688,7 @@ Decisions of 2026-12-05 (Ali): the provisional defaults for A1, A2, A4, A6 and A
 |---|---|---|---|
 | A1 | IESCO/LESCO new-template charges mapping | energy = Total Electricity Charges; subsidy = −Subsidies; total_charges = Net Electricity Charges; FPA separate | Approved 2026-12-05 |
 | A2 | Level 1 readings with several registers | `null`; all registers kept internally | Approved 2026-12-05 |
-| A3 | Model acceptance threshold | Metrics first; decide after the training baseline | Provisional until the training evaluation |
+| A3 | Model acceptance threshold | Metrics first; decide after the training baseline | Accepted 2026-12-06 (Ali): `gemini-3.5-flash-lite` is the final model, based on 97.1% Level 1 accuracy (101 of 104 slots) against owner-prepared training ground truth |
 | A4 | Challenge images in the public repo | Not committed | Approved 2026-12-05 |
 | A6 | Q11 includes the current bill? | Excluded | Approved 2026-12-05 |
 | A7 | Numeric handwriting over printed values | Left unmasked as reviewed exceptions; identifying handwriting masked | Approved 2026-12-05 |
@@ -1782,3 +1782,4 @@ Layout detection (also decided here): a non-KE bill is the IESCO/LESCO new templ
 | 2026-12-06 | Stage 10f: final and default model is `gemini-3.5-flash-lite` (§9.9); the earlier model can no longer be selected; units and percentages keep 1 decimal and only PKR amounts show 2 (§12.1); Q4 uses the printed surcharge when it is within 1 of the computed one; privacy card wording approved. | Ali |
 | 2026-12-06 | `SPEC.md` and `IMPLEMENTATION_PROMPT.md` moved from the repository root to `source/docs/` (references updated; the root keeps README.md, output/, scripts/, demo/ and source/). | Ali |
 | 2026-12-06 | The packaging script moved to `source/scripts/`, and the organizer bundle is read from `Challenge - 001/` at the repository root (`config.CHALLENGE_DIR`) by the app, batch, evaluation and proof-of-concept scripts; `source/data/challenge/` is no longer used. | Ali |
+| 2026-12-06 | A3 accepted: `gemini-3.5-flash-lite` is the final model, based on 97.1% Level 1 accuracy against the owner-prepared training ground truth (report `eval/reports/04473380-7ba5-4558-9889-02c49df326de.md`); §21.2 updated. | Ali |
